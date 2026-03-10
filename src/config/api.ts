@@ -1,0 +1,201 @@
+// Конфигурация API
+// Используем localhost для разработки или текущий хост для продакшена
+export const API_URL = import.meta.env.VITE_API_URL || (
+  window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+    ? 'http://localhost:8080'
+    : `${window.location.protocol}//${window.location.host}`
+)
+
+// OAuth Backend (Node.js)
+export const OAUTH_BACKEND_URL = import.meta.env.VITE_OAUTH_BACKEND_URL || (
+  window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+    ? 'http://localhost:3010'
+    : `${window.location.protocol}//${window.location.host}`
+)
+
+export const AUTH_ENDPOINTS = {
+  google: `${OAUTH_BACKEND_URL}/auth/google`,
+  vk: `${OAUTH_BACKEND_URL}/auth/vk`,
+  telegram: `${OAUTH_BACKEND_URL}/auth/telegram`,
+  check: `${OAUTH_BACKEND_URL}/auth/check`,
+  user: `${OAUTH_BACKEND_URL}/auth/user`,
+  logout: `${OAUTH_BACKEND_URL}/auth/logout`,
+  // Django endpoints
+  login: `${API_URL}/api/login/`,
+  register: `${API_URL}/api/users/`,
+  verifyEmail: `${API_URL}/api/verify-email/`,
+  userCheck: `${API_URL}/api/users/me/`,
+}
+
+// Wardrobe Service endpoints
+export const WARDROBE_ENDPOINTS = {
+  categories: `${API_URL}/api/wardrobe/categories/`,
+  categoryDetail: (id: string) => `${API_URL}/api/wardrobe/categories/${id}/`,
+  categoryItems: (id: string) => `${API_URL}/api/wardrobe/categories/${id}/items/`,
+  tags: `${API_URL}/api/wardrobe/tags/`,
+  tagDetail: (id: string) => `${API_URL}/api/wardrobe/tags/${id}/`,
+  tagItems: (id: string) => `${API_URL}/api/wardrobe/tags/${id}/items/`,
+  items: `${API_URL}/api/wardrobe/wardrobe-items/`,
+  itemDetail: (id: string) => `${API_URL}/api/wardrobe/wardrobe-items/${id}/`,
+  itemToggleFavorite: (id: string) => `${API_URL}/api/wardrobe/wardrobe-items/${id}/toggle_favorite/`,
+  itemRetryAnalysis: (id: string) => `${API_URL}/api/wardrobe/wardrobe-items/${id}/retry_analysis/`,
+  favorites: `${API_URL}/api/wardrobe/wardrobe-items/favorites/`,
+  bulkCreate: `${API_URL}/api/wardrobe/wardrobe-items/bulk_create/`,
+}
+
+// Outfits Service endpoints
+export const OUTFIT_ENDPOINTS = {
+  outfits: `${API_URL}/api/outfits/outfits/`,
+  outfitDetail: (id: string) => `${API_URL}/api/outfits/outfits/${id}/`,
+  outfitLike: (id: string) => `${API_URL}/api/outfits/outfits/${id}/like/`,
+  outfitUnlike: (id: string) => `${API_URL}/api/outfits/outfits/${id}/like/`,
+  outfitPublic: `${API_URL}/api/outfits/outfits/public/`,
+  outfitPopular: `${API_URL}/api/outfits/outfits/popular/`,
+  outfitFavorites: `${API_URL}/api/outfits/outfits/favorites/`,
+  outfitToggleFavorite: (id: string) => `${API_URL}/api/outfits/outfits/${id}/toggle-favorite/`,
+  outfitMarkWorn: (id: string) => `${API_URL}/api/outfits/outfits/${id}/mark_worn/`,
+  outfitWearHistory: `${API_URL}/api/outfits/outfits/wear_history/`,
+  outfitItems: `${API_URL}/api/outfits/outfit-items/`,
+  outfitItemDetail: (id: string) => `${API_URL}/api/outfits/outfit-items/${id}/`,
+}
+
+// Users Service endpoints
+export const USER_ENDPOINTS = {
+  list: `${API_URL}/api/users/`,
+  detail: (id: string) => `${API_URL}/api/users/${id}/`,
+  users: `${API_URL}/api/users/users/`,
+  userDetail: (id: string) => `${API_URL}/api/users/users/${id}/`,
+  profileList: `${API_URL}/api/profiles/`,
+  profileDetail: (id: string) => `${API_URL}/api/profiles/${id}/`,
+  profiles: `${API_URL}/api/users/profiles/`,
+  calendarEvents: `${API_URL}/api/calendar-events/`,
+  calendarEventDetail: (id: string) => `${API_URL}/api/calendar-events/${id}/`,
+  calendarEventsByDate: (date: string) => `${API_URL}/api/calendar-events/by_date/?date=${date}`,
+}
+
+// AI Service endpoints (теперь через отдельный AI сервис)
+export const AI_ENDPOINTS = {
+  analyze: `${API_URL}/api/ai/analyze/`,
+  describe: `${API_URL}/api/ai/describe/`,
+  generateOutfit: `${API_URL}/api/ai/generate_outfit/`,
+  generateOutfitAsync: `${API_URL}/api/ai/generate-outfit-async/`,
+  taskStatus: (taskId: string) => `${API_URL}/api/ai/task-status/${taskId}/`,
+  cancelTask: (taskId: string) => `${API_URL}/api/ai/cancel-task/${taskId}/`,
+  compatibility: `${API_URL}/api/ai/compatibility/`,
+}
+
+// Вспомогательная функция для получения CSRF токена
+export const getCsrfToken = (): string | null => {
+  const cookies = document.cookie.split(';')
+  for (const cookie of cookies) {
+    const [name, value] = cookie.trim().split('=')
+    if (name === 'csrftoken') {
+      return decodeURIComponent(value)
+    }
+  }
+  return null
+}
+
+// Получение CSRF токена с сервера
+let csrfTokenPromise: Promise<string | null> | null = null
+
+const fetchCsrfToken = async (): Promise<string | null> => {
+  try {
+    const response = await fetch(API_URL, {
+      method: 'GET',
+      credentials: 'include',
+    })
+    // CSRF токен приходит в cookie после первого запроса
+    return getCsrfToken()
+  } catch (error) {
+    console.error('Error fetching CSRF token:', error)
+    return null
+  }
+}
+
+// Вспомогательная функция для выполнения запросов с авторизацией
+export const apiRequest = async (
+  url: string,
+  options: RequestInit = {}
+): Promise<Response> => {
+  const needsCsrf = ['POST', 'PUT', 'PATCH', 'DELETE'].includes((options.method || 'GET').toUpperCase())
+  let csrfToken = getCsrfToken()
+
+  // Если нужен CSRF токен, но его нет, пытаемся получить
+  if (needsCsrf && !csrfToken) {
+    if (!csrfTokenPromise) {
+      csrfTokenPromise = fetchCsrfToken()
+    }
+    csrfToken = await csrfTokenPromise
+  }
+
+  // Если body это FormData, не устанавливаем Content-Type - браузер сам установит с boundary
+  const isFormData = options.body instanceof FormData
+  const headers: Record<string, string> = {
+    ...(!isFormData && { 'Content-Type': 'application/json' }), // Только для JSON
+    ...(options.headers as Record<string, string> || {}),
+  }
+
+  if (csrfToken && needsCsrf) {
+    headers['X-CSRFToken'] = csrfToken
+  }
+
+  try {
+    console.log(`[apiRequest] Making ${options.method || 'GET'} request to ${url}`, {
+      headers: Object.keys(headers),
+      hasBody: !!options.body,
+      credentials: 'include'
+    })
+
+    const response = await fetch(url, {
+      ...options,
+      headers: headers as HeadersInit,
+      credentials: 'include', // Важно для отправки cookies с сессией
+      signal: options.signal, // Поддерживаем AbortSignal для отмены запросов
+    })
+
+    console.log(`[apiRequest] Response status: ${response.status} ${response.statusText} for ${url}`)
+
+    // Обновляем токен после ответа (он мог измениться)
+    const newToken = getCsrfToken()
+    if (newToken && newToken !== csrfToken) {
+      // Токен обновлен
+    }
+
+    return response
+  } catch (error: any) {
+    // Улучшаем обработку ошибок сети
+    console.error(`[apiRequest] Error fetching ${url}:`, {
+      error: error.message,
+      name: error.name,
+      stack: error.stack,
+      url: url,
+      method: options.method || 'GET'
+    })
+
+    // Проверяем, может ли быть проблема с CORS или сетью
+    if (error instanceof TypeError) {
+      if (error.message.includes('fetch') || error.message.includes('Failed to fetch') || error.message.includes('NetworkError')) {
+        // Пробуем определить причину ошибки
+        let errorMessage = `Не удалось подключиться к серверу: ${url}. `
+
+        // Проверяем, доступен ли сервер
+        try {
+          const testUrl = new URL(url)
+          const healthUrl = `${testUrl.protocol}//${testUrl.host}/health`
+          console.log(`[apiRequest] Testing server availability at ${healthUrl}`)
+
+          // Не ждем ответа, просто проверяем что URL валидный
+          errorMessage += `Проверьте, что сервер запущен и доступен на ${testUrl.host}. `
+        } catch (urlError) {
+          console.error('[apiRequest] Invalid URL:', urlError)
+        }
+
+        errorMessage += `Ошибка: ${error.message}`
+        throw new Error(errorMessage)
+      }
+    }
+    throw error
+  }
+}
+
