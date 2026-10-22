@@ -18,7 +18,7 @@ declare global {
 
 export default function Login() {
   const { theme } = useTheme()
-  const { login, isAuthenticated } = useAuth()
+  const { login, isAuthenticated, loginWithTelegram } = useAuth()
   const navigate = useNavigate()
   const location = useLocation() as any
   const redirectTo = location?.state?.from?.pathname || '/profile'
@@ -28,11 +28,54 @@ export default function Login() {
   const [loading, setLoading] = useState(false)
   const [loginSuccess, setLoginSuccess] = useState(false)
 
+  const telegramBotName = import.meta.env.VITE_TELEGRAM_BOT_NAME || "dressairubot"
+
   // Новые состояния для верификации
   const [step, setStep] = useState<'login' | 'verify'>('login')
   const [emailForVerification, setEmailForVerification] = useState('')
   const [verificationCode, setVerificationCode] = useState('')
   const [resendTimer, setResendTimer] = useState(0)
+
+  // Инициализация виджета Telegram
+  useEffect(() => {
+    if (step !== 'login') return
+
+    // Создаем скрипт
+    const script = document.createElement('script')
+    script.src = "https://telegram.org/js/telegram-widget.js?22"
+    script.setAttribute('data-telegram-login', telegramBotName)
+    script.setAttribute('data-size', 'large')
+    script.setAttribute('data-onauth', 'onTelegramAuth(user)')
+    script.setAttribute('data-request-access', 'write')
+    script.async = true
+
+    // Находим контейнер и добавляем скрипт
+    const container = document.getElementById('telegram-widget-container')
+    if (container) {
+      container.appendChild(script)
+    }
+
+    // Глобальный колбэк
+    window.onTelegramAuth = async (user: any) => {
+      setLoading(true)
+      try {
+        await loginWithTelegram(user)
+        setLoginSuccess(true)
+        setSnackbar({ open: true, message: 'Успешный вход через Telegram', type: 'success' })
+      } catch (error) {
+        setSnackbar({ open: true, message: error instanceof Error ? error.message : 'Ошибка входа через Telegram', type: 'error' })
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    return () => {
+      if (container && script.parentNode === container) {
+        container.removeChild(script)
+      }
+      delete (window as any).onTelegramAuth
+    }
+  }, [telegramBotName, loginWithTelegram, step])
 
   // Таймер для повторной отправки кода
   useEffect(() => {
@@ -280,33 +323,30 @@ export default function Login() {
                 <span>Войти через VK</span>
               </button>
 
-              {/* Telegram Login с кастомной кнопкой и невидимым виджетом поверх */}
+              {/* Telegram Login - Кастомная кнопка с наложенным невидимым виджетом */}
               <div style={{ position: 'relative', width: '100%', height: 48 }}>
-                {/* 1. Визуальная кнопка (копия стилей Google/VK) */}
+                {/* 1. Визуальная кнопка (соответствует стилю Google/VK) */}
                 <button
                   type="button"
                   style={{
                     background: isDark ? '#fff' : '#fff',
-                    color: isDark ? '#229ED9' : '#229ED9', // Telegram Blue
+                    color: isDark ? '#229ED9' : '#229ED9', 
                     border: isDark ? '1px solid rgba(34,158,217,0.3)' : '2px solid #229ED9',
                     padding: '12px 16px',
                     borderRadius: 12,
-                    transition: 'all 0.2s',
                     display: 'flex',
                     alignItems: 'center',
                     gap: 12,
                     fontWeight: 600,
                     fontSize: 15,
-                    cursor: 'pointer',
                     width: '100%',
+                    height: '100%',
                     position: 'absolute',
                     top: 0,
                     left: 0,
-                    height: '100%',
-                    zIndex: 1
+                    zIndex: 1,
+                    pointerEvents: 'none' // Клики проходят сквозь кнопку на виджет
                   }}
-                  onMouseEnter={(e) => { e.currentTarget.style.background = isDark ? 'rgba(255,255,255,0.95)' : 'rgba(34,158,217,0.05)' }}
-                  onMouseLeave={(e) => { e.currentTarget.style.background = '#fff' }}
                 >
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="#229ED9">
                     <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .24z" />
@@ -314,7 +354,7 @@ export default function Login() {
                   <span>Войти через Telegram</span>
                 </button>
 
-                {/* 2. Невидимый контейнер для виджета (кликабельный слов) */}
+                {/* 2. Контейнер виджета Telegram (растянут на всю площадь кнопки и прозрачен) */}
                 <div
                   id="telegram-widget-container"
                   style={{
@@ -323,17 +363,14 @@ export default function Login() {
                     left: 0,
                     width: '100%',
                     height: '100%',
+                    opacity: 0.01, // Практически невидим, но ловит клики
                     zIndex: 2,
-                    opacity: 0.01, // Почти невидим, но кликабелен
-                    overflow: 'hidden',
                     display: 'flex',
-                    alignItems: 'center',
                     justifyContent: 'center',
+                    alignItems: 'center',
                     cursor: 'pointer'
                   }}
-                >
-                  {/* Скрипт вставит кнопку сюда */}
-                </div>
+                />
               </div>
 
             </div>

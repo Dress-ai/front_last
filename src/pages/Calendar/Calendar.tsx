@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Navigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import Card from '../../components/ui/Card'
 import Button from '../../components/ui/Button'
 import Grid from '../../components/ui/Grid'
@@ -49,10 +49,14 @@ export default function Calendar() {
   const [userLocation, setUserLocation] = useState<{ lat: number; lon: number } | null>(null)
   const [loadingEvents, setLoadingEvents] = useState(false)
 
-  // Загружаем события из API
-  if (!isLoading && !isAuthenticated) {
-    return <Navigate to="/login" replace />
-  }
+  const navigate = useNavigate()
+
+  // Редирект на страницу входа, если пользователь не авторизован
+  useEffect(() => {
+    if (!isLoading && !isAuthenticated) {
+      navigate('/login', { replace: true })
+    }
+  }, [isAuthenticated, isLoading, navigate])
 
   const loadEvents = async () => {
     if (!user?.id || !isAuthenticated) {

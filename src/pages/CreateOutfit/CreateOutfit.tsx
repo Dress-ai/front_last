@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { useNavigate, Navigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
 import SectionHeader from '../../components/ui/SectionHeader'
@@ -60,10 +60,10 @@ export default function CreateOutfit() {
   const { user, isAuthenticated, isLoading } = useAuth()
   const navigate = useNavigate()
   const isDark = theme === 'dark'
-  const [occasion, setOccasion] = useState('')
+  const [occasion, setOccasion] = useState<string[]>([])
   const [style, setStyle] = useState('')
   const [weather, setWeather] = useState('')
-  const [colors, setColors] = useState('')
+  const [colors, setColors] = useState<string[]>([])
   const [notes, setNotes] = useState('')
   const [generatedOutfits, setGeneratedOutfits] = useState<Array<{ id?: string, name: string, description: string, image?: string, outfit?: any[], confidence?: number, compatibility_analysis?: any }>>([])
   const [isFavorite, setIsFavorite] = useState(false)
@@ -137,10 +137,12 @@ export default function CreateOutfit() {
     return () => clearInterval(interval)
   }, [generationStartTime])
 
-  // Если пользователь не авторизован, редиректим на страницу входа
-  if (!isLoading && !isAuthenticated) {
-    return <Navigate to="/login" replace />
-  }
+  // Редирект на страницу входа, если пользователь не авторизован
+  useEffect(() => {
+    if (!isLoading && !isAuthenticated) {
+      navigate('/login', { replace: true })
+    }
+  }, [isAuthenticated, isLoading, navigate])
 
   const toggle = (arr: string[], val: string, setter: (v: string[]) => void) => {
     setter(arr.includes(val) ? arr.filter(x => x !== val) : [...arr, val])
@@ -307,7 +309,7 @@ export default function CreateOutfit() {
         // Обрабатываем результат (тот же код что и раньше)
         if (aiData.status === 'success' && aiData.outfits && aiData.outfits.length > 0) {
           // AI возвращает массив из 3 вариантов образов
-          const occasionText = occasion || 'Повседневный'
+          const occasionText = occasion.length > 0 ? occasion.join(', ') : 'Повседневный'
           const baseOutfitName = notes || `${style || 'Casual'} образ (AI)`
 
           // Загружаем детали вещей для каждого образа
@@ -493,7 +495,7 @@ export default function CreateOutfit() {
       setLoading(true)
       setGenerationStartTime(Date.now())
 
-      const occasionValue = occasion ? occasionMap[occasion] || 'прогулка' : 'прогулка'
+      const occasionValue = occasion.length > 0 ? occasionMap[occasion[0]] || 'прогулка' : 'прогулка'
 
       // Подготавливаем список существующих образов для избежания повторений
       const existingOutfits = append ? generatedOutfits.map(outfit =>
@@ -608,7 +610,7 @@ export default function CreateOutfit() {
       setLoading(true)
       setGenerationStartTime(Date.now())
 
-      const occasionValue = occasion ? occasionMap[occasion] || 'прогулка' : 'прогулка'
+      const occasionValue = occasion.length > 0 ? occasionMap[occasion[0]] || 'прогулка' : 'прогулка'
 
       const requestBody = {
         occasion: occasionValue,
@@ -641,42 +643,68 @@ export default function CreateOutfit() {
     }
   }
 
-  // Helper to get specific category code for backend
   const getSpecificCategoryCode = (item: any): string => {
-    const rawCategory = (item.category || item.features?.category || item.category_name || '').toLowerCase()
-    const garmentType = (item.garment_type || item.features?.garment_type || '').toLowerCase()
+    // 1. Извлекаем название категории и детали более надежно
+    let catName = '';
+    
+    // Сначала ищем человекочитаемое название
+    if (typeof item.category === 'object' && item.category?.name) {
+      catName = item.category.name;
+    } else if (item.category_name) {
+      catName = item.category_name;
+    } else if (item.features?.category) {
+      catName = item.features.category;
+    } else if (typeof item.category === 'string' && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(item.category)) {
+      // Если это строка, но не UUID, используем её
+      catName = item.category;
+    }
+    
+    const rawCategory = catName.toLowerCase();
+    const garmentType = (item.garment_type || item.features?.garment_type || '').toLowerCase();
+    const analysis = (item.detailed_analysis || '').toLowerCase();
+
+    // Функция для проверки вхождения ключевых слов в любые из доступных полей
+    const matches = (keywords: string[]) => {
+      return keywords.some(w => 
+        rawCategory.includes(w) || 
+        garmentType.includes(w) || 
+        analysis.includes(w)
+      );
+    };
 
     // Top
-    if (['футболка', 'рубашка', 'блузка', 'свитер', 'топ', 'майка', 'худи', 'свитшот', 'джемпер', 'пиджак', 'верх'].some(w => rawCategory.includes(w) || garmentType.includes(w))) {
-      if (!rawCategory.includes('верхняя')) return 'top'
+    if (matches(['футболка', 'рубашка', 'блузка', 'свитер', 'топ', 'майка', 'худи', 'свитшот', 'джемпер', 'пиджак', 'верх', 'лонгслив', 'водолазка'])) {
+      // Проверяем, что это не верхняя одежда
+      if (!rawCategory.includes('верхняя') && !analysis.includes('верхняя одежда')) return 'top';
     }
 
     // Bottom
-    if (['брюки', 'джинсы', 'юбка', 'шорты', 'низ'].some(w => rawCategory.includes(w) || garmentType.includes(w))) {
-      return 'bottom'
+    if (matches(['брюки', 'джинсы', 'юбка', 'шорты', 'низ', 'штаны', 'леггинсы', 'легинсы'])) {
+      return 'bottom';
     }
 
     // Shoes
-    if (['обувь', 'кроссовки', 'туфли', 'ботинки', 'сапоги', 'кеды'].some(w => rawCategory.includes(w) || garmentType.includes(w))) {
-      return 'shoes'
+    if (matches(['обувь', 'кроссовки', 'туфли', 'ботинки', 'сапоги', 'кеды', 'слипоны', 'лоферы', 'балетки', 'сандалии', 'сандали'])) {
+      return 'shoes';
     }
 
     // Outerwear
-    if (['верхняя', 'куртка', 'пальто', 'плащ'].some(w => rawCategory.includes(w) || garmentType.includes(w))) {
-      return 'outerwear'
+    if (matches(['верхняя', 'куртка', 'пальто', 'плащ', 'бомбер', 'пуховик', 'ветровка', 'тренч', 'косуха', 'дубленка', 'шуба'])) {
+      return 'outerwear';
     }
 
     // Accessory
-    if (['аксессуар', 'сумка', 'шарф', 'шапка'].some(w => rawCategory.includes(w) || garmentType.includes(w))) {
-      return 'accessories'
+    if (matches(['аксессуар', 'сумка', 'шарф', 'шапка', 'ремень', 'очки', 'часы', 'украшения', 'бижутерия'])) {
+      return 'accessories';
     }
 
     // Fallback based on broader checks
-    if (getItemCategory(item) === 'outerwear') return 'outerwear'
-    if (getItemCategory(item) === 'accessory') return 'accessories'
+    if (getItemCategory(item) === 'outerwear') return 'outerwear';
+    if (getItemCategory(item) === 'accessory') return 'accessories';
 
-    return 'unknown'
+    return 'unknown';
   }
+
 
 
   const handleAddToFavorites = async (outfitIndex: number) => {
@@ -691,7 +719,7 @@ export default function CreateOutfit() {
       setLoading(true)
 
       // Сначала сохраняем образ в БД
-      const occasionValue = occasion ? occasionMapForDB[occasion] || 'casual' : 'casual'
+      const occasionValue = occasion.length > 0 ? occasionMapForDB[occasion[0]] || 'casual' : 'casual'
 
       const seasonValue = weather ? weatherToSeason[weather] : 'demi'
 
@@ -769,7 +797,7 @@ export default function CreateOutfit() {
       let savedOutfitId = outfit.id
 
       if (!savedOutfitId) {
-        const occasionValue = occasion ? occasionMapForDB[occasion] || 'casual' : 'casual'
+        const occasionValue = occasion.length > 0 ? occasionMapForDB[occasion[0]] || 'casual' : 'casual'
 
         const seasonValue = weather ? weatherToSeason[weather] : 'demi'
 
@@ -883,7 +911,7 @@ export default function CreateOutfit() {
         outfit_id: outfit.id,
         feedback_type: feedbackType,
         outfit_data: outfitData,
-        occasion: occasion ? occasionMapForDB[occasion] : undefined,
+        occasion: occasion.length > 0 ? occasionMapForDB[occasion[0]] : undefined,
         style: style ? styleMap[style] : undefined,
         season: weather ? weatherToSeason[weather] : undefined,
         weather: weather,
@@ -918,17 +946,29 @@ export default function CreateOutfit() {
     const categoryName = item.category_name || item.features?.category_name || ''
     const garmentType = item.garment_type || item.features?.garment_type || ''
     const itemType = item.item_type || item.features?.item_type || ''
+    const analysis = item.detailed_analysis || ''
 
-    // Проверяем, что значения являются строками
-    const categoryStr = typeof category === 'string' ? category : ''
-    const categoryNameStr = typeof categoryName === 'string' ? categoryName : ''
-    const garmentTypeStr = typeof garmentType === 'string' ? garmentType : ''
-    const itemTypeStr = typeof itemType === 'string' ? itemType : ''
+    // Проверяем, что значения являются строками и не UUID
+    const isUUID = (str: any) => typeof str === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(str)
+    
+    const getSafeStr = (val: any) => {
+      if (typeof val === 'object' && val?.name) return val.name
+      if (typeof val === 'string' && !isUUID(val)) return val
+      return ''
+    }
+
+    const categoryStr = getSafeStr(category)
+    const categoryNameStr = getSafeStr(categoryName)
+    const garmentTypeStr = getSafeStr(garmentType)
+    const itemTypeStr = getSafeStr(itemType)
+    const analysisStr = getSafeStr(analysis)
 
     const categoryLower = categoryStr.toLowerCase()
     const categoryNameLower = categoryNameStr.toLowerCase()
     const garmentTypeLower = garmentTypeStr.toLowerCase()
     const itemTypeLower = itemTypeStr.toLowerCase()
+    const analysisLower = analysisStr.toLowerCase()
+
 
     // Ключевые слова для верхней одежды
     const outerwearKeywords = [
@@ -1000,8 +1040,8 @@ export default function CreateOutfit() {
         <Card
           style={isDark
             ? {
-                background: 'linear-gradient(180deg, rgba(121,69,255,0.24) 0%, rgba(58,65,82,0.98) 100%)',
-              }
+              background: 'linear-gradient(180deg, rgba(121,69,255,0.24) 0%, rgba(58,65,82,0.98) 100%)',
+            }
             : undefined}
         >
           <div className="create-outfit-form-grid" style={{ padding: 12, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
@@ -1012,11 +1052,11 @@ export default function CreateOutfit() {
                   <button
                     key={o}
                     type="button"
-                    onClick={() => setOccasion(occasion === o ? '' : o)}
+                    onClick={() => toggle(occasion, o, setOccasion)}
                     className="button"
                     style={{
-                      background: occasion === o ? '#9554de' : 'transparent',
-                      color: occasion === o ? '#fff' : (isDark ? 'var(--color-text-on-surface)' : 'var(--color-text)'),
+                      background: occasion.includes(o) ? '#9554de' : 'transparent',
+                      color: occasion.includes(o) ? '#fff' : (isDark ? 'var(--color-text-on-surface)' : 'var(--color-text)'),
                       border: `1px solid ${isDark ? '#5D5D72' : 'rgba(78,59,123,0.25)'}`,
                       borderRadius: 8
                     }}
@@ -1028,23 +1068,32 @@ export default function CreateOutfit() {
             </div>
             <div style={{ gridColumn: '1 / -1' }}>
               <b style={{ color: isDark ? 'var(--color-text-on-surface)' : 'var(--color-text)' }}>Стиль</b>
-              <div style={{ marginTop: 8, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                {['Casual', 'Smart', 'Street', 'Minimal', 'Classic'].map(s => (
-                  <button
-                    key={s}
-                    type="button"
-                    onClick={() => setStyle(style === s ? '' : s)}
-                    className="button"
-                    style={{
-                      background: style === s ? '#9554de' : 'transparent',
-                      color: style === s ? '#fff' : (isDark ? 'var(--color-text-on-surface)' : 'var(--color-text)'),
-                      border: `1px solid ${isDark ? '#5D5D72' : 'rgba(78,59,123,0.25)'}`,
-                      borderRadius: 8
-                    }}
-                  >
-                    {s}
-                  </button>
-                ))}
+              <div style={{ marginTop: 8 }}>
+                <select
+                  value={style}
+                  onChange={(e) => setStyle(e.target.value)}
+                  disabled={loading}
+                  style={{
+                    width: '100%',
+                    padding: '12px 16px',
+                    borderRadius: 12,
+                    border: `1px solid ${isDark ? '#5D5D72' : 'var(--color-border)'}`,
+                    background: isDark ? 'var(--color-surface)' : 'var(--color-bg)',
+                    color: isDark ? 'var(--color-text-on-surface)' : 'var(--color-text)',
+                    fontSize: 16,
+                    outline: 'none',
+                    appearance: 'none', // скрываем стандартную стрелку
+                    cursor: loading ? 'not-allowed' : 'pointer',
+                    opacity: loading ? 0.5 : 1
+                  }}
+                >
+                  <option value="">Любой стиль</option>
+                  <option value="Casual">Casual</option>
+                  <option value="Smart">Smart</option>
+                  <option value="Street">Street</option>
+                  <option value="Minimal">Minimal</option>
+                  <option value="Classic">Classic</option>
+                </select>
               </div>
             </div>
             <div style={{ gridColumn: '1 / -1' }}>
@@ -1075,11 +1124,11 @@ export default function CreateOutfit() {
                   <button
                     key={c}
                     type="button"
-                    onClick={() => setColors(colors === c ? '' : c)}
+                    onClick={() => toggle(colors, c, setColors)}
                     className="button"
                     style={{
-                      background: colors === c ? '#9554de' : 'transparent',
-                      color: colors === c ? '#fff' : (isDark ? 'var(--color-text-on-surface)' : 'var(--color-text)'),
+                      background: colors.includes(c) ? '#9554de' : 'transparent',
+                      color: colors.includes(c) ? '#fff' : (isDark ? 'var(--color-text-on-surface)' : 'var(--color-text)'),
                       border: `1px solid ${isDark ? '#5D5D72' : 'rgba(78,59,123,0.25)'}`,
                       borderRadius: 8
                     }}
@@ -1275,10 +1324,10 @@ export default function CreateOutfit() {
                 </Button>
               )}
               <Button variant="ghost" onClick={() => {
-                setOccasion('');
+                setOccasion([]);
                 setStyle('');
                 setWeather('');
-                setColors('');
+                setColors([]);
                 setNotes('');
                 setGeneratedOutfits([]);
                 setIsFavorite(false);
@@ -1287,16 +1336,16 @@ export default function CreateOutfit() {
                 setIncludeOuterwear(true);
                 setUseImages(false);
               }}
-              style={{ color: isDark ? 'rgba(240,238,252,0.98)' : 'var(--color-text)' }}
-            >Сбросить</Button>
+                style={{ color: isDark ? 'rgba(240,238,252,0.98)' : 'var(--color-text)' }}
+              >Сбросить</Button>
             </div>
           </div>
         </Card>
         <Card
           style={isDark
             ? {
-                background: 'linear-gradient(180deg, rgba(121,69,255,0.24) 0%, rgba(58,65,82,0.98) 100%)',
-              }
+              background: 'linear-gradient(180deg, rgba(121,69,255,0.24) 0%, rgba(58,65,82,0.98) 100%)',
+            }
             : undefined}
         >
           <div style={{ padding: 12 }}>

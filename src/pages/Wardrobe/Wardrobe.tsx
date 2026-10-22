@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { useNavigate, Navigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import Button from '../../components/ui/Button'
 import Grid from '../../components/ui/Grid'
 import Card from '../../components/ui/Card'
@@ -694,7 +694,8 @@ export default function Wardrobe() {
   const removeItem = async (id: string) => {
     try {
       setLoading(true)
-      const response = await apiRequest(WARDROBE_ENDPOINTS.itemDetail(id), {
+      const url = user?.id ? `${WARDROBE_ENDPOINTS.itemDetail(id)}?user_id=${user.id}` : WARDROBE_ENDPOINTS.itemDetail(id);
+      const response = await apiRequest(url, {
         method: 'DELETE',
       })
 
@@ -879,7 +880,8 @@ export default function Wardrobe() {
             processedValue = String(value).trim() || null
           }
 
-          const response = await apiRequest(WARDROBE_ENDPOINTS.itemDetail(selectedItem.id), {
+          const url = user?.id ? `${WARDROBE_ENDPOINTS.itemDetail(selectedItem.id)}?user_id=${user.id}` : WARDROBE_ENDPOINTS.itemDetail(selectedItem.id)
+          const response = await apiRequest(url, {
             method: 'PATCH',
             body: JSON.stringify({ [fieldName]: processedValue })
           })
@@ -898,7 +900,8 @@ export default function Wardrobe() {
               // Сохраняем обновленный детальный анализ
               if (updatedAnalysis !== selectedItem.detailed_analysis) {
                 try {
-                  const analysisResponse = await apiRequest(WARDROBE_ENDPOINTS.itemDetail(selectedItem.id), {
+                  const analysisUrl = user?.id ? `${WARDROBE_ENDPOINTS.itemDetail(selectedItem.id)}?user_id=${user.id}` : WARDROBE_ENDPOINTS.itemDetail(selectedItem.id)
+                  const analysisResponse = await apiRequest(analysisUrl, {
                     method: 'PATCH',
                     body: JSON.stringify({ detailed_analysis: updatedAnalysis })
                   })
@@ -1136,7 +1139,8 @@ export default function Wardrobe() {
         }
 
         try {
-          const response = await apiRequest(WARDROBE_ENDPOINTS.itemDetail(currentItemId), {
+          const url = user?.id ? `${WARDROBE_ENDPOINTS.itemDetail(currentItemId)}?user_id=${user.id}` : WARDROBE_ENDPOINTS.itemDetail(currentItemId)
+          const response = await apiRequest(url, {
             method: 'GET',
           })
 
@@ -1252,12 +1256,14 @@ export default function Wardrobe() {
   }, [selectedItem?.id]) // Зависимость только от ID, а не от всего объекта
 
   // Если пользователь не авторизован, редиректим на страницу входа
-  if (!isLoading && !isAuthenticated) {
-    return <Navigate to="/login" replace />
-  }
+  useEffect(() => {
+    if (!isLoading && !isAuthenticated) {
+      navigate('/login', { replace: true })
+    }
+  }, [isAuthenticated, isLoading, navigate])
 
-  // Показываем пустой контент только во время загрузки данных
-  if (isLoading) {
+  // Показываем пустой контент во время проверки авторизации или редиректа
+  if (isLoading || !isAuthenticated) {
     return null
   }
 
@@ -1304,8 +1310,8 @@ export default function Wardrobe() {
       <Card
         style={isDark
           ? {
-              background: 'linear-gradient(180deg, rgba(121,69,255,0.24) 0%, rgba(58,65,82,0.98) 100%)',
-            }
+            background: 'linear-gradient(180deg, rgba(121,69,255,0.24) 0%, rgba(58,65,82,0.98) 100%)',
+          }
           : undefined}
       >
         <div style={{ padding: '12px 16px 0', marginBottom: 16 }}>
@@ -1891,8 +1897,9 @@ export default function Wardrobe() {
 
                                   const checkAnalysis = async () => {
                                     try {
+                                      const url = user?.id ? `${WARDROBE_ENDPOINTS.itemDetail(selectedItem.id)}?user_id=${user.id}` : WARDROBE_ENDPOINTS.itemDetail(selectedItem.id)
                                       const itemResponse = await apiRequest(
-                                        WARDROBE_ENDPOINTS.itemDetail(selectedItem.id),
+                                        url,
                                         { method: 'GET' }
                                       )
                                       if (itemResponse.ok) {
@@ -2007,7 +2014,11 @@ export default function Wardrobe() {
               }}>
                 <EditableField
                   label="Тип одежды"
-                  value={selectedItem.category || ''}
+                  value={
+                    typeof selectedItem.category === 'object' && selectedItem.category !== null
+                      ? (selectedItem.category as any).id
+                      : selectedItem.category || ''
+                  }
                   isDark={isDark}
                   onChange={(value) => updateItemField('category', value, 'Тип одежды')}
                   type="select"

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { useNavigate, Navigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import Card from '../../components/ui/Card'
 import SectionHeader from '../../components/ui/SectionHeader'
 import Button from '../../components/ui/Button'
@@ -1448,22 +1448,32 @@ export default function Profile() {
 
   // Убрана задержка - показываем форму входа сразу если user нет
 
-  // Если пользователь не авторизован, редиректим на авторизацию
-  if (!user && !isAuthenticated) {
-    if (isLoading) {
-      return (
-        <section style={{ maxWidth: 1000, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 20 }}>
-          <SectionHeader title="Профиль пользователя" subtitle="Загрузка данных..." />
-          <Card>
-            <div style={{ padding: 40, textAlign: 'center', color: isDark ? 'var(--color-text-on-surface)' : 'var(--color-text)' }}>
-              Загрузка...
-            </div>
-          </Card>
-        </section>
-      )
+  // КРИТИЧНО: Показываем профиль ТОЛЬКО если user реально загружен
+  // НЕ используем localStorage или profileData для определения авторизации
+  // Если пользователь не авторизован - перенаправляем на /login
+  useEffect(() => {
+    // Если загрузка завершена и пользователь не авторизован - перенаправляем на /login
+    if (!isLoading && !user && !isAuthenticated) {
+      navigate('/login', { replace: true })
     }
+  }, [isLoading, user, isAuthenticated, navigate])
 
-    return <Navigate to="/login" replace />
+  if (isLoading) {
+    return (
+      <section style={{ maxWidth: 1000, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 20 }}>
+        <SectionHeader title="Профиль пользователя" subtitle="Загрузка данных..." />
+        <Card>
+          <div style={{ padding: 40, textAlign: 'center', color: isDark ? 'var(--color-text-on-surface)' : 'var(--color-text)' }}>
+            Загрузка...
+          </div>
+        </Card>
+      </section>
+    )
+  }
+
+  if (!user) {
+    // Показываем пустой экран во время редиректа (useEffect выполнит редирект)
+    return null
   }
 
   // Показываем профиль ТОЛЬКО если user есть

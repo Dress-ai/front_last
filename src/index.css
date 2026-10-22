@@ -53,6 +53,11 @@ body {
   background: var(--color-bg);
 }
 
+input, textarea, select {
+  color: var(--color-text);
+  font-family: inherit;
+}
+
 /* Структура для прижатого футера */
 #root {
   min-height: 100vh;

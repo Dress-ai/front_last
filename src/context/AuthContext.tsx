@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, useEffect } from 'react'
 import type { ReactNode } from 'react'
-import { AUTH_ENDPOINTS, apiRequest, OAUTH_BACKEND_URL } from '../config/api'
+import { AUTH_ENDPOINTS, apiRequest, API_URL, OAUTH_BACKEND_URL } from '../config/api'
 
 interface User {
   id: string
@@ -33,6 +33,7 @@ interface AuthContextType {
   resendVerificationCode: (email: string) => Promise<void>
   logout: () => Promise<void>
   refreshUser: () => Promise<void>
+  loginWithTelegram: (authData: any) => Promise<void>
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
@@ -393,7 +394,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
 
       // Также запускаем loadUser для надежности (обновление кук)
-      loadUser()
+      // loadUser() - ОТКЛЮЧЕНО: вызывает race condition с justLoggedIn (он еще false в замыкании),
+      // из-за чего при ошибке проверки сессии пользователя выкидывает.
+      // Состояние и так обновлено через setUser выше.
 
     } catch (error) {
       console.error('Verification error:', error)
@@ -416,6 +419,46 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   // Выход
+  const loginWithTelegram = async (authData: any) => {
+    setIsLoading(true)
+    try {
+      const response = await apiRequest(`${API_URL}/api/social/login/`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          provider: 'telegram',
+          ...authData
+        }),
+      })
+
+      if (!response.ok) {
+        let errorMessage = 'Ошибка входа через Telegram'
+        try {
+          const data = await response.json()
+          errorMessage = data.error || data.message || errorMessage
+        } catch (e) { }
+        throw new Error(errorMessage)
+      }
+
+      const data = await response.json()
+      if (data.status === 'success' && data.user) {
+        setUser({
+          ...data.user,
+          profile: data.user.profile || null
+        })
+        setJustLoggedIn(true)
+        setTimeout(() => setJustLoggedIn(false), 5000)
+      }
+    } catch (error) {
+      console.error('Telegram login error:', error)
+      throw error
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
   const logout = async () => {
     try {
       const oauthBackendUrl = OAUTH_BACKEND_URL
@@ -463,6 +506,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         resendVerificationCode,
         logout,
         refreshUser,
+        loginWithTelegram,
       }}
     >
       {children}
