@@ -43,6 +43,10 @@ export const WARDROBE_ENDPOINTS = {
   itemRetryAnalysis: (id: string) => `${API_URL}/api/wardrobe/wardrobe-items/${id}/retry_analysis/`,
   favorites: `${API_URL}/api/wardrobe/wardrobe-items/favorites/`,
   bulkCreate: `${API_URL}/api/wardrobe/wardrobe-items/bulk_create/`,
+  markWorn: `${API_URL}/api/wardrobe/wardrobe-items/mark_worn/`,
+  analytics: `${API_URL}/api/wardrobe/wardrobe-items/analytics/`,
+  previewWb: `${API_URL}/api/wardrobe/wardrobe-items/preview_wb/`,
+  importWb: `${API_URL}/api/wardrobe/wardrobe-items/import_wb/`,
 }
 
 // Outfits Service endpoints
@@ -85,6 +89,10 @@ export const AI_ENDPOINTS = {
   cancelTask: (taskId: string) => `${API_URL}/api/ai/cancel-task/${taskId}/`,
   compatibility: `${API_URL}/api/ai/compatibility/`,
   tryOn: `${API_URL}/api/ai/try-on/`,
+  rateOutfit: `${API_URL}/api/ai/rate-outfit/`,
+  weather: (city: string) => `${API_URL}/api/ai/weather/?city=${encodeURIComponent(city)}`,
+  colorAnalysis: `${API_URL}/api/ai/color-analysis/`,
+  packingList: `${API_URL}/api/ai/packing-list/`,
 }
 
 // Marketplace Service endpoints (WB / Ozon / Poizon AI Shopping)

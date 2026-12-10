@@ -183,13 +183,34 @@ export default function WardrobeDetailModal({
             >
               <div
                 style={{
-                  fontSize: 16,
-                  fontWeight: 700,
-                  color: isDark ? '#444559' : '#4E3B7B',
-                  marginBottom: 12
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 10,
+                  marginBottom: 12,
+                  flexWrap: 'wrap',
                 }}
               >
-                🔍 Детальный анализ
+                <div
+                  style={{
+                    fontSize: 16,
+                    fontWeight: 700,
+                    color: isDark ? '#444559' : '#4E3B7B',
+                  }}
+                >
+                  🔍 Детальный анализ
+                </div>
+                {hasAnalysis && (
+                  <Button
+                    variant="ghost"
+                    size="md"
+                    onClick={onRetryAnalysis}
+                    disabled={loadingAnalysis}
+                    style={{ fontSize: 12, padding: '4px 10px' }}
+                  >
+                    {loadingAnalysis ? '⏳ Анализ...' : '🔄 Переанализировать AI'}
+                  </Button>
+                )}
               </div>
 
               {hasAnalysis ? (
@@ -295,6 +316,27 @@ export default function WardrobeDetailModal({
               onChange={(value) => onUpdateField('size', value, 'Размер')}
               placeholder="Не указан"
               fieldName="size"
+            />
+            <EditableField
+              label="Цена покупки (₽)"
+              value={(item as any).price ? String(Math.round(Number((item as any).price))) : ''}
+              isDark={isDark}
+              onChange={(value) => onUpdateField('price', value.replace(/[^\d.]/g, ''), 'Цена')}
+              placeholder="Не указана"
+              fieldName="price"
+            />
+            <InfoField
+              label="Выходов (из календаря)"
+              value={
+                (item as any).wear_count
+                  ? `${(item as any).wear_count} раз${
+                      (item as any).price && Number((item as any).price) > 0
+                        ? ` (~${Math.round(Number((item as any).price) / Number((item as any).wear_count)).toLocaleString('ru-RU')} ₽/выход)`
+                        : ''
+                    }`
+                  : 'Пока 0 раз'
+              }
+              isDark={isDark}
             />
             {item.created_at && (
               <InfoField

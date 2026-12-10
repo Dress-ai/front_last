@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import html2canvas from 'html2canvas'
 import Button from '../../../components/ui/Button'
-import { AI_ENDPOINTS, USER_ENDPOINTS, apiRequest } from '../../../config/api'
+import { AI_ENDPOINTS, USER_ENDPOINTS, WARDROBE_ENDPOINTS, apiRequest } from '../../../config/api'
 import type { GeneratedOutfit } from '../../../types/outfit'
 import OutfitFlatLayCanvas, { extractColorPalette } from './OutfitFlatLayCanvas'
 import MarketplaceRecommendations, { type MarketplaceProduct } from '../../../components/MarketplaceRecommendations'
+import { exportOutfitStory916 } from '../../../utils/storyExporter'
 
 const AVATAR_STORAGE_KEY = 'dressai_vton_avatar'
 const AVATAR_MODE_KEY = 'dressai_vton_mode'
@@ -70,6 +71,7 @@ export default function OutfitDetailsModal({
   const posterRef = useRef<HTMLDivElement>(null)
   const avatarInputRef = useRef<HTMLInputElement>(null)
   const [exporting, setExporting] = useState(false)
+  const [exportingStory, setExportingStory] = useState(false)
   const [calendarSaved, setCalendarSaved] = useState(false)
   const [calendarLoading, setCalendarLoading] = useState(false)
 
@@ -130,6 +132,25 @@ export default function OutfitDetailsModal({
     }
   }
 
+  const handleExportStory = async () => {
+    if (exportingStory) return
+    setExportingStory(true)
+    try {
+      await exportOutfitStory916({
+        outfit,
+        displayTitle,
+        score,
+        isDark,
+        tryOnImage,
+        filename: `dressai-story-${outfitIndex + 1}.png`,
+      })
+    } catch (e) {
+      console.error('Failed to export 9:16 story:', e)
+    } finally {
+      setExportingStory(false)
+    }
+  }
+
   const handleScheduleToday = async () => {
     if (calendarLoading || calendarSaved) return
     setCalendarLoading(true)
@@ -146,6 +167,15 @@ export default function OutfitDetailsModal({
       })
       if (res.ok) {
         setCalendarSaved(true)
+        const itemIds = (outfit.outfit || [])
+          .map((it: any) => it.id || it.item_id)
+          .filter(Boolean)
+        if (itemIds.length > 0) {
+          apiRequest(WARDROBE_ENDPOINTS.markWorn, {
+            method: 'POST',
+            body: JSON.stringify({ item_ids: itemIds }),
+          }).catch(() => {})
+        }
       }
     } catch (e) {
       console.error('Failed to add outfit to calendar:', e)
@@ -743,6 +773,14 @@ export default function OutfitDetailsModal({
               style={{ fontSize: 13 }}
             >
               {exporting ? '⏳ Сохраняю...' : '📥 Скачать PNG'}
+            </Button>
+            <Button
+              variant="ghost"
+              onClick={handleExportStory}
+              disabled={exportingStory}
+              style={{ fontSize: 13 }}
+            >
+              {exportingStory ? '⏳ Рендер 9:16...' : '📱 Stories 9:16'}
             </Button>
             <Button
               variant="ghost"

@@ -19,7 +19,7 @@ export default function WardrobeItemCard({
 }: WardrobeItemCardProps) {
   return (
     <Card
-      style={{ cursor: 'pointer', transition: 'transform 0.2s, box-shadow 0.2s' }}
+      style={{ cursor: 'pointer', transition: 'transform 0.2s, box-shadow 0.2s', minWidth: 0, overflow: 'hidden', width: '100%' }}
       onMouseEnter={(e) => {
         e.currentTarget.style.transform = 'translateY(-4px)'
         e.currentTarget.style.boxShadow = isDark
@@ -50,7 +50,7 @@ export default function WardrobeItemCard({
             className="media"
             src={item.image}
             alt={item.name}
-            style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+            style={{ width: '100%', height: '100%', objectFit: 'contain' }}
           />
         ) : (
           <div style={{ textAlign: 'center', color: 'var(--color-text)', opacity: 0.7 }}>

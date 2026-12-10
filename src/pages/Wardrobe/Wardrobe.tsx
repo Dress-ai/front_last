@@ -5,6 +5,7 @@ import Button from '../../components/ui/Button'
 import SectionHeader from '../../components/ui/SectionHeader'
 import Snackbar from '../../components/ui/Snackbar'
 import MarketplaceRecommendations from '../../components/MarketplaceRecommendations'
+import WardrobeAnalyticsPanel from './components/WardrobeAnalyticsPanel'
 import { useWishlist } from '../../hooks/useWishlist'
 import { useTheme } from '../../theme/ThemeContext'
 import { useAuth } from '../../context/AuthContext'
@@ -23,6 +24,7 @@ export default function Wardrobe() {
   const navigate = useNavigate()
   const isDark = theme === 'dark'
   const [showShoppingAdvisor, setShowShoppingAdvisor] = useState(false)
+  const [showAnalytics, setShowAnalytics] = useState(false)
   const { wishlist } = useWishlist()
   const uploadCardRef = useRef<HTMLDivElement>(null)
 
@@ -147,7 +149,33 @@ export default function Wardrobe() {
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
           <Button
             variant="ghost"
-            onClick={() => setShowShoppingAdvisor((v) => !v)}
+            onClick={() => {
+              setShowAnalytics((v) => !v)
+              if (!showAnalytics) setShowShoppingAdvisor(false)
+            }}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 8,
+              background: showAnalytics
+                ? 'rgba(121, 69, 255, 0.16)'
+                : isDark
+                  ? 'rgba(93,93,114,0.2)'
+                  : 'transparent',
+              border: `1px solid ${showAnalytics ? '#7945ff' : isDark ? '#5D5D72' : 'rgba(78,59,123,0.25)'}`,
+              color: isDark ? '#FFFFFF' : 'var(--color-text)',
+              fontWeight: 700,
+            }}
+          >
+            <span>📊</span>
+            Статистика
+          </Button>
+          <Button
+            variant="ghost"
+            onClick={() => {
+              setShowShoppingAdvisor((v) => !v)
+              if (!showShoppingAdvisor) setShowAnalytics(false)
+            }}
             style={{
               display: 'flex',
               alignItems: 'center',
@@ -191,6 +219,8 @@ export default function Wardrobe() {
         </div>
       </div>
 
+      {showAnalytics && <WardrobeAnalyticsPanel isDark={isDark} />}
+
       {showShoppingAdvisor && (
         <MarketplaceRecommendations
           mode="wardrobe"
@@ -213,12 +243,21 @@ export default function Wardrobe() {
           files={files}
           loading={loading}
           isDark={isDark}
+          itemType={activeTab === 'accessories' ? 'accessory' : 'clothing'}
           onSubmit={(e) => {
             e.preventDefault()
             addBulkItems()
           }}
           onFilesSelected={onFilesSelected}
           onDrop={onDrop}
+          onWbImported={() => {
+            setSnackbar({
+              open: true,
+              message: 'Товар с Wildberries добавлен! Вырезаем фон (~3 сек)...',
+              type: 'success',
+            })
+            setTimeout(() => window.location.reload(), 3000)
+          }}
         />
       </div>
 

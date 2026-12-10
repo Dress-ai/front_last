@@ -9,6 +9,7 @@ import { useAuth } from '../../context/AuthContext'
 import { useProfile } from './hooks/useProfile'
 import ProfileHeaderCard from './components/ProfileHeaderCard'
 import PreferencesCard from './components/PreferencesCard'
+import ColorAnalysisCard from './components/ColorAnalysisCard'
 import FavoriteOutfitsCard from './components/FavoriteOutfitsCard'
 import OutfitDetailModal from './components/OutfitDetailModal'
 import EditProfileModal from './components/EditProfileModal'
@@ -117,6 +118,9 @@ export default function Profile() {
         isDark={isDark}
         onEditClick={() => setIsPreferencesModalOpen(true)}
       />
+
+      {/* AI Color Analysis Section */}
+      <ColorAnalysisCard isDark={isDark} />
 
       {/* Favorite Outfits */}
       {isAuthenticated && (
