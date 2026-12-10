@@ -46,6 +46,25 @@ export async function handleTelegramAuth(authData: TelegramAuthData): Promise<{ 
     }
 }
 
+function storeOAuthState(provider: 'vk' | 'google', authUrl: string): string {
+    const state = crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`
+    const url = new URL(authUrl)
+    const existingState = url.searchParams.get('state')
+    const finalState = existingState || state
+    if (!existingState) {
+        url.searchParams.set('state', finalState)
+    }
+    sessionStorage.setItem(`oauth_state_${provider}`, finalState)
+    return url.toString()
+}
+
+export function validateAndConsumeOAuthState(provider: 'vk' | 'google', returnedState: string | null): boolean {
+    const expected = sessionStorage.getItem(`oauth_state_${provider}`)
+    sessionStorage.removeItem(`oauth_state_${provider}`)
+    if (!expected || !returnedState) return false
+    return expected === returnedState
+}
+
 /**
  * Initiate VK OAuth flow
  */
@@ -66,7 +85,7 @@ export async function initiateVKAuth(): Promise<{ success: boolean; authUrl?: st
 
         return {
             success: true,
-            authUrl: data.auth_url
+            authUrl: storeOAuthState('vk', data.auth_url)
         }
     } catch (error) {
         console.error('VK OAuth initiation error:', error)
@@ -80,14 +99,14 @@ export async function initiateVKAuth(): Promise<{ success: boolean; authUrl?: st
 /**
  * Handle VK OAuth callback
  */
-export async function handleVKCallback(code: string): Promise<{ success: boolean; error?: string }> {
+export async function handleVKCallback(code: string, state?: string | null): Promise<{ success: boolean; error?: string }> {
     try {
         const response = await apiRequest(`${API_URL}/api/social/oauth/vk/callback/`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
             },
-            body: JSON.stringify({ code })
+            body: JSON.stringify({ code, state })
         })
 
         const data = await response.json()
@@ -129,7 +148,7 @@ export async function initiateGoogleAuth(): Promise<{ success: boolean; authUrl?
 
         return {
             success: true,
-            authUrl: data.auth_url
+            authUrl: storeOAuthState('google', data.auth_url)
         }
     } catch (error) {
         console.error('Google OAuth initiation error:', error)
@@ -143,14 +162,14 @@ export async function initiateGoogleAuth(): Promise<{ success: boolean; authUrl?
 /**
  * Handle Google OAuth callback
  */
-export async function handleGoogleCallback(code: string): Promise<{ success: boolean; error?: string }> {
+export async function handleGoogleCallback(code: string, state?: string | null): Promise<{ success: boolean; error?: string }> {
     try {
         const response = await apiRequest(`${API_URL}/api/social/oauth/google/callback/`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
             },
-            body: JSON.stringify({ code })
+            body: JSON.stringify({ code, state })
         })
 
         const data = await response.json()

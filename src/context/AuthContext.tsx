@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, useEffect } from 'react'
 import type { ReactNode } from 'react'
-import { AUTH_ENDPOINTS, apiRequest, API_URL, OAUTH_BACKEND_URL } from '../config/api'
+import { AUTH_ENDPOINTS, apiRequest, API_URL } from '../config/api'
 
 interface User {
   id: string
@@ -46,39 +46,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Загрузка данных пользователя
   const loadUser = async () => {
     try {
-      // Сначала проверяем OAuth авторизацию (через Node.js backend на порту 3010)
-      const oauthBackendUrl = OAUTH_BACKEND_URL
-      try {
-        const oauthResponse = await fetch(`${oauthBackendUrl}/auth/check`, {
-          method: 'GET',
-          credentials: 'include', // Важно для отправки cookies
-        })
-
-        if (oauthResponse.ok) {
-          const oauthData = await oauthResponse.json()
-          if (oauthData.authenticated && oauthData.user) {
-            // Конвертируем OAuth пользователя в формат Django
-            setUser({
-              id: oauthData.user.id,
-              email: oauthData.user.email,
-              username: oauthData.user.name || oauthData.user.email.split('@')[0],
-              is_email_verified: true,
-              profile: {
-                id: oauthData.user.id,
-                user: oauthData.user.id.toString(),
-                avatar: oauthData.user.picture,
-              }
-            })
-            setIsLoading(false)
-            return // OAuth пользователь найден, выходим
-          }
-        }
-      } catch (oauthError) {
-        // OAuth backend недоступен или не авторизован - продолжаем проверку Django
-        console.log('OAuth auth check failed, trying Django:', oauthError)
-      }
-
-      // Проверяем Django авторизацию через правильный эндпоинт
+      // Проверяем Django авторизацию через Gateway
       const controller = new AbortController()
       const timeoutId = setTimeout(() => {
         controller.abort()
@@ -198,33 +166,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Флаг первой загрузки страницы
   const [isInitialLoad, setIsInitialLoad] = useState(true)
 
-  // Проверка при монтировании
+  // Проверка при монтировании (без 6-секундной задержки)
   useEffect(() => {
-    const timeoutDuration = 5000
-
-    const timeout = setTimeout(() => {
-      if (isLoading && !user) {
-        console.warn('⚠️ AuthContext: Loading timeout reached, retrying loadUser...')
-        setTimeout(() => {
-          console.log('🔄 Retrying loadUser after timeout...')
-          loadUser()
-        }, 1000)
-      } else if (isLoading) {
-        setIsLoading(false)
-      }
-    }, timeoutDuration)
-
-    if (!user && !isLoading) {
-      loadUser()
-    }
+    loadUser()
 
     const initialLoadTimeout = setTimeout(() => {
       setIsInitialLoad(false)
-      console.log('Initial load period ended')
     }, 3000)
 
     return () => {
-      clearTimeout(timeout)
       clearTimeout(initialLoadTimeout)
     }
   }, [])
@@ -244,12 +194,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       if (!response.ok) {
         let errorMessage = 'Ошибка входа'
+        let errorData: any = null
         try {
           const data = await response.json()
+          errorData = data
           errorMessage = data.error || data.message || errorMessage
         } catch (e) { }
         setIsLoading(false)
-        throw new Error(errorMessage)
+        const customError: any = new Error(errorMessage)
+        customError.data = errorData
+        throw customError
       }
 
       const data = await response.json()
@@ -364,7 +318,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const verifyEmail = async (email: string, code: string) => {
     setIsLoading(true)
     try {
-      const response = await apiRequest('/api/auth/verify-email-code/', {
+      const response = await apiRequest(AUTH_ENDPOINTS.verifyEmailCode, {
         method: 'POST',
         body: JSON.stringify({ email, code }),
       })
@@ -375,6 +329,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           const data = await response.json()
           if (data.code) errorMessage = Array.isArray(data.code) ? data.code[0] : data.code
           else if (data.message) errorMessage = data.message
+          else if (data.error) errorMessage = typeof data.error === 'string' ? data.error : JSON.stringify(data.error)
+          else if (data.detail) errorMessage = data.detail
+          else if (data.non_field_errors) errorMessage = Array.isArray(data.non_field_errors) ? data.non_field_errors[0] : data.non_field_errors
         } catch (e) { }
         throw new Error(errorMessage)
       }
@@ -391,12 +348,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           profile: verifiedUser.profile || null
         })
         setJustLoggedIn(true)
+        setTimeout(() => setJustLoggedIn(false), 5000)
       }
-
-      // Также запускаем loadUser для надежности (обновление кук)
-      // loadUser() - ОТКЛЮЧЕНО: вызывает race condition с justLoggedIn (он еще false в замыкании),
-      // из-за чего при ошибке проверки сессии пользователя выкидывает.
-      // Состояние и так обновлено через setUser выше.
 
     } catch (error) {
       console.error('Verification error:', error)
@@ -408,13 +361,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // Повторная отправка кода
   const resendVerificationCode = async (email: string) => {
-    const response = await apiRequest('/api/auth/resend-code/', {
+    const response = await apiRequest(AUTH_ENDPOINTS.resendCode, {
       method: 'POST',
       body: JSON.stringify({ email }),
     })
 
     if (!response.ok) {
-      throw new Error('Не удалось отправить код повторно')
+      let errorMessage = 'Не удалось отправить код повторно'
+      try {
+        const data = await response.json()
+        if (data.message) errorMessage = data.message
+        else if (data.error) errorMessage = typeof data.error === 'string' ? data.error : JSON.stringify(data.error)
+      } catch (e) { }
+      throw new Error(errorMessage)
     }
   }
 
@@ -461,28 +420,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = async () => {
     try {
-      const oauthBackendUrl = OAUTH_BACKEND_URL
-      try {
-        await fetch(`${oauthBackendUrl}/auth/logout`, {
-          method: 'POST',
-          credentials: 'include',
-        })
-      } catch (e) { }
-
-      try {
-        await apiRequest(AUTH_ENDPOINTS.logout, {
-          method: 'POST',
-        })
-      } catch (e) { }
-
-      setUser(null)
-
-      document.cookie = 'sessionid=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT'
-      document.cookie = 'csrftoken=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT'
-      document.cookie = 'auth_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT'
+      await apiRequest(AUTH_ENDPOINTS.logout, {
+        method: 'POST',
+      })
     } catch (error) {
       console.error('Error during logout:', error)
+    } finally {
       setUser(null)
+      setJustLoggedIn(false)
     }
   }
 

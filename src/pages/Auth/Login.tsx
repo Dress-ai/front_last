@@ -123,12 +123,13 @@ export default function Login() {
       // Если ошибка связана с неподтвержденным email
       if (errorMsg.includes('Email не подтвержден')) {
         setSnackbar({ open: true, message: errorMsg, type: 'error' })
-        setEmailForVerification(email)
+        const resolvedEmail = (error as any)?.data?.email || email
+        setEmailForVerification(resolvedEmail)
         setStep('verify')
 
         // Пытаемся автоматически отправить код повторно
         try {
-          await resendVerificationCode(email)
+          await resendVerificationCode(resolvedEmail)
           setResendTimer(60)
           setSnackbar({ open: true, message: 'Код подтверждения отправлен на ваш email', type: 'success' })
         } catch (resendError) {

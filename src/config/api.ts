@@ -14,16 +14,18 @@ export const OAUTH_BACKEND_URL = import.meta.env.VITE_OAUTH_BACKEND_URL || (
 )
 
 export const AUTH_ENDPOINTS = {
-  google: `${OAUTH_BACKEND_URL}/auth/google`,
-  vk: `${OAUTH_BACKEND_URL}/auth/vk`,
-  telegram: `${OAUTH_BACKEND_URL}/auth/telegram`,
-  check: `${OAUTH_BACKEND_URL}/auth/check`,
-  user: `${OAUTH_BACKEND_URL}/auth/user`,
-  logout: `${OAUTH_BACKEND_URL}/auth/logout`,
+  google: `${API_URL}/auth/google`,
+  vk: `${API_URL}/auth/vk`,
+  telegram: `${API_URL}/auth/telegram`,
+  check: `${API_URL}/api/users/me/`,
+  user: `${API_URL}/api/users/me/`,
+  logout: `${API_URL}/auth/logout`,
   // Django endpoints
   login: `${API_URL}/api/login/`,
   register: `${API_URL}/api/users/`,
   verifyEmail: `${API_URL}/api/verify-email/`,
+  verifyEmailCode: `${API_URL}/api/auth/verify-email-code/`,
+  resendCode: `${API_URL}/api/auth/resend-code/`,
   userCheck: `${API_URL}/api/users/me/`,
 }
 
@@ -82,6 +84,14 @@ export const AI_ENDPOINTS = {
   taskStatus: (taskId: string) => `${API_URL}/api/ai/task-status/${taskId}/`,
   cancelTask: (taskId: string) => `${API_URL}/api/ai/cancel-task/${taskId}/`,
   compatibility: `${API_URL}/api/ai/compatibility/`,
+  tryOn: `${API_URL}/api/ai/try-on/`,
+}
+
+// Marketplace Service endpoints (WB / Ozon / Poizon AI Shopping)
+export const MARKETPLACE_ENDPOINTS = {
+  recommendOutfit: `${API_URL}/api/marketplace/recommend-outfit/`,
+  recommendWardrobe: `${API_URL}/api/marketplace/recommend-wardrobe/`,
+  search: `${API_URL}/api/marketplace/search/`,
 }
 
 // Вспомогательная функция для получения CSRF токена
@@ -101,15 +111,16 @@ let csrfTokenPromise: Promise<string | null> | null = null
 
 const fetchCsrfToken = async (): Promise<string | null> => {
   try {
-    const response = await fetch(API_URL, {
+    await fetch(`${API_URL}/api/users/me/`, {
       method: 'GET',
       credentials: 'include',
     })
-    // CSRF токен приходит в cookie после первого запроса
     return getCsrfToken()
   } catch (error) {
     console.error('Error fetching CSRF token:', error)
     return null
+  } finally {
+    csrfTokenPromise = null
   }
 }
 
@@ -140,21 +151,25 @@ export const apiRequest = async (
     headers['X-CSRFToken'] = csrfToken
   }
 
+  const resolvedUrl = url.startsWith('http://') || url.startsWith('https://')
+    ? url
+    : `${API_URL}${url.startsWith('/') ? '' : '/'}${url}`
+
   try {
-    console.log(`[apiRequest] Making ${options.method || 'GET'} request to ${url}`, {
+    console.log(`[apiRequest] Making ${options.method || 'GET'} request to ${resolvedUrl}`, {
       headers: Object.keys(headers),
       hasBody: !!options.body,
       credentials: 'include'
     })
 
-    const response = await fetch(url, {
+    const response = await fetch(resolvedUrl, {
       ...options,
       headers: headers as HeadersInit,
       credentials: 'include', // Важно для отправки cookies с сессией
       signal: options.signal, // Поддерживаем AbortSignal для отмены запросов
     })
 
-    console.log(`[apiRequest] Response status: ${response.status} ${response.statusText} for ${url}`)
+    console.log(`[apiRequest] Response status: ${response.status} ${response.statusText} for ${resolvedUrl}`)
 
     // Обновляем токен после ответа (он мог измениться)
     const newToken = getCsrfToken()

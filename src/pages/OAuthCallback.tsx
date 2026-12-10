@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { handleTelegramAuth, handleVKCallback, handleGoogleCallback } from '../utils/oauth'
+import { handleVKCallback, handleGoogleCallback, validateAndConsumeOAuthState } from '../utils/oauth'
 
 export default function OAuthCallback() {
     const navigate = useNavigate()
@@ -18,11 +18,16 @@ export default function OAuthCallback() {
                 // VK OAuth callback
                 if (path.includes('/oauth/vk/callback')) {
                     const code = params.get('code')
+                    const state = params.get('state')
                     if (!code) {
                         throw new Error('No authorization code received')
                     }
+                    if (!validateAndConsumeOAuthState('vk', state)) {
+                        navigate('/profile?oauth=vk&status=error&message=' + encodeURIComponent('Invalid OAuth state (CSRF protection)'), { replace: true })
+                        return
+                    }
 
-                    const result = await handleVKCallback(code)
+                    const result = await handleVKCallback(code, state)
                     if (result.success) {
                         navigate('/profile?oauth=vk&status=success', { replace: true })
                     } else {
@@ -33,11 +38,16 @@ export default function OAuthCallback() {
                 // Google OAuth callback
                 else if (path.includes('/oauth/google/callback')) {
                     const code = params.get('code')
+                    const state = params.get('state')
                     if (!code) {
                         throw new Error('No authorization code received')
                     }
+                    if (!validateAndConsumeOAuthState('google', state)) {
+                        navigate('/profile?oauth=google&status=error&message=' + encodeURIComponent('Invalid OAuth state (CSRF protection)'), { replace: true })
+                        return
+                    }
 
-                    const result = await handleGoogleCallback(code)
+                    const result = await handleGoogleCallback(code, state)
                     if (result.success) {
                         navigate('/profile?oauth=google&status=success', { replace: true })
                     } else {

@@ -1,5 +1,5 @@
 import html2canvas from 'html2canvas'
-import { API_URL } from '../config/api'
+import { API_URL, apiRequest } from '../config/api'
 
 /**
  * Захватывает скриншот элемента и возвращает base64 строку
@@ -37,11 +37,8 @@ export async function submitOutfitFeedback(data: {
     screenshot_data?: string
 }) {
     try {
-        const response = await fetch(`${API_URL}/api/outfits/api/outfit-feedback/`, {
+        const response = await apiRequest(`${API_URL}/api/outfits/outfit-feedback/`, {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
             body: JSON.stringify(data)
         })
 
@@ -59,9 +56,11 @@ export async function submitOutfitFeedback(data: {
 /**
  * Получает статистику фидбека пользователя
  */
-export async function getFeedbackStats(userId: string) {
+export async function getFeedbackStats(_userId?: string) {
     try {
-        const response = await fetch(`${API_URL}/api/outfits/api/outfit-feedback/stats/?user_id=${userId}`)
+        const response = await apiRequest(`${API_URL}/api/outfits/outfit-feedback/stats/`, {
+            method: 'GET',
+        })
 
         if (!response.ok) {
             throw new Error(`Failed to get feedback stats: ${response.statusText}`)

@@ -1,182 +1,132 @@
-# DressAI Web Application
+# 🌐 DressAI Web Client
 
-Веб-версия приложения DressAI - AI-powered платформа для управления гардеробом и создания образов.
-
-## 🚀 Технологии
-
-- **Frontend**: React 18 + TypeScript
-- **Build Tool**: Vite
-- **Styling**: Custom CSS с темной/светлой темой
-- **API**: REST API (Django backend)
-- **State Management**: React Context API
-- **Routing**: React Router
-
-## 📋 Требования
-
-- Node.js 18+ 
-- npm или yarn
-- Backend API (должен быть запущен)
-
-## 🛠️ Установка и запуск
-
-### Разработка
-
-```bash
-# Установка зависимостей
-npm install
-
-# Запуск dev сервера
-npm run dev
-
-# Приложение будет доступно на http://localhost:5173
-```
-
-### Production сборка
-
-```bash
-# Сборка для продакшна
-npm run build
-
-# Предпросмотр production сборки
-npm run preview
-```
-
-## 🔧 Конфигурация
-
-### Переменные окружения
-
-Создайте файл `.env` в корне проекта:
-
-```bash
-# API URLs
-VITE_API_URL=http://localhost:8080
-VITE_OAUTH_BACKEND_URL=http://localhost:3010
-```
-
-### Для продакшна
-
-Создайте `.env.production`:
-
-```bash
-VITE_API_URL=https://api.ваш-домен.com
-VITE_OAUTH_BACKEND_URL=https://api.ваш-домен.com
-```
-
-## 📁 Структура проекта
-
-```
-web/
-├── src/
-│   ├── components/      # Переиспользуемые компоненты
-│   ├── pages/          # Страницы приложения
-│   │   ├── Home/
-│   │   ├── Wardrobe/
-│   │   ├── Calendar/
-│   │   ├── CreateOutfit/
-│   │   └── Profile/
-│   ├── config/         # Конфигурация (API endpoints)
-│   ├── context/        # React Context (Auth, Theme)
-│   └── styles/         # Глобальные стили
-├── public/             # Статические файлы
-├── index.html
-├── package.json
-└── vite.config.ts
-```
-
-## 🎨 Основные функции
-
-### Гардероб
-- Добавление вещей с фото
-- AI-анализ одежды
-- Категоризация и фильтрация
-- Редактирование атрибутов
-
-### AI Генератор образов
-- Создание образов по случаю
-- Учет погоды и локации
-- Асинхронная генерация через Celery
-- Сохранение в избранное
-
-### Календарь
-- Планирование образов на даты
-- Просмотр истории
-- Интеграция с избранными образами
-
-### Профиль
-- Управление аккаунтом
-- OAuth авторизация (Google, VK, Telegram)
-- Избранные образы
-- Настройки темы
-
-## 🔐 Авторизация
-
-Поддерживаемые методы:
-- Google OAuth
-- VK OAuth
-- Telegram OAuth
-- Гостевой режим (ограниченный функционал)
-
-## 🎨 Темы
-
-Приложение поддерживает:
-- 🌙 Темная тема (по умолчанию)
-- ☀️ Светлая тема
-- 🎨 Автоматическое переключение
-
-## 📱 Адаптивность
-
-- Desktop (1920px+)
-- Laptop (1366px - 1920px)
-- Tablet (768px - 1366px)
-- Mobile (до 768px)
-
-## 🐛 Отладка
-
-```bash
-# Запуск с логами
-npm run dev -- --debug
-
-# Проверка типов
-npx tsc --noEmit
-
-# Линтинг
-npm run lint
-```
-
-## 📦 Сборка Docker
-
-```bash
-# Сборка образа
-docker build -f Dockerfile.frontend -t dressai-web .
-
-# Запуск контейнера
-docker run -p 3000:80 dressai-web
-```
-
-## 🔗 API Endpoints
-
-Все endpoints настраиваются в `src/config/api.ts`:
-
-- `/api/users/` - Пользователи
-- `/api/wardrobe/` - Гардероб
-- `/api/outfits/` - Образы
-- `/api/ai/` - AI сервис
-- `/api/calendar-events/` - События календаря
-
-## 🤝 Связь с другими компонентами
-
-- **Backend**: Django microservices (../backend.django/)
-- **Mobile**: iOS приложение (../ios-app/)
-- **OAuth**: Node.js OAuth сервер
-
-## 📝 Лицензия
-
-Proprietary - DressAI © 2024-2026
-
-## 👥 Команда
-
-Разработка: DressAI Team
+Современное SPA-приложение для платформы **DressAI**, разработанное на **React 18**, **TypeScript** и **Vite**.
 
 ---
 
-**Для запуска полного стека смотрите основной README.md в корне проекта**
+## 🚀 Технологический стек
+
+* **Библиотека интерфейса**: React 18 (Hooks, Suspense, Concurrent Mode)
+* **Язык**: TypeScript 5 (строгая типизация `strict: true`, отсутствие `any` в бизнес-логике)
+* **Сборщик**: Vite 5 (мгновенный HMR, быстрый Rollup бандлинг)
+* **Маршрутизация**: React Router v6
+* **Управление состоянием**: React Context API (`AuthContext`, `ThemeContext`)
+* **Стилизация**: Адаптивный Custom CSS с поддержкой темной и светлой тем, дизайн-система токенов
+* **Сетевое взаимодействие**: Нативный `fetch` с интерцептором `apiRequest`, Double-Submit CSRF и автоматическим управлением cookies
+
+---
+
+## 📂 Архитектурная структура
+
+Проект декомпозирован по принципам модульности, разделения ответственности и чистой архитектуры:
+
+```
+web/src/
+├── components/          # Переиспользуемые UI-компоненты
+│   ├── layout/          # Навигация, футер, шапка
+│   ├── profile/         # Компоненты управления связанными аккаунтами
+│   └── ui/              # Кнопки, модальные окна, карточки, снэкбары
+├── config/              # Конфигурация API endpoints и базовых URL
+│   └── api.ts           # Централизованный интерцептор apiRequest с CSRF
+├── constants/           # Константы (категории, религии, регионы, стили)
+├── context/             # Контексты приложения
+│   └── AuthContext.tsx  # Управление сессией, регистрация, вход, Telegram/OAuth
+├── data/                # Начальные моки и локальные данные
+├── hooks/               # Пользовательские React хуки
+│   └── useOAuthPopup.ts # Безопасное открытие OAuth-окна с валидацией origin и source
+├── pages/               # Страницы приложения
+│   ├── Auth/            # Вход и регистрация
+│   ├── Calendar/        # Календарь аутфитов с прогнозом погоды
+│   │   ├── components/  # Сетка дней, модалки событий
+│   │   └── hooks/       # useCalendarEvents
+│   ├── CreateOutfit/    # Генератор аутфитов с AI
+│   │   ├── components/  # Селектор вещей, форма параметров, список образов
+│   │   └── hooks/       # useOutfitGeneration (управление Celery-задачами)
+│   ├── Home/            # Главная посадочная страница
+│   ├── Profile/         # Профиль, предпочтения в одежде, размеры
+│   │   ├── components/  # Модалки редактирования, карточки предпочтений
+│   │   └── hooks/       # useProfile
+│   └── Wardrobe/        # Каталог вещей гардероба
+│       ├── components/  # Карточки вещей, модалки добавления и редактирования
+│       └── hooks/       # useWardrobe
+├── theme/               # Провайдер тем оформления (светлая / темная)
+├── types/               # Глобальные DTO и интерфейсы моделей
+│   ├── calendar.ts
+│   ├── common.ts
+│   ├── outfit.ts
+│   ├── profile.ts
+│   └── wardrobe.ts
+├── utils/               # Вспомогательные утилиты (OAuth, погода, обратная связь)
+├── App.tsx              # Главный компонент маршрутизации
+└── main.tsx             # Точка входа в React приложение
+```
+
+---
+
+## 🛡 Безопасность фронтенда
+
+1. **Защита от XSS (Cross-Site Scripting)**:
+   * Полный отказ от `dangerouslySetInnerHTML`, `innerHTML` и `eval()`.
+   * Автоматическое экранирование пользовательского контента виртуальным DOM React.
+   * Строгая санитизация параметров URL перед навигацией.
+
+2. **Защита сессий и CSRF**:
+   * Аутентификационные токены и пароли **не хранятся в `localStorage`** (в нем сохраняются исключительно настройки оформления интерфейса).
+   * Авторизация работает на базе сессионных кук с флагом `HttpOnly`.
+   * Для всех мутирующих HTTP-запросов (`POST`, `PUT`, `PATCH`, `DELETE`) утилита `apiRequest` автоматически извлекает токен `csrftoken` и внедряет заголовок `X-CSRFToken`.
+
+3. **Безопасный OAuth Popup (`useOAuthPopup.ts`)**:
+   * Обработчик событий `postMessage` валидирует `event.source === popup`, исключая инъекции от сторонних фреймов.
+   * `event.origin` проверяется по строгому белому списку доверенных адресов через объект `URL.origin`.
+
+---
+
+## 🛠 Установка и запуск
+
+### 1. Установка зависимостей
+```bash
+npm install
+```
+
+### 2. Настройка переменных окружения
+Создайте файл `.env` в директории `web/`:
+```env
+# URL API Gateway
+VITE_API_URL=http://localhost:8080
+
+# URL OAuth Backend (если используется отдельный провайдер)
+VITE_OAUTH_BACKEND_URL=http://localhost:3010
+```
+
+Для production-окружения создайте `.env.production`:
+```env
+VITE_API_URL=https://api.dress-ai.ru
+VITE_OAUTH_BACKEND_URL=https://api.dress-ai.ru
+```
+
+### 3. Запуск в режиме разработки
+```bash
+npm run dev
+```
+Приложение будет доступно по адресу: `http://localhost:5173`.
+
+### 4. Проверка типов и линтинг
+```bash
+# Проверка TypeScript без сборки
+npx tsc --noEmit
+
+# Сборка проекта
+npm run build
+
+# Предпросмотр production-бандла
+npm run preview
+
+# Запуск интеграционных автотестов сервера для Web
+npm run test:api
+```
+
+---
+
+## 📄 Лицензия
+
+Proprietary — DressAI Team © 2024–2026.
