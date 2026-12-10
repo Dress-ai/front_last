@@ -106,7 +106,19 @@ const SLOT_LABELS: Record<string, string> = {
 
 function resolveImgUrl(url?: string): string {
   if (!url) return ''
-  if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('data:')) {
+  if (url.startsWith('data:')) return url
+  if (url.startsWith('http://') || url.startsWith('https://')) {
+    try {
+      const u = new URL(url)
+      if (
+        u.hostname === 'wardrobe_service' ||
+        ((u.hostname === 'localhost' || u.hostname === '127.0.0.1') && u.port === '8011')
+      ) {
+        return `${API_URL}${u.pathname}${u.search}`
+      }
+    } catch {
+      // ignore
+    }
     return url
   }
   return `${API_URL}${url.startsWith('/') ? '' : '/'}${url}`
