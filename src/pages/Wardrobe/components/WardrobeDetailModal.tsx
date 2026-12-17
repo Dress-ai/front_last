@@ -1,4 +1,3 @@
-import Card from '../../../components/ui/Card'
 import Button from '../../../components/ui/Button'
 import EditableField from './EditableField'
 import InfoField from './InfoField'
@@ -16,6 +15,34 @@ interface WardrobeDetailModalProps {
   onRemove: (id: string) => void
   onRetryAnalysis: () => void
   onUpdateField: (fieldName: string, value: string, fieldLabel: string) => void
+}
+
+const ANALYSIS_KEY_ICONS: Record<string, string> = {
+  'ТИП ОДЕЖДЫ': '👕',
+  'ЦВЕТ': '🎨',
+  'МАТЕРИАЛ': '🧵',
+  'ДЛЯ КАКОЙ ПОГОДЫ': '🌤',
+  'СТИЛЬ/ФАСОН': '✨',
+  'СТИЛЬ': '✨',
+  'ОСОБЕННОСТИ': '📌',
+  'СЕЗОН': '🍂',
+}
+
+function parseAnalysisLines(text: string): Array<{ key: string; value: string }> {
+  const rows: Array<{ key: string; value: string }> = []
+  for (const raw of text.split('\n')) {
+    const line = raw.trim()
+    if (!line) continue
+    const idx = line.indexOf(':')
+    if (idx > 1 && idx < 32) {
+      const key = line.slice(0, idx).replace(/^[-•*]\s*/, '').trim()
+      const value = line.slice(idx + 1).trim()
+      if (key && value) {
+        rows.push({ key, value })
+      }
+    }
+  }
+  return rows
 }
 
 export default function WardrobeDetailModal({
@@ -40,7 +67,8 @@ export default function WardrobeDetailModal({
       detailedAnalysis.toLowerCase().includes('request limit exceeded') ||
       detailedAnalysis.toLowerCase().includes('rate limit'))
 
-  const hasAnalysis = detailedAnalysis && !isError
+  const hasAnalysis = Boolean(detailedAnalysis && !isError)
+  const parsedAnalysis = hasAnalysis && detailedAnalysis ? parseAnalysisLines(detailedAnalysis) : []
 
   const categoryOptions = categories
     .filter((cat) => ['Верх', 'Низ', 'Обувь', 'Верхняя одежда'].includes(cat.name))
@@ -54,20 +82,23 @@ export default function WardrobeDetailModal({
       ? (item.category as any).id
       : item.category || ''
 
+  const surfaceBg = isDark ? '#1e2130' : '#ffffff'
+  const borderCol = isDark ? 'rgba(255,255,255,0.12)' : 'rgba(121,69,255,0.16)'
+  const textMain = isDark ? '#f8fafc' : '#1e1b4b'
+  const textMuted = isDark ? '#cbd5e1' : '#645c82'
+
   return (
     <div
       style={{
         position: 'fixed',
-        top: 0,
-        left: 0,
-        right: 0,
-        bottom: 0,
-        background: 'rgba(0, 0, 0, 0.5)',
+        inset: 0,
+        background: 'rgba(15, 17, 30, 0.62)',
+        backdropFilter: 'blur(6px)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
         zIndex: 1000,
-        padding: 20
+        padding: 16
       }}
       onClick={(e) => {
         if (e.target === e.currentTarget) {
@@ -75,65 +106,113 @@ export default function WardrobeDetailModal({
         }
       }}
     >
-      <Card
+      <div
         style={{
-          maxWidth: 700,
+          maxWidth: 720,
           width: '100%',
           maxHeight: '90vh',
-          overflow: 'auto',
+          overflowY: 'auto',
           position: 'relative',
-          background: isDark ? '#E8E8E8' : '#fff',
-          borderRadius: 16
+          background: surfaceBg,
+          borderRadius: 24,
+          border: `1px solid ${borderCol}`,
+          boxShadow: '0 24px 64px rgba(0, 0, 0, 0.34)',
+          color: textMain,
         }}
       >
-        <div style={{ padding: 24 }}>
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              marginBottom: 24
-            }}
-          >
+        {/* Soft gradient header */}
+        <div
+          style={{
+            padding: '20px 24px 18px',
+            background: isDark
+              ? 'linear-gradient(135deg, rgba(121,69,255,0.18) 0%, rgba(236,72,153,0.08) 100%)'
+              : 'linear-gradient(135deg, rgba(121,69,255,0.08) 0%, rgba(236,72,153,0.04) 100%)',
+            borderBottom: `1px solid ${borderCol}`,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 12,
+          }}
+        >
+          <div style={{ minWidth: 0 }}>
+            <div style={{ fontSize: 11.5, fontWeight: 800, textTransform: 'uppercase', letterSpacing: 0.7, color: '#7945ff' }}>
+              Карточка вещи
+            </div>
             <h2
               style={{
-                margin: 0,
-                fontSize: 24,
-                fontWeight: 700,
-                color: isDark ? '#444559' : '#4E3B7B'
+                margin: '3px 0 0',
+                fontSize: 22,
+                fontWeight: 800,
+                color: textMain,
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap',
               }}
             >
-              Информация о вещи
+              {item.name}
             </h2>
-            <button
-              onClick={onClose}
-              style={{
-                background: 'transparent',
-                border: 'none',
-                fontSize: 24,
-                cursor: 'pointer',
-                color: isDark ? '#444559' : '#4E3B7B',
-                padding: '4px 8px',
-                lineHeight: 1
-              }}
-            >
-              ×
-            </button>
           </div>
 
-          {/* Изображение */}
-          <div
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Закрыть"
             style={{
-              height: 300,
+              width: 36,
+              height: 36,
+              borderRadius: '50%',
+              background: isDark ? 'rgba(255,255,255,0.08)' : '#ffffff',
+              border: `1px solid ${borderCol}`,
+              fontSize: 20,
+              cursor: 'pointer',
+              color: textMain,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              background: isDark ? 'rgba(68,69,89,0.1)' : 'rgba(200,179,253,0.1)',
-              borderRadius: 12,
-              marginBottom: 24,
-              overflow: 'hidden'
+              flexShrink: 0,
             }}
           >
+            ×
+          </button>
+        </div>
+
+        <div style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 20 }}>
+          {/* Studio photo stage */}
+          <div
+            style={{
+              height: 290,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              background: isDark
+                ? 'radial-gradient(circle at 50% 45%, rgba(121,69,255,0.16) 0%, rgba(255,255,255,0.03) 72%)'
+                : 'radial-gradient(circle at 50% 45%, rgba(121,69,255,0.08) 0%, #f8f7fc 72%)',
+              border: `1px solid ${borderCol}`,
+              borderRadius: 18,
+              padding: 18,
+              overflow: 'hidden',
+              position: 'relative',
+            }}
+          >
+            {item.category_name && (
+              <span
+                style={{
+                  position: 'absolute',
+                  top: 12,
+                  left: 12,
+                  padding: '5px 12px',
+                  borderRadius: 999,
+                  background: isDark ? 'rgba(30,33,48,0.85)' : 'rgba(255,255,255,0.92)',
+                  border: `1px solid ${borderCol}`,
+                  fontSize: 12,
+                  fontWeight: 700,
+                  color: textMain,
+                }}
+              >
+                {item.category_name}
+              </span>
+            )}
+
             {item.image ? (
               <img
                 src={item.image}
@@ -143,42 +222,31 @@ export default function WardrobeDetailModal({
                   target.style.display = 'none'
                 }}
                 style={{
-                  width: '100%',
-                  height: '100%',
-                  objectFit: 'contain'
+                  maxWidth: '100%',
+                  maxHeight: '100%',
+                  objectFit: 'contain',
+                  filter: 'drop-shadow(0 12px 24px rgba(30,27,75,0.14))',
                 }}
               />
             ) : (
-              <div style={{ textAlign: 'center', color: isDark ? '#444559' : '#4E3B7B', opacity: 0.7 }}>
+              <div style={{ textAlign: 'center', color: textMuted }}>
                 <div style={{ fontSize: 64 }}>👕</div>
                 <div style={{ fontSize: 14 }}>Нет фото</div>
               </div>
             )}
           </div>
 
-          {/* Название */}
-          <div style={{ marginBottom: 24 }}>
-            <div
-              style={{
-                fontSize: 28,
-                fontWeight: 700,
-                color: isDark ? '#444559' : '#4E3B7B',
-                marginBottom: 8
-              }}
-            >
-              {item.name}
-            </div>
-          </div>
-
-          {/* Детальный анализ */}
+          {/* AI-паспорт вещи */}
           {item.image && (
             <div
               style={{
-                marginBottom: 24,
                 padding: 16,
-                borderRadius: 12,
-                background: isDark ? 'rgba(68,69,89,0.1)' : 'rgba(200,179,253,0.1)',
-                border: `1px solid ${isDark ? '#D0D0D0' : 'rgba(78,59,123,0.2)'}`
+                borderRadius: 18,
+                background: isDark ? 'rgba(121,69,255,0.09)' : 'rgba(121,69,255,0.04)',
+                border: `1px solid ${isDark ? 'rgba(121,69,255,0.28)' : 'rgba(121,69,255,0.18)'}`,
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 12,
               }}
             >
               <div
@@ -187,179 +255,235 @@ export default function WardrobeDetailModal({
                   alignItems: 'center',
                   justifyContent: 'space-between',
                   gap: 10,
-                  marginBottom: 12,
                   flexWrap: 'wrap',
                 }}
               >
-                <div
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <span
+                    style={{
+                      width: 30,
+                      height: 30,
+                      borderRadius: 10,
+                      background: 'linear-gradient(135deg, #7945ff, #a855f7)',
+                      color: '#fff',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      fontSize: 15,
+                    }}
+                  >
+                    ✨
+                  </span>
+                  <div>
+                    <div style={{ fontSize: 14.5, fontWeight: 800, color: textMain }}>
+                      AI-паспорт вещи
+                    </div>
+                    <div style={{ fontSize: 11.5, color: textMuted }}>
+                      Автоматический разбор фасона, ткани и деталей
+                    </div>
+                  </div>
+                </div>
+
+                <Button
+                  variant="ghost"
+                  size="md"
+                  onClick={onRetryAnalysis}
+                  disabled={loadingAnalysis}
                   style={{
-                    fontSize: 16,
+                    fontSize: 12.5,
+                    padding: '6px 12px',
                     fontWeight: 700,
-                    color: isDark ? '#444559' : '#4E3B7B',
+                    borderRadius: 10,
                   }}
                 >
-                  🔍 Детальный анализ
-                </div>
-                {hasAnalysis && (
-                  <Button
-                    variant="ghost"
-                    size="md"
-                    onClick={onRetryAnalysis}
-                    disabled={loadingAnalysis}
-                    style={{ fontSize: 12, padding: '4px 10px' }}
-                  >
-                    {loadingAnalysis ? '⏳ Анализ...' : '🔄 Переанализировать AI'}
-                  </Button>
-                )}
+                  {loadingAnalysis ? '⏳ Анализирую...' : hasAnalysis ? '🔄 Переанализировать' : '🔄 Запустить анализ'}
+                </Button>
               </div>
 
               {hasAnalysis ? (
-                <div
-                  style={{
-                    fontSize: 13,
-                    color: isDark ? '#444559' : '#4E3B7B',
-                    lineHeight: 1.8,
-                    whiteSpace: 'pre-wrap',
-                    fontFamily: 'monospace'
-                  }}
-                >
-                  {detailedAnalysis}
-                </div>
-              ) : (
-                <div
-                  style={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: 12,
-                    alignItems: 'flex-start'
-                  }}
-                >
-                  <div style={{ color: isDark ? '#444559' : '#4E3B7B', opacity: 0.7, fontSize: 14 }}>
-                    Детальный анализ недоступен
-                  </div>
-                  <Button
-                    size="md"
-                    onClick={onRetryAnalysis}
-                    disabled={loadingAnalysis}
-                    style={{ fontSize: 12, padding: '6px 12px' }}
+                parsedAnalysis.length >= 2 ? (
+                  <div
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+                      gap: 8,
+                    }}
                   >
-                    {loadingAnalysis ? 'Запуск анализа...' : '🔄 Запустить анализ'}
-                  </Button>
+                    {parsedAnalysis.map((row, idx) => {
+                      const icon = ANALYSIS_KEY_ICONS[row.key.toUpperCase()] || '•'
+                      return (
+                        <div
+                          key={idx}
+                          style={{
+                            padding: '9px 12px',
+                            borderRadius: 12,
+                            background: isDark ? 'rgba(255,255,255,0.04)' : '#ffffff',
+                            border: `1px solid ${borderCol}`,
+                          }}
+                        >
+                          <div
+                            style={{
+                              fontSize: 10.5,
+                              fontWeight: 700,
+                              color: '#7945ff',
+                              textTransform: 'uppercase',
+                              letterSpacing: 0.4,
+                              marginBottom: 2,
+                            }}
+                          >
+                            {icon} {row.key}
+                          </div>
+                          <div style={{ fontSize: 13, fontWeight: 600, color: textMain, lineHeight: 1.35 }}>
+                            {row.value}
+                          </div>
+                        </div>
+                      )
+                    })}
+                  </div>
+                ) : (
+                  <div
+                    style={{
+                      fontSize: 13,
+                      color: textMain,
+                      lineHeight: 1.65,
+                      whiteSpace: 'pre-wrap',
+                    }}
+                  >
+                    {detailedAnalysis}
+                  </div>
+                )
+              ) : (
+                <div style={{ color: textMuted, fontSize: 13.5 }}>
+                  Детальный AI-анализ ещё не выполнен — нажмите «Запустить анализ», чтобы распознать ткань, цвет и сезон.
                 </div>
               )}
             </div>
           )}
 
-          {/* Сетка редактируемых полей */}
-          <div
-            className="wardrobe-modal-grid"
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(2, 1fr)',
-              gap: 16,
-              marginBottom: 24
-            }}
-          >
-            <EditableField
-              label="Тип одежды"
-              value={categoryValue}
-              isDark={isDark}
-              onChange={(value) => onUpdateField('category', value, 'Тип одежды')}
-              type="select"
-              options={categoryOptions}
-              placeholder="Не указан"
-            />
-            <EditableField
-              label="Цвет"
-              value={item.color || ''}
-              isDark={isDark}
-              onChange={(value) => onUpdateField('color', value, 'Цвет')}
-              placeholder="Не указан"
-            />
-            <EditableField
-              label="Сезон"
-              value={item.season || ''}
-              isDark={isDark}
-              onChange={(value) => onUpdateField('season', value, 'Сезон')}
-              type="select"
-              options={SEASON_OPTIONS}
-              placeholder="Не указан"
-            />
-            <EditableField
-              label="Стиль"
-              value={item.style || ''}
-              isDark={isDark}
-              onChange={(value) => onUpdateField('style', value, 'Стиль')}
-              type="select"
-              options={STYLE_OPTIONS}
-              placeholder="Не указан"
-            />
-            <EditableField
-              label="Материал"
-              value={item.material || ''}
-              isDark={isDark}
-              onChange={(value) => onUpdateField('material', value, 'Материал')}
-              placeholder="Не указан"
-              fieldName="material"
-            />
-            <EditableField
-              label="Бренд"
-              value={item.brand || ''}
-              isDark={isDark}
-              onChange={(value) => onUpdateField('brand', value, 'Бренд')}
-              placeholder="Не указан"
-            />
-            <EditableField
-              label="Размер"
-              value={item.size || ''}
-              isDark={isDark}
-              onChange={(value) => onUpdateField('size', value, 'Размер')}
-              placeholder="Не указан"
-              fieldName="size"
-            />
-            <EditableField
-              label="Цена покупки (₽)"
-              value={(item as any).price ? String(Math.round(Number((item as any).price))) : ''}
-              isDark={isDark}
-              onChange={(value) => onUpdateField('price', value.replace(/[^\d.]/g, ''), 'Цена')}
-              placeholder="Не указана"
-              fieldName="price"
-            />
-            <InfoField
-              label="Выходов (из календаря)"
-              value={
-                (item as any).wear_count
-                  ? `${(item as any).wear_count} раз${
-                      (item as any).price && Number((item as any).price) > 0
-                        ? ` (~${Math.round(Number((item as any).price) / Number((item as any).wear_count)).toLocaleString('ru-RU')} ₽/выход)`
-                        : ''
-                    }`
-                  : 'Пока 0 раз'
-              }
-              isDark={isDark}
-            />
-            {item.created_at && (
+          {/* Характеристики (нажмите на любое поле, чтобы изменить) */}
+          <div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+              <span style={{ fontSize: 12, fontWeight: 800, textTransform: 'uppercase', letterSpacing: 0.6, color: '#7945ff' }}>
+                Характеристики
+              </span>
+              <span style={{ fontSize: 11.5, color: textMuted }}>
+                ✎ Нажмите на поле, чтобы отредактировать
+              </span>
+            </div>
+
+            <div
+              className="wardrobe-modal-grid"
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+                gap: 10,
+              }}
+            >
+              <EditableField
+                label="Тип одежды"
+                value={categoryValue}
+                isDark={isDark}
+                onChange={(value) => onUpdateField('category', value, 'Тип одежды')}
+                type="select"
+                options={categoryOptions}
+                placeholder="Не указан"
+              />
+              <EditableField
+                label="Цвет"
+                value={item.color || ''}
+                isDark={isDark}
+                onChange={(value) => onUpdateField('color', value, 'Цвет')}
+                placeholder="Не указан"
+              />
+              <EditableField
+                label="Сезон"
+                value={item.season || ''}
+                isDark={isDark}
+                onChange={(value) => onUpdateField('season', value, 'Сезон')}
+                type="select"
+                options={SEASON_OPTIONS}
+                placeholder="Не указан"
+              />
+              <EditableField
+                label="Стиль"
+                value={item.style || ''}
+                isDark={isDark}
+                onChange={(value) => onUpdateField('style', value, 'Стиль')}
+                type="select"
+                options={STYLE_OPTIONS}
+                placeholder="Не указан"
+              />
+              <EditableField
+                label="Материал"
+                value={item.material || ''}
+                isDark={isDark}
+                onChange={(value) => onUpdateField('material', value, 'Материал')}
+                placeholder="Не указан"
+                fieldName="material"
+              />
+              <EditableField
+                label="Бренд"
+                value={item.brand || ''}
+                isDark={isDark}
+                onChange={(value) => onUpdateField('brand', value, 'Бренд')}
+                placeholder="Не указан"
+                fieldName="brand"
+              />
+              <EditableField
+                label="Размер"
+                value={item.size || ''}
+                isDark={isDark}
+                onChange={(value) => onUpdateField('size', value, 'Размер')}
+                placeholder="Не указан"
+                fieldName="size"
+              />
+              <EditableField
+                label="Цена покупки (₽)"
+                value={(item as any).price ? String(Math.round(Number((item as any).price))) : ''}
+                isDark={isDark}
+                onChange={(value) => onUpdateField('price', value.replace(/[^\d.]/g, ''), 'Цена')}
+                placeholder="Не указана"
+                fieldName="price"
+              />
               <InfoField
-                label="Дата добавления"
-                value={new Date(item.created_at).toLocaleDateString('ru-RU', {
-                  year: 'numeric',
-                  month: 'long',
-                  day: 'numeric'
-                })}
+                label="Выходов (из календаря)"
+                value={
+                  (item as any).wear_count
+                    ? `${(item as any).wear_count} раз${
+                        (item as any).price && Number((item as any).price) > 0
+                          ? ` (~${Math.round(Number((item as any).price) / Number((item as any).wear_count)).toLocaleString('ru-RU')} ₽/выход)`
+                          : ''
+                      }`
+                    : 'Пока 0 раз'
+                }
                 isDark={isDark}
               />
-            )}
+              {item.created_at && (
+                <InfoField
+                  label="Дата добавления"
+                  value={new Date(item.created_at).toLocaleDateString('ru-RU', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                  })}
+                  isDark={isDark}
+                />
+              )}
+            </div>
           </div>
 
-          {/* Кнопки действий */}
-          <div style={{ display: 'flex', gap: 12, justifyContent: 'flex-end' }}>
-            <Button
-              variant="ghost"
-              onClick={onClose}
-              style={{ fontSize: 14, padding: '10px 20px' }}
-            >
-              Закрыть
-            </Button>
+          {/* Футер действий */}
+          <div
+            style={{
+              display: 'flex',
+              gap: 12,
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              paddingTop: 12,
+              borderTop: `1px solid ${borderCol}`,
+            }}
+          >
             <Button
               variant="ghost"
               onClick={() => {
@@ -368,17 +492,31 @@ export default function WardrobeDetailModal({
               }}
               disabled={loading}
               style={{
-                fontSize: 14,
-                padding: '10px 20px',
-                color: '#e74c3c',
-                borderColor: '#e74c3c'
+                fontSize: 13.5,
+                padding: '9px 16px',
+                color: '#ef4444',
+                borderColor: 'rgba(239,68,68,0.35)',
+                background: isDark ? 'rgba(239,68,68,0.1)' : 'rgba(239,68,68,0.05)',
+                fontWeight: 700,
               }}
             >
-              Удалить вещь
+              🗑 Удалить вещь
+            </Button>
+
+            <Button
+              onClick={onClose}
+              style={{
+                fontSize: 14,
+                padding: '9px 24px',
+                fontWeight: 700,
+                background: 'linear-gradient(135deg, #7945ff 0%, #9333ea 100%)',
+              }}
+            >
+              Готово
             </Button>
           </div>
         </div>
-      </Card>
+      </div>
     </div>
   )
 }

@@ -3,6 +3,7 @@ import Card from '../ui/Card'
 import Button from '../ui/Button'
 import { useTheme } from '../../theme/ThemeContext'
 import { useAuth } from '../../context/AuthContext'
+import { sanitizeOAuthUrl } from '../../utils/urlSanitizer'
 import { apiRequest, API_URL } from '../../config/api'
 import { handleTelegramAuth, initiateVKAuth, initiateGoogleAuth } from '../../utils/oauth'
 import type { TelegramAuthData } from '../../utils/oauth'
@@ -59,9 +60,11 @@ export default function LinkedAccounts() {
     }, [user?.id])
 
     const telegramBotName = import.meta.env.VITE_TELEGRAM_BOT_NAME || "dressairubot"
+    const enableForeignAuth = import.meta.env.VITE_ENABLE_FOREIGN_AUTH === 'true'
 
-    // Инициализация Telegram виджета через DOM API
+    // Инициализация Telegram виджета только при явно включённом флаге (по умолчанию отключено по ч. 10 ст. 8 149-ФЗ)
     useEffect(() => {
+        if (!enableForeignAuth) return
         const container = telegramContainerRef.current
         if (!container || linkedAccounts?.telegram_id) return
 
@@ -225,7 +228,8 @@ export default function LinkedAccounts() {
                 )}
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-                    {/* Telegram */}
+                    {/* Telegram (hidden when foreign auth is disabled per ч. 10 ст. 8 149-ФЗ) */}
+                    {enableForeignAuth && (
                     <div style={{
                         display: 'flex',
                         alignItems: 'center',
@@ -355,6 +359,8 @@ export default function LinkedAccounts() {
                                 />
                             </div>
                         )}
+                    </div>
+                    )}
 
                         {/* VK */}
                         <div style={{
@@ -412,8 +418,9 @@ export default function LinkedAccounts() {
                                 <Button
                                     onClick={async () => {
                                         const result = await initiateVKAuth()
-                                        if (result.success && result.authUrl) {
-                                            window.location.href = result.authUrl
+                                        const safeUrl = sanitizeOAuthUrl(result.authUrl)
+                                        if (result.success && safeUrl) {
+                                            window.location.href = safeUrl
                                         } else {
                                             setMessage({ text: result.error || 'Ошибка инициализации VK OAuth', type: 'error' })
                                             setTimeout(() => setMessage(null), 3000)
@@ -426,7 +433,8 @@ export default function LinkedAccounts() {
                             )}
                         </div>
 
-                        {/* Google */}
+                        {/* Google (hidden when foreign auth is disabled per ч. 10 ст. 8 149-ФЗ) */}
+                        {enableForeignAuth && (
                         <div style={{
                             display: 'flex',
                             alignItems: 'center',
@@ -486,8 +494,9 @@ export default function LinkedAccounts() {
                                 <Button
                                     onClick={async () => {
                                         const result = await initiateGoogleAuth()
-                                        if (result.success && result.authUrl) {
-                                            window.location.href = result.authUrl
+                                        const safeUrl = sanitizeOAuthUrl(result.authUrl)
+                                        if (result.success && safeUrl) {
+                                            window.location.href = safeUrl
                                         } else {
                                             setMessage({ text: result.error || 'Ошибка инициализации Google OAuth', type: 'error' })
                                             setTimeout(() => setMessage(null), 3000)
@@ -499,9 +508,9 @@ export default function LinkedAccounts() {
                                 </Button>
                             )}
                         </div>
+                        )}
                     </div>
                 </div>
-            </div>
-        </Card>
+            </Card>
     )
 }

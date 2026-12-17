@@ -99,7 +99,9 @@ export default function OutfitFlatLayCanvas({ items, isDark, compact = false }: 
     }
   }
 
-  const upperItems = [...buckets.top, ...buckets.outerwear]
+  const outerwearItems = buckets.outerwear
+  const topItems = buckets.top
+  const upperItems = [...buckets.outerwear, ...buckets.top]
   const bottomItems = buckets.bottom
   const shoeItems = buckets.shoes
   const accItems = buckets.accessory
@@ -182,33 +184,91 @@ export default function OutfitFlatLayCanvas({ items, isDark, compact = false }: 
           gap: compact ? 4 : 8,
         }}
       >
-        {upperItems.length > 0 && (
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: compact ? 4 : 10 }}>
-            {upperItems.slice(0, 2).map((item, i) =>
-              renderImg(item, upperH, upperItems.length > 1 ? (i === 0 ? -3 : 3) : -1, {
-                marginLeft: i > 0 ? (compact ? -14 : -22) : 0,
-                zIndex: i + 1,
-              })
+        {compact ? (
+          upperItems.length > 0 && (
+            <div
+              style={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 4,
+              }}
+            >
+              {upperItems.slice(0, 2).map((item, i) =>
+                renderImg(item, upperH, upperItems.length > 1 ? (i % 2 === 0 ? -3 : 3) : -1, {
+                  marginLeft: upperItems.length === 2 && i > 0 ? -14 : 0,
+                  zIndex: i + 1,
+                })
+              )}
+            </div>
+          )
+        ) : (
+          <>
+            {outerwearItems.length > 0 && (
+              <div
+                style={{
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: outerwearItems.length > 2 ? 8 : 10,
+                }}
+              >
+                {outerwearItems.map((item, i) => {
+                  const rowH =
+                    outerwearItems.length > 3
+                      ? Math.round(upperH * 0.72)
+                      : outerwearItems.length > 2
+                        ? Math.round(upperH * 0.85)
+                        : upperH
+                  return renderImg(item, rowH, outerwearItems.length > 1 ? (i % 2 === 0 ? -2 : 2) : -1)
+                })}
+              </div>
+            )}
+
+            {topItems.length > 0 && (
+              <div
+                style={{
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: topItems.length > 2 ? 8 : 10,
+                }}
+              >
+                {topItems.map((item, i) => {
+                  const rowH =
+                    topItems.length > 3
+                      ? Math.round(upperH * 0.72)
+                      : topItems.length > 2
+                        ? Math.round(upperH * 0.85)
+                        : upperH
+                  return renderImg(item, rowH, topItems.length > 1 ? (i % 2 === 0 ? -2 : 2) : 1)
+                })}
+              </div>
+            )}
+          </>
+        )}
+
+        {bottomItems.length > 0 && (
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+            {(compact ? bottomItems.slice(0, 2) : bottomItems).map((item) =>
+              renderImg(item, !compact && bottomItems.length > 2 ? Math.round(bottomH * 0.8) : bottomH, 1)
             )}
           </div>
         )}
 
-        {bottomItems.length > 0 && (
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
-            {bottomItems.slice(0, 2).map((item) => renderImg(item, bottomH, 1))}
-          </div>
-        )}
-
         {shoeItems.length > 0 && (
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
-            {shoeItems.slice(0, 1).map((item) => renderImg(item, shoesH, -2))}
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+            {(compact ? shoeItems.slice(0, 1) : shoeItems).map((item) => renderImg(item, shoesH, -2))}
           </div>
         )}
 
         {/* Fallback if everything fell into empty buckets */}
         {upperItems.length === 0 && bottomItems.length === 0 && shoeItems.length === 0 && items.length > 0 && (
           <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 8 }}>
-            {items.slice(0, 4).map((item, i) => renderImg(item, upperH, i % 2 === 0 ? -2 : 2))}
+            {(compact ? items.slice(0, 4) : items).map((item, i) => renderImg(item, upperH, i % 2 === 0 ? -2 : 2))}
           </div>
         )}
       </div>
@@ -226,7 +286,7 @@ export default function OutfitFlatLayCanvas({ items, isDark, compact = false }: 
             borderLeft: `1px dashed ${isDark ? 'rgba(255,255,255,0.12)' : 'rgba(121,69,255,0.18)'}`,
           }}
         >
-          {accItems.slice(0, 3).map((item, i) =>
+          {(compact ? accItems.slice(0, 3) : accItems).map((item, i) =>
             renderImg(item, accH, i % 2 === 0 ? 4 : -4, {
               width: compact ? 52 : 76,
             })

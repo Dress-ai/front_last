@@ -47,6 +47,10 @@ export const WARDROBE_ENDPOINTS = {
   analytics: `${API_URL}/api/wardrobe/wardrobe-items/analytics/`,
   previewWb: `${API_URL}/api/wardrobe/wardrobe-items/preview_wb/`,
   importWb: `${API_URL}/api/wardrobe/wardrobe-items/import_wb/`,
+  wishlist: `${API_URL}/api/wardrobe/wishlist/`,
+  wishlistToggle: `${API_URL}/api/wardrobe/wishlist/toggle/`,
+  wishlistSync: `${API_URL}/api/wardrobe/wishlist/sync/`,
+  wishlistDetail: (id: string) => `${API_URL}/api/wardrobe/wishlist/${id}/`,
 }
 
 // Outfits Service endpoints
@@ -74,9 +78,14 @@ export const USER_ENDPOINTS = {
   profileList: `${API_URL}/api/profiles/`,
   profileDetail: (id: string) => `${API_URL}/api/profiles/${id}/`,
   profiles: `${API_URL}/api/users/profiles/`,
+  consents: `${API_URL}/api/users/consents/`,
   calendarEvents: `${API_URL}/api/calendar-events/`,
   calendarEventDetail: (id: string) => `${API_URL}/api/calendar-events/${id}/`,
   calendarEventsByDate: (date: string) => `${API_URL}/api/calendar-events/by_date/?date=${date}`,
+  notifications: `${API_URL}/api/notifications/`,
+  notificationsUnreadCount: `${API_URL}/api/notifications/unread_count/`,
+  notificationsReadAll: `${API_URL}/api/notifications/read_all/`,
+  notificationRead: (id: string) => `${API_URL}/api/notifications/${id}/read/`,
 }
 
 // AI Service endpoints (теперь через отдельный AI сервис)
@@ -93,6 +102,9 @@ export const AI_ENDPOINTS = {
   weather: (city: string) => `${API_URL}/api/ai/weather/?city=${encodeURIComponent(city)}`,
   colorAnalysis: `${API_URL}/api/ai/color-analysis/`,
   packingList: `${API_URL}/api/ai/packing-list/`,
+  checkPurchase: `${API_URL}/api/ai/check-purchase/`,
+  battleOutfits: `${API_URL}/api/ai/battle-outfits/`,
+  recreateLook: `${API_URL}/api/ai/recreate-look/`,
 }
 
 // Marketplace Service endpoints (WB / Ozon / Poizon AI Shopping)
@@ -100,6 +112,24 @@ export const MARKETPLACE_ENDPOINTS = {
   recommendOutfit: `${API_URL}/api/marketplace/recommend-outfit/`,
   recommendWardrobe: `${API_URL}/api/marketplace/recommend-wardrobe/`,
   search: `${API_URL}/api/marketplace/search/`,
+}
+
+// Feed Service endpoints (Shoppable Fashion Threads)
+export const FEED_ENDPOINTS = {
+  posts: `${API_URL}/api/feed/posts/`,
+  postDetail: (id: string) => `${API_URL}/api/feed/posts/${id}/`,
+  postReact: (id: string) => `${API_URL}/api/feed/posts/${id}/react/`,
+  postSave: (id: string) => `${API_URL}/api/feed/posts/${id}/save/`,
+  postVote: (id: string) => `${API_URL}/api/feed/posts/${id}/vote/`,
+  postComments: (id: string) => `${API_URL}/api/feed/posts/${id}/comments/`,
+  deleteComment: (id: string) => `${API_URL}/api/feed/posts/${id}/delete-comment/`,
+  postShop: (id: string) => `${API_URL}/api/feed/posts/${id}/shop/`,
+  postReport: (id: string) => `${API_URL}/api/feed/posts/${id}/report/`,
+  blockAuthor: `${API_URL}/api/feed/posts/block-author/`,
+  toggleFollow: `${API_URL}/api/feed/posts/toggle-follow/`,
+  authorProfile: (authorId: string) => `${API_URL}/api/feed/posts/author-profile/?author_id=${encodeURIComponent(authorId)}`,
+  followList: (authorId: string, kind: 'followers' | 'following') =>
+    `${API_URL}/api/feed/posts/follow-list/?author_id=${encodeURIComponent(authorId)}&kind=${kind}`,
 }
 
 // Вспомогательная функция для получения CSRF токена

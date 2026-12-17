@@ -8,6 +8,7 @@ import type { WardrobeItem, Category } from '../../../types/wardrobe'
 import { getSeasonName, getStyleName } from '../../../constants/wardrobe'
 import type { SnackbarState } from '../../../types/common'
 import { compressImages } from '../../../utils/imageCompression'
+import { invalidateQueryCache } from '../../../utils/queryCache'
 
 interface UseWardrobeProps {
   userId?: string
@@ -320,6 +321,7 @@ export function useWardrobe({ userId, isAuthenticated }: UseWardrobeProps) {
       if (response.ok || response.status === 204) {
         setItems((prev) => prev.filter((i) => i.id !== id))
         setAllItems((prev) => prev.filter((i) => i.id !== id))
+        invalidateQueryCache('wardrobe:items:')
         setSnackbar({ open: true, message: 'Вещь удалена', type: 'success' })
       } else {
         setSnackbar({ open: true, message: 'Ошибка удаления', type: 'error' })

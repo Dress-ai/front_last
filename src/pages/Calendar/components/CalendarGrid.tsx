@@ -1,4 +1,4 @@
-import Card from '../../../components/ui/Card'
+import { useState } from 'react'
 import type { CalendarDay, CalendarEvent } from '../../../types/calendar'
 import { WEEK_DAYS } from '../hooks/useCalendarEvents'
 
@@ -10,195 +10,268 @@ interface CalendarGridProps {
   onEventClick: (event: CalendarEvent, e: React.MouseEvent) => void
 }
 
+export function getEventPillTheme(eventType: string, isDark: boolean) {
+  const lower = (eventType || '').toLowerCase()
+  if (lower.includes('работ') || lower.includes('офис') || lower.includes('встреч') || lower.includes('делов')) {
+    return {
+      icon: '💼',
+      bg: isDark ? 'rgba(99, 102, 241, 0.25)' : 'rgba(99, 102, 241, 0.12)',
+      color: isDark ? '#C7D2FE' : '#4338CA',
+      border: isDark ? 'rgba(99, 102, 241, 0.4)' : 'rgba(99, 102, 241, 0.25)',
+    }
+  }
+  if (lower.includes('свидан') || lower.includes('вечерин') || lower.includes('праздн') || lower.includes('ужин') || lower.includes('ресторан')) {
+    return {
+      icon: '✨',
+      bg: isDark ? 'rgba(236, 72, 153, 0.24)' : 'rgba(236, 72, 153, 0.12)',
+      color: isDark ? '#FBCFE8' : '#BE185D',
+      border: isDark ? 'rgba(236, 72, 153, 0.4)' : 'rgba(236, 72, 153, 0.24)',
+    }
+  }
+  if (lower.includes('спорт') || lower.includes('трен') || lower.includes('зал') || lower.includes('бег')) {
+    return {
+      icon: '🏃',
+      bg: isDark ? 'rgba(16, 185, 129, 0.24)' : 'rgba(16, 185, 129, 0.12)',
+      color: isDark ? '#A7F3D0' : '#047857',
+      border: isDark ? 'rgba(16, 185, 129, 0.4)' : 'rgba(16, 185, 129, 0.25)',
+    }
+  }
+  if (lower.includes('поезд') || lower.includes('путеш') || lower.includes('отпуск')) {
+    return {
+      icon: '✈️',
+      bg: isDark ? 'rgba(245, 158, 11, 0.24)' : 'rgba(245, 158, 11, 0.14)',
+      color: isDark ? '#FDE68A' : '#B45309',
+      border: isDark ? 'rgba(245, 158, 11, 0.4)' : 'rgba(245, 158, 11, 0.28)',
+    }
+  }
+  return {
+    icon: '👗',
+    bg: isDark ? 'rgba(139, 92, 246, 0.26)' : 'rgba(124, 58, 237, 0.11)',
+    color: isDark ? '#DDD6FE' : '#6D28D9',
+    border: isDark ? 'rgba(139, 92, 246, 0.42)' : 'rgba(124, 58, 237, 0.24)',
+  }
+}
+
 export default function CalendarGrid({
   calendarDays,
   isDark,
   getEventsForDate,
   onDateClick,
-  onEventClick
+  onEventClick,
 }: CalendarGridProps) {
+  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null)
+
+  const surfaceBg = isDark ? 'rgba(30, 32, 46, 0.92)' : '#FFFFFF'
+  const headerBg = isDark ? 'rgba(255, 255, 255, 0.035)' : '#FAF9FE'
+  const gridLine = isDark ? 'rgba(255, 255, 255, 0.07)' : 'rgba(124, 58, 237, 0.09)'
+  const textColor = isDark ? '#F3F1FF' : '#1E1B2E'
+  const mutedDayColor = isDark ? 'rgba(243, 241, 255, 0.24)' : 'rgba(30, 27, 46, 0.25)'
+  const weekendColor = isDark ? '#F472B6' : '#DB2777'
+
   return (
-    <Card
+    <div
       style={{
-        padding: 0,
-        borderRadius: 16,
-        background: isDark ? '#4F4B66' : 'rgba(200,179,253,0.12)',
-        border: `1px solid ${isDark ? 'rgba(255,255,255,0.12)' : 'rgba(78,59,123,0.15)'}`,
-        boxShadow: isDark ? '0 4px 16px rgba(0,0,0,0.15)' : '0 4px 16px rgba(78,59,123,0.12)',
-        overflow: 'hidden'
+        width: '100%',
+        borderRadius: 22,
+        background: surfaceBg,
+        border: `1px solid ${isDark ? 'rgba(255,255,255,0.09)' : 'rgba(124,58,237,0.12)'}`,
+        boxShadow: isDark
+          ? '0 10px 30px rgba(0, 0, 0, 0.3)'
+          : '0 10px 30px rgba(124, 58, 237, 0.07)',
+        overflow: 'hidden',
       }}
     >
       <div
         className="calendar-grid"
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(7, 1fr)',
-          gap: 0
+          gridTemplateColumns: 'repeat(7, minmax(0, 1fr))',
+          width: '100%',
         }}
       >
-        {/* Days of week */}
-        {WEEK_DAYS.map((day, idx) => (
-          <div
-            key={day}
-            style={{
-              padding: 16,
-              fontWeight: 700,
-              color: isDark ? '#ffffff' : '#4E3B7B',
-              textAlign: 'center',
-              borderBottom: `1px solid ${
-                isDark ? 'rgba(240,230,255,0.45)' : 'rgba(78,59,123,0.15)'
-              }`,
-              borderRight:
-                idx < 6
-                  ? `1px solid ${isDark ? 'rgba(240,230,255,0.45)' : 'rgba(78,59,123,0.15)'}`
-                  : 'none',
-              background: isDark ? '#6E617A' : 'rgba(200,179,253,0.08)'
-            }}
-          >
-            {day}
-          </div>
-        ))}
+        {/* Weekday Headers */}
+        {WEEK_DAYS.map((day, idx) => {
+          const isWeekend = idx >= 5
+          return (
+            <div
+              key={day}
+              style={{
+                padding: '13px 8px',
+                fontSize: 12,
+                fontWeight: 800,
+                textTransform: 'uppercase',
+                letterSpacing: 0.8,
+                color: isWeekend ? weekendColor : isDark ? 'rgba(243,241,255,0.68)' : '#5B4B8A',
+                textAlign: 'center',
+                background: headerBg,
+                borderBottom: `1px solid ${gridLine}`,
+                borderRight: idx < 6 ? `1px solid ${gridLine}` : 'none',
+              }}
+            >
+              {day}
+            </div>
+          )
+        })}
 
-        {/* Calendar Days */}
+        {/* Day Cells */}
         {calendarDays.map((item, idx) => {
           const col = idx % 7
-          const dayEvents = getEventsForDate(item.date)
+          const isWeekend = col >= 5
+          const isHovered = hoveredIdx === idx && item.isCurrentMonth
+          const dayEvents = item.isCurrentMonth ? getEventsForDate(item.date) : []
+
+          const cellBg = item.isToday
+            ? isDark
+              ? 'rgba(124, 58, 237, 0.18)'
+              : 'rgba(124, 58, 237, 0.06)'
+            : isHovered
+              ? isDark
+                ? 'rgba(255, 255, 255, 0.045)'
+                : '#F7F5FE'
+              : !item.isCurrentMonth
+                ? isDark
+                  ? 'rgba(0, 0, 0, 0.14)'
+                  : 'rgba(248, 247, 252, 0.6)'
+                : 'transparent'
 
           return (
             <div
               key={idx}
               className="calendar-day"
               onClick={() => onDateClick(item.date, item.isCurrentMonth)}
+              onMouseEnter={() => setHoveredIdx(idx)}
+              onMouseLeave={() => setHoveredIdx(null)}
               style={{
-                minHeight: 100,
-                padding: 12,
-                background: item.isToday
-                  ? isDark
-                    ? 'rgba(230,220,255,0.75)'
-                    : 'rgba(200,179,253,0.3)'
-                  : isDark
-                  ? item.isCurrentMonth
-                    ? '#6E617A'
-                    : '#5A5468'
-                  : 'transparent',
-                borderBottom: item.isToday
-                  ? 'none'
-                  : `1px solid ${isDark ? 'rgba(240,230,255,0.45)' : 'rgba(78,59,123,0.1)'}`,
-                borderRight: item.isToday
-                  ? 'none'
-                  : col < 6
-                  ? `1px solid ${isDark ? 'rgba(240,230,255,0.45)' : 'rgba(78,59,123,0.1)'}`
+                minHeight: 108,
+                padding: '10px 8px 8px',
+                background: cellBg,
+                borderBottom: idx < 35 ? `1px solid ${gridLine}` : 'none',
+                borderRight: col < 6 ? `1px solid ${gridLine}` : 'none',
+                boxShadow: item.isToday
+                  ? `inset 0 0 0 2px ${isDark ? '#8B5CF6' : '#7C3AED'}`
                   : 'none',
-                border: item.isToday
-                  ? isDark
-                    ? '2px solid rgba(200,179,253,0.8)'
-                    : '2px solid rgba(78,59,123,0.6)'
-                  : 'none',
-                borderRadius: item.isToday ? 8 : 0,
                 display: 'flex',
                 flexDirection: 'column',
-                alignItems: 'center',
-                justifyContent: 'flex-start',
+                gap: 6,
                 cursor: item.isCurrentMonth ? 'pointer' : 'default',
-                transition: 'all 0.2s',
-                position: 'relative'
-              }}
-              onMouseEnter={(e) => {
-                if (item.isCurrentMonth && !item.isToday) {
-                  e.currentTarget.style.background = isDark
-                    ? 'rgba(126,118,160,0.9)'
-                    : 'rgba(200,179,253,0.1)'
-                }
-              }}
-              onMouseLeave={(e) => {
-                if (item.isCurrentMonth) {
-                  e.currentTarget.style.background = item.isToday
-                    ? isDark
-                      ? 'rgba(230,220,255,0.75)'
-                      : 'rgba(200,179,253,0.3)'
-                    : isDark
-                    ? item.isCurrentMonth
-                      ? '#6E617A'
-                      : '#5A5468'
-                    : 'transparent'
-                }
+                transition: 'background 0.15s ease',
+                position: 'relative',
+                minWidth: 0,
               }}
             >
+              {/* Top Row: Day number + subtle + button on hover */}
               <div
                 style={{
-                  fontWeight: item.isToday ? 900 : item.isCurrentMonth ? 800 : 400,
-                  color: item.isToday
-                    ? '#4E3B7B'
-                    : item.isCurrentMonth
-                    ? isDark
-                      ? 'rgba(240,238,252,0.95)'
-                      : '#4E3B7B'
-                    : isDark
-                    ? 'rgba(240,238,252,0.4)'
-                    : 'rgba(78,59,123,0.2)',
-                  fontSize: item.isToday ? 20 : item.isCurrentMonth ? 18 : 14,
-                  textAlign: 'center',
-                  width: '100%',
-                  marginBottom: dayEvents.length > 0 ? 4 : 0
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
                 }}
               >
-                {item.isCurrentMonth ? item.day : ''}
-              </div>
-
-              {dayEvents.length > 0 && item.isCurrentMonth && (
                 <div
+                  className="calendar-day-number"
                   style={{
-                    width: '100%',
+                    width: 28,
+                    height: 28,
+                    borderRadius: '50%',
                     display: 'flex',
-                    flexDirection: 'column',
-                    gap: 2
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: 13.5,
+                    fontWeight: item.isToday ? 800 : item.isCurrentMonth ? 700 : 500,
+                    background: item.isToday
+                      ? 'linear-gradient(135deg, #7C3AED, #EC4899)'
+                      : 'transparent',
+                    color: item.isToday
+                      ? '#FFFFFF'
+                      : !item.isCurrentMonth
+                        ? mutedDayColor
+                        : isWeekend
+                          ? weekendColor
+                          : textColor,
                   }}
                 >
-                  {dayEvents.slice(0, 3).map((event) => (
+                  {item.day}
+                </div>
+
+                {isHovered && dayEvents.length < 3 && (
+                  <span
+                    style={{
+                      width: 22,
+                      height: 22,
+                      borderRadius: '50%',
+                      background: isDark ? 'rgba(124,58,237,0.35)' : 'rgba(124,58,237,0.12)',
+                      color: isDark ? '#DDD6FE' : '#7C3AED',
+                      fontSize: 14,
+                      fontWeight: 800,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      lineHeight: 1,
+                    }}
+                  >
+                    +
+                  </span>
+                )}
+              </div>
+
+              {/* Event Pills */}
+              {dayEvents.length > 0 && (
+                <div
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 4,
+                    width: '100%',
+                    minWidth: 0,
+                  }}
+                >
+                  {dayEvents.slice(0, 2).map((event) => {
+                    const pill = getEventPillTheme(event.event_type, isDark)
+                    return (
+                      <div
+                        key={event.id}
+                        onClick={(e) => onEventClick(event, e)}
+                        title={event.event_type}
+                        style={{
+                          padding: '4px 7px',
+                          borderRadius: 7,
+                          background: pill.bg,
+                          border: `1px solid ${pill.border}`,
+                          color: pill.color,
+                          fontSize: 11,
+                          fontWeight: 700,
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: 4,
+                          overflow: 'hidden',
+                          whiteSpace: 'nowrap',
+                          textOverflow: 'ellipsis',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        <span style={{ flexShrink: 0, fontSize: 11 }}>{pill.icon}</span>
+                        <span
+                          style={{
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap',
+                          }}
+                        >
+                          {event.event_type}
+                        </span>
+                      </div>
+                    )
+                  })}
+                  {dayEvents.length > 2 && (
                     <div
-                      key={event.id}
-                      onClick={(e) => onEventClick(event, e)}
                       style={{
-                        width: '100%',
-                        padding: '3px 6px',
-                        borderRadius: 4,
-                        background: isDark ? 'rgba(78,59,123,0.3)' : 'rgba(200,179,253,0.3)',
-                        fontSize: 9,
-                        fontWeight: 600,
-                        color: '#4E3B7B',
-                        textAlign: 'center',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        whiteSpace: 'nowrap',
-                        cursor: 'pointer',
-                        transition: 'all 0.2s'
-                      }}
-                      onMouseEnter={(e) => {
-                        e.currentTarget.style.background = isDark
-                          ? 'rgba(78,59,123,0.5)'
-                          : 'rgba(200,179,253,0.5)'
-                        e.currentTarget.style.transform = 'scale(1.05)'
-                      }}
-                      onMouseLeave={(e) => {
-                        e.currentTarget.style.background = isDark
-                          ? 'rgba(78,59,123,0.3)'
-                          : 'rgba(200,179,253,0.3)'
-                        e.currentTarget.style.transform = 'scale(1)'
+                        fontSize: 10.5,
+                        fontWeight: 700,
+                        color: isDark ? '#C4B5FD' : '#7C3AED',
+                        paddingLeft: 4,
                       }}
                     >
-                      {event.event_type}
-                    </div>
-                  ))}
-                  {dayEvents.length >= 3 && (
-                    <div
-                      style={{
-                        fontSize: 8,
-                        color: isDark ? 'rgba(68,69,89,0.6)' : 'rgba(78,59,123,0.6)',
-                        textAlign: 'center',
-                        marginTop: 2
-                      }}
-                    >
-                      +{dayEvents.length - 3} еще
+                      +{dayEvents.length - 2} ещё
                     </div>
                   )}
                 </div>
@@ -207,6 +280,6 @@ export default function CalendarGrid({
           )
         })}
       </div>
-    </Card>
+    </div>
   )
 }

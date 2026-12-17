@@ -797,6 +797,11 @@ nav ul {
   }
   
   /* Calendar страница */
+  .calendar-workspace,
+  .constructor-workspace {
+    grid-template-columns: 1fr !important;
+  }
+
   .calendar-header {
     flex-direction: column !important;
     align-items: flex-start !important;

@@ -116,9 +116,10 @@ export default function AddWardrobeItemCard({
         <div
           style={{
             display: 'inline-flex',
-            padding: 3,
-            borderRadius: 10,
+            padding: 4,
+            borderRadius: 12,
             background: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(121,69,255,0.08)',
+            border: `1px solid ${isDark ? 'rgba(255,255,255,0.1)' : 'rgba(121,69,255,0.14)'}`,
             gap: 4,
           }}
         >
@@ -126,14 +127,19 @@ export default function AddWardrobeItemCard({
             type="button"
             onClick={() => setUploadTab('photo')}
             style={{
-              padding: '5px 11px',
-              borderRadius: 8,
+              padding: '7px 14px',
+              borderRadius: 9,
               border: 'none',
               cursor: 'pointer',
-              fontSize: 12,
+              fontSize: 12.5,
               fontWeight: 700,
-              background: uploadTab === 'photo' ? '#7945ff' : 'transparent',
+              background:
+                uploadTab === 'photo'
+                  ? 'linear-gradient(135deg, #7945ff 0%, #9333ea 100%)'
+                  : 'transparent',
               color: uploadTab === 'photo' ? '#fff' : isDark ? '#fff' : 'inherit',
+              boxShadow: uploadTab === 'photo' ? '0 4px 12px rgba(121,69,255,0.28)' : 'none',
+              transition: 'all 0.16s ease',
             }}
           >
             📷 Фото / Скриншот
@@ -142,14 +148,19 @@ export default function AddWardrobeItemCard({
             type="button"
             onClick={() => setUploadTab('wb')}
             style={{
-              padding: '5px 11px',
-              borderRadius: 8,
+              padding: '7px 14px',
+              borderRadius: 9,
               border: 'none',
               cursor: 'pointer',
-              fontSize: 12,
+              fontSize: 12.5,
               fontWeight: 700,
-              background: uploadTab === 'wb' ? '#cb11ab' : 'transparent',
+              background:
+                uploadTab === 'wb'
+                  ? 'linear-gradient(135deg, #cb11ab 0%, #9333ea 100%)'
+                  : 'transparent',
               color: uploadTab === 'wb' ? '#fff' : isDark ? '#fff' : 'inherit',
+              boxShadow: uploadTab === 'wb' ? '0 4px 12px rgba(203,17,171,0.28)' : 'none',
+              transition: 'all 0.16s ease',
             }}
           >
             🔗 Ссылка / артикул WB
@@ -340,14 +351,14 @@ export default function AddWardrobeItemCard({
                 onDrop(e)
               }}
               style={{
-                padding: '16px 12px',
-                borderRadius: 8,
-                border: `2px dashed ${isDark ? 'rgba(255,255,255,0.1)' : 'rgba(78,59,123,0.25)'}`,
-                background: isDark ? 'rgba(255,255,255,0.05)' : 'transparent',
+                padding: '18px 16px',
+                borderRadius: 14,
+                border: `1.5px dashed ${isDark ? 'rgba(255,255,255,0.18)' : 'rgba(121,69,255,0.3)'}`,
+                background: isDark ? 'rgba(255,255,255,0.04)' : 'rgba(121,69,255,0.03)',
                 textAlign: 'center',
                 cursor: 'pointer',
                 transition: 'all 0.2s',
-                minHeight: '70px',
+                minHeight: '80px',
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',

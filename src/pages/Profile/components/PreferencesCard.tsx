@@ -27,15 +27,15 @@ export default function PreferencesCard({
           <h2
             style={{
               margin: 0,
-              fontSize: 20,
+              fontSize: 18,
               fontWeight: 700,
               color: isDark ? 'var(--color-text-on-surface)' : 'var(--color-text)'
             }}
           >
-            Предпочтения
+            🎯 Предпочтения стиля
           </h2>
-          <Button variant="ghost" size="md" onClick={onEditClick}>
-            Редактировать
+          <Button variant="ghost" size="md" onClick={onEditClick} style={{ fontSize: 12.5 }}>
+            ✎ Изменить
           </Button>
         </div>
 
@@ -97,13 +97,23 @@ export default function PreferencesCard({
             !profileData.religion && (
               <div
                 style={{
-                  padding: 20,
+                  padding: '18px 14px',
                   textAlign: 'center',
-                  opacity: 0.7,
-                  color: isDark ? 'var(--color-text-on-surface)' : 'var(--color-text)'
+                  borderRadius: 12,
+                  background: isDark ? 'rgba(255,255,255,0.04)' : 'rgba(121,69,255,0.04)',
+                  border: `1px dashed ${isDark ? 'rgba(255,255,255,0.14)' : 'rgba(121,69,255,0.22)'}`,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  gap: 10,
                 }}
               >
-                Предпочтения не указаны. Нажмите "Редактировать" чтобы добавить.
+                <div style={{ fontSize: 12.5, opacity: 0.78 }}>
+                  Укажите любимые стили, чтобы AI точнее попадал в ваш вкус
+                </div>
+                <Button variant="ghost" onClick={onEditClick} style={{ fontSize: 12.5 }}>
+                  + Выбрать стили
+                </Button>
               </div>
             )}
         </div>

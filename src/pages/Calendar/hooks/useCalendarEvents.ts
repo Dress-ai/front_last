@@ -1,5 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
-import { USER_ENDPOINTS, OUTFIT_ENDPOINTS, WARDROBE_ENDPOINTS, apiRequest, API_URL } from '../../../config/api'
+import { USER_ENDPOINTS, OUTFIT_ENDPOINTS, WARDROBE_ENDPOINTS, apiRequest } from '../../../config/api'
+import { normalizeMediaUrl } from '../../../utils/mediaUrl'
+import { fetchWithQueryCache } from '../../../utils/queryCache'
 import {
   getUserLocation,
   getWeatherData,
@@ -87,53 +89,48 @@ export function useCalendarEvents({ userId, isAuthenticated }: UseCalendarEvents
           const data = await response.json()
           const outfitsList = data.results || (Array.isArray(data) ? data : [])
 
+          const normalizeGatewayUrl = (raw?: string | null): string | undefined =>
+            normalizeMediaUrl(raw) || undefined
+
           const wardrobeItemsMap = new Map<string, any>()
           try {
-            let nextUrl: string | null = `${WARDROBE_ENDPOINTS.items}?user_id=${userId}`
-            const allWardrobeItems: any[] = []
-
-            while (nextUrl) {
-              const pageResponse = await apiRequest(nextUrl, { method: 'GET' })
-              if (pageResponse.ok) {
-                const pageData = await pageResponse.json()
-                allWardrobeItems.push(...(pageData.results || []))
-                nextUrl = pageData.next || null
-              } else {
-                break
-              }
-            }
-
-            allWardrobeItems.forEach((item) => {
-              wardrobeItemsMap.set(item.id, item)
-            })
+            const cachedItems = await fetchWithQueryCache<any[]>(
+              `wardrobe:items:${userId}`,
+              async () => {
+                const list: any[] = []
+                let nextUrl: string | null = `${WARDROBE_ENDPOINTS.items}?user_id=${userId}`
+                while (nextUrl) {
+                  const pageResponse = await apiRequest(nextUrl, { method: 'GET' })
+                  if (pageResponse.ok) {
+                    const pageData = await pageResponse.json()
+                    const pageItems = pageData.results || (Array.isArray(pageData) ? pageData : [])
+                    list.push(...pageItems)
+                    nextUrl = pageData.next ? normalizeGatewayUrl(pageData.next) || null : null
+                  } else {
+                    break
+                  }
+                }
+                return list
+              },
+              60_000
+            )
+            cachedItems.forEach((item: any) => wardrobeItemsMap.set(item.id, item))
           } catch (wardrobeError) {
             console.error('Error loading wardrobe items for outfits:', wardrobeError)
           }
 
           const formattedOutfits = outfitsList.map((outfit: any) => {
-            let imageUrl = undefined
-            if (outfit.image) {
-              imageUrl = outfit.image.startsWith('http')
-                ? outfit.image
-                : outfit.image.startsWith('/')
-                ? `${API_URL}${outfit.image}`
-                : `${API_URL}/media/${outfit.image}`
-            }
+            const imageUrl = normalizeGatewayUrl(outfit.image)
 
             const items = (outfit.items || []).map((outfitItem: any) => {
-              const wardrobeItem = wardrobeItemsMap.get(outfitItem.wardrobe_item_id)
+              const lookupId = outfitItem.wardrobe_item_id || outfitItem.id
+              const wardrobeItem = wardrobeItemsMap.get(lookupId)
               if (wardrobeItem) {
                 return {
                   id: wardrobeItem.id,
-                  item_id: outfitItem.wardrobe_item_id,
+                  item_id: lookupId,
                   name: wardrobeItem.name,
-                  image: wardrobeItem.image
-                    ? wardrobeItem.image.startsWith('http')
-                      ? wardrobeItem.image
-                      : wardrobeItem.image.startsWith('/')
-                      ? `${API_URL}${wardrobeItem.image}`
-                      : `${API_URL}/media/${wardrobeItem.image}`
-                    : undefined,
+                  image: normalizeGatewayUrl(wardrobeItem.image),
                   color: wardrobeItem.color,
                   style: wardrobeItem.style,
                   category_name: wardrobeItem.category_name
@@ -141,7 +138,7 @@ export function useCalendarEvents({ userId, isAuthenticated }: UseCalendarEvents
               }
               return {
                 id: outfitItem.id,
-                item_id: outfitItem.wardrobe_item_id,
+                item_id: lookupId,
                 name: 'Вещь',
                 image: undefined
               }
@@ -229,6 +226,11 @@ export function useCalendarEvents({ userId, isAuthenticated }: UseCalendarEvents
 
   const goToNextMonth = () => {
     setCurrentDate(new Date(year, month + 1, 1))
+  }
+
+  const goToToday = () => {
+    const now = new Date()
+    setCurrentDate(new Date(now.getFullYear(), now.getMonth(), 1))
   }
 
   const canGoToPreviousMonth =
@@ -440,6 +442,7 @@ export function useCalendarEvents({ userId, isAuthenticated }: UseCalendarEvents
     canGoToPreviousMonth,
     goToPreviousMonth,
     goToNextMonth,
+    goToToday,
     formatDate,
     getEventsForDate,
     isDateWithin10Days,

@@ -1,6 +1,8 @@
 import { createContext, useContext, useState, useEffect } from 'react'
 import type { ReactNode } from 'react'
 import { AUTH_ENDPOINTS, apiRequest, API_URL } from '../config/api'
+import { resetWishlistCache } from '../hooks/useWishlist'
+import { invalidateQueryCache } from '../utils/queryCache'
 
 interface User {
   id: string
@@ -28,7 +30,13 @@ interface AuthContextType {
   isAuthenticated: boolean
   isLoading: boolean
   login: (emailOrUsername: string, password: string) => Promise<void>
-  register: (email: string, username: string, password: string, password_confirm: string) => Promise<void>
+  register: (
+    email: string,
+    username: string,
+    password: string,
+    password_confirm: string,
+    consents?: Array<{ purpose: string; document_version: string; granted: boolean }>
+  ) => Promise<void>
   verifyEmail: (email: string, code: string) => Promise<void>
   resendVerificationCode: (email: string) => Promise<void>
   logout: () => Promise<void>
@@ -235,7 +243,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     email: string,
     username: string,
     password: string,
-    password_confirm: string
+    password_confirm: string,
+    consents?: Array<{ purpose: string; document_version: string; granted: boolean }>
   ) => {
     const response = await apiRequest(AUTH_ENDPOINTS.register, {
       method: 'POST',
@@ -244,6 +253,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         username,
         password,
         password_confirm,
+        ...(consents ? { consents } : {}),
       }),
     })
 
@@ -426,6 +436,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       console.error('Error during logout:', error)
     } finally {
+      try {
+        localStorage.removeItem('dressai_vton_avatar')
+        localStorage.removeItem('dressai_vton_mode')
+        localStorage.removeItem('dressai_vton_avatar_v1')
+        localStorage.removeItem('dressai_vton_avatar_mode')
+        localStorage.removeItem('dressai_shopping_wishlist_v1')
+        localStorage.removeItem('dressai_weather_city')
+        Object.keys(localStorage).forEach((k) => {
+          if (k.startsWith('wardrobe_cache_')) {
+            localStorage.removeItem(k)
+          }
+        })
+      } catch {
+        // ignore storage errors
+      }
+      resetWishlistCache()
+      invalidateQueryCache()
       setUser(null)
       setJustLoggedIn(false)
     }

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Card from '../../../components/ui/Card'
 import Button from '../../../components/ui/Button'
 
@@ -35,6 +35,12 @@ export default function EditPreferencesModal({
   onSave
 }: EditPreferencesModalProps) {
   const [styles, setStyles] = useState<string[]>([...currentStyles])
+
+  useEffect(() => {
+    if (open) {
+      setStyles([...currentStyles])
+    }
+  }, [open, currentStyles])
 
   if (!open) return null
 

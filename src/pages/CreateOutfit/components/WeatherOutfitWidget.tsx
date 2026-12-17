@@ -81,21 +81,39 @@ export default function WeatherOutfitWidget({
   return (
     <div
       style={{
-        borderRadius: 16,
+        borderRadius: 18,
         padding: '14px 18px',
         background: isDark
-          ? 'linear-gradient(135deg, rgba(59,130,246,0.14) 0%, rgba(121,69,255,0.12) 100%)'
-          : 'linear-gradient(135deg, rgba(59,130,246,0.08) 0%, rgba(121,69,255,0.08) 100%)',
-        border: `1px solid ${isDark ? 'rgba(96,165,250,0.28)' : 'rgba(121,69,255,0.2)'}`,
+          ? 'linear-gradient(135deg, rgba(121,69,255,0.16) 0%, rgba(59,130,246,0.12) 100%)'
+          : 'linear-gradient(135deg, rgba(255,255,255,0.92) 0%, rgba(238,242,255,0.92) 100%)',
+        border: `1px solid ${isDark ? 'rgba(121,69,255,0.32)' : 'rgba(121,69,255,0.2)'}`,
+        boxShadow: isDark
+          ? '0 6px 20px rgba(0,0,0,0.2)'
+          : '0 6px 20px rgba(121,69,255,0.08)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
         flexWrap: 'wrap',
-        gap: 12,
+        gap: 14,
       }}
     >
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-        <div style={{ fontSize: 30, lineHeight: 1 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
+        <div
+          style={{
+            width: 44,
+            height: 44,
+            borderRadius: 14,
+            background: isDark
+              ? 'rgba(121,69,255,0.22)'
+              : 'linear-gradient(135deg, rgba(121,69,255,0.14), rgba(59,130,246,0.14))',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            fontSize: 24,
+            lineHeight: 1,
+            flexShrink: 0,
+          }}
+        >
           {weather ? weather.icon : '🌤'}
         </div>
 
@@ -179,10 +197,11 @@ export default function WeatherOutfitWidget({
           onClick={() => onApplyWeatherAndGenerate(weather.weather_tag, weather.stylist_hint)}
           disabled={loadingGeneration}
           style={{
-            background: 'linear-gradient(135deg, #3b82f6 0%, #7945ff 100%)',
+            background: 'linear-gradient(135deg, #6366f1 0%, #7945ff 100%)',
             color: '#fff',
             fontSize: 13,
             fontWeight: 700,
+            boxShadow: '0 6px 16px rgba(121,69,255,0.26)',
           }}
         >
           {loadingGeneration ? '⏳ Подбираем...' : '✨ Подобрать образ на сегодня'}

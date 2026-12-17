@@ -74,6 +74,7 @@ export default function OutfitDetailsModal({
   const [exportingStory, setExportingStory] = useState(false)
   const [calendarSaved, setCalendarSaved] = useState(false)
   const [calendarLoading, setCalendarLoading] = useState(false)
+  const [calendarError, setCalendarError] = useState<string | null>(null)
 
   // Virtual Try-On (VTON) state
   const [avatarPhoto, setAvatarPhoto] = useState<string | null>(() => {
@@ -102,6 +103,7 @@ export default function OutfitDetailsModal({
     setTryOnProvider(null)
     setTryOnError(null)
     setCalendarSaved(false)
+    setCalendarError(null)
   }, [outfitIndex])
 
   if (!outfit || outfitIndex === null) return null
@@ -154,15 +156,18 @@ export default function OutfitDetailsModal({
   const handleScheduleToday = async () => {
     if (calendarLoading || calendarSaved) return
     setCalendarLoading(true)
+    setCalendarError(null)
     try {
-      const today = new Date().toISOString().split('T')[0]
+      const now = new Date()
+      const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+      const eventLabel = displayTitle.slice(0, 60) || 'Образ дня'
+
       const res = await apiRequest(USER_ENDPOINTS.calendarEvents, {
         method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          title: displayTitle,
           date: today,
-          description: outfit.description || 'Образ от AI-стилиста DressAI',
-          event_type: 'outfit',
+          event_type: eventLabel,
         }),
       })
       if (res.ok) {
@@ -173,12 +178,23 @@ export default function OutfitDetailsModal({
         if (itemIds.length > 0) {
           apiRequest(WARDROBE_ENDPOINTS.markWorn, {
             method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ item_ids: itemIds }),
           }).catch(() => {})
         }
+      } else {
+        const errData = await res.json().catch(() => ({}))
+        const msg =
+          errData?.date?.[0] ||
+          errData?.event_type?.[0] ||
+          errData?.error ||
+          errData?.detail ||
+          'Не удалось добавить в календарь (возможно, уже 3 события на сегодня)'
+        setCalendarError(String(msg))
       }
     } catch (e) {
       console.error('Failed to add outfit to calendar:', e)
+      setCalendarError('Ошибка соединения с календарём')
     } finally {
       setCalendarLoading(false)
     }
@@ -787,9 +803,19 @@ export default function OutfitDetailsModal({
               onClick={handleScheduleToday}
               disabled={calendarLoading || calendarSaved}
               style={{ fontSize: 13 }}
+              title={calendarError || undefined}
             >
-              {calendarSaved ? '✓ В календаре на сегодня' : '📅 Надеть сегодня'}
+              {calendarLoading
+                ? '⏳ Добавляю...'
+                : calendarSaved
+                  ? '✓ В календаре на сегодня'
+                  : '📅 Надеть сегодня'}
             </Button>
+            {calendarError && (
+              <span style={{ fontSize: 11.5, color: '#EF4444', fontWeight: 600 }}>
+                ⚠️ {calendarError}
+              </span>
+            )}
           </div>
 
           <Button

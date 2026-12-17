@@ -6,6 +6,8 @@ import {
   apiRequest,
   API_URL
 } from '../../../config/api'
+import { normalizeMediaUrl } from '../../../utils/mediaUrl'
+import { fetchWithQueryCache } from '../../../utils/queryCache'
 import type { WardrobeItem } from '../../../types/wardrobe'
 import type { GeneratedOutfit } from '../../../types/outfit'
 import type { SnackbarState } from '../../../types/common'
@@ -36,7 +38,7 @@ export function useOutfitGeneration({ userId, isAuthenticated }: UseOutfitGenera
   const [selectedItems, setSelectedItems] = useState<string[]>([])
   const [generatedOutfits, setGeneratedOutfits] = useState<GeneratedOutfit[]>([])
   const [selectedOutfit, setSelectedOutfit] = useState<number | null>(null)
-  const [isFavorite, setIsFavorite] = useState(false)
+  const [favoriteMap, setFavoriteMap] = useState<Record<number, string>>({})
   const [loading, setLoading] = useState(false)
   const [feedbackLoading, setFeedbackLoading] = useState(false)
   const [generationStartTime, setGenerationStartTime] = useState<number | null>(null)
@@ -52,28 +54,33 @@ export function useOutfitGeneration({ userId, isAuthenticated }: UseOutfitGenera
 
   const MAX_OUTFITS = 18
 
-  // Load wardrobe items for anchors
+  // Load wardrobe items for anchors (shared 60s client-side query cache)
   useEffect(() => {
     if (!userId || !isAuthenticated) return
 
     const loadItems = async () => {
       try {
-        const allItems: WardrobeItem[] = []
-        let nextUrl: string | null = `${WARDROBE_ENDPOINTS.items}?user_id=${userId}`
+        const uniqueItems = await fetchWithQueryCache<WardrobeItem[]>(
+          `wardrobe:items:${userId}`,
+          async () => {
+            const allItems: WardrobeItem[] = []
+            let nextUrl: string | null = `${WARDROBE_ENDPOINTS.items}?user_id=${userId}`
 
-        while (nextUrl) {
-          const response = await apiRequest(nextUrl, { method: 'GET' })
-          if (response.ok) {
-            const data = await response.json()
-            const items = data.results || []
-            allItems.push(...items)
-            nextUrl = data.next || null
-          } else {
-            break
-          }
-        }
-
-        const uniqueItems = Array.from(new Map(allItems.map((item) => [item.id, item])).values())
+            while (nextUrl) {
+              const response = await apiRequest(nextUrl, { method: 'GET' })
+              if (response.ok) {
+                const data = await response.json()
+                const items = data.results || []
+                allItems.push(...items)
+                nextUrl = data.next ? normalizeMediaUrl(data.next) || null : null
+              } else {
+                break
+              }
+            }
+            return Array.from(new Map(allItems.map((item) => [item.id, item])).values())
+          },
+          60_000
+        )
         setWardrobeItems(uniqueItems)
       } catch (error) {
         console.error('Error loading wardrobe items:', error)
@@ -123,7 +130,7 @@ export function useOutfitGeneration({ userId, isAuthenticated }: UseOutfitGenera
     setColors([])
     setNotes('')
     setGeneratedOutfits([])
-    setIsFavorite(false)
+    setFavoriteMap({})
     setSelectedItems([])
     setIncludeAccessories(true)
     setIncludeOuterwear(true)
@@ -313,15 +320,7 @@ export function useOutfitGeneration({ userId, isAuthenticated }: UseOutfitGenera
         setGenerationStartTime(null)
         setAbortControllerRef(null)
 
-        const normalizeImageUrl = (raw?: string | null) => {
-          if (!raw) return raw
-          if (raw.startsWith('/')) return `${API_URL}${raw}`
-          if (raw.includes('wardrobe_service:8011') || raw.includes('localhost:8011')) {
-            const idx = raw.indexOf('/api/')
-            return idx !== -1 ? `${API_URL}${raw.slice(idx)}` : raw
-          }
-          return raw
-        }
+        const normalizeImageUrl = (raw?: string | null) => normalizeMediaUrl(raw) || raw
 
         if (aiData.outfits && aiData.outfits.length > 0) {
           const newOutfits: GeneratedOutfit[] = aiData.outfits.map((po: any) => ({
@@ -366,7 +365,7 @@ export function useOutfitGeneration({ userId, isAuthenticated }: UseOutfitGenera
             }
           } else {
             setGeneratedOutfits(newOutfits)
-            setIsFavorite(false)
+            setFavoriteMap({})
             setSnackbar({
               open: true,
               message: `Создано ${newOutfits.length} вариантов образов!`,
@@ -496,17 +495,39 @@ export function useOutfitGeneration({ userId, isAuthenticated }: UseOutfitGenera
     }
   }
 
-  // Add outfit to favorites
+  // Add or remove outfit from favorites (per-outfit index)
   const handleAddToFavorites = async (outfitIndex: number) => {
     const outfit = generatedOutfits[outfitIndex]
     if (!outfit || !userId) return
 
+    const existingOutfitId = favoriteMap[outfitIndex]
+
     try {
       setLoading(true)
-      const outfitItems = (outfit.outfit || []).map((item: any, idx: number) => ({
-        wardrobe_item_id: item.id || item.item_id,
-        order: idx + 1
-      }))
+
+      if (existingOutfitId) {
+        const res = await apiRequest(OUTFIT_ENDPOINTS.outfitToggleFavorite(existingOutfitId), {
+          method: 'DELETE',
+        })
+        if (res.ok) {
+          setFavoriteMap((prev) => {
+            const next = { ...prev }
+            delete next[outfitIndex]
+            return next
+          })
+          setSnackbar({ open: true, message: 'Образ удалён из избранного', type: 'info' })
+        } else {
+          setSnackbar({ open: true, message: 'Не удалось удалить из избранного', type: 'error' })
+        }
+        return
+      }
+
+      const outfitItems = (outfit.outfit || [])
+        .map((item: any, idx: number) => ({
+          wardrobe_item_id: item.id || item.item_id,
+          order: idx + 1,
+        }))
+        .filter((it: any) => Boolean(it.wardrobe_item_id))
 
       const response = await apiRequest(OUTFIT_ENDPOINTS.outfits, {
         method: 'POST',
@@ -517,16 +538,32 @@ export function useOutfitGeneration({ userId, isAuthenticated }: UseOutfitGenera
           occasion: occasion.length > 0 ? OCCASION_DB_MAP[occasion[0]] || 'casual' : 'casual',
           style: style ? OUTFIT_STYLE_MAP[style] || 'casual' : 'casual',
           user_id: userId,
-          items: outfitItems,
-          is_favorite: true
-        })
+          items_data: outfitItems,
+        }),
       })
 
-      if (response.ok) {
-        setIsFavorite(true)
-        setSnackbar({ open: true, message: 'Образ сохранен в избранное!', type: 'success' })
-      } else {
+      if (!response.ok) {
         setSnackbar({ open: true, message: 'Ошибка сохранения образа', type: 'error' })
+        return
+      }
+
+      const created = await response.json()
+      const createdId = created?.id
+
+      if (!createdId) {
+        setSnackbar({ open: true, message: 'Ошибка сохранения образа', type: 'error' })
+        return
+      }
+
+      const favRes = await apiRequest(OUTFIT_ENDPOINTS.outfitToggleFavorite(createdId), {
+        method: 'POST',
+      })
+
+      if (favRes.ok) {
+        setFavoriteMap((prev) => ({ ...prev, [outfitIndex]: createdId }))
+        setSnackbar({ open: true, message: 'Образ сохранён в избранное!', type: 'success' })
+      } else {
+        setSnackbar({ open: true, message: 'Образ создан, но не удалось добавить в избранное', type: 'error' })
       }
     } catch (e) {
       setSnackbar({ open: true, message: 'Ошибка сохранения образа', type: 'error' })
@@ -594,7 +631,7 @@ export function useOutfitGeneration({ userId, isAuthenticated }: UseOutfitGenera
     selectedItems,
     generatedOutfits,
     selectedOutfit,
-    isFavorite,
+    favoriteMap,
     loading,
     feedbackLoading,
     generationElapsedTime,
@@ -606,6 +643,7 @@ export function useOutfitGeneration({ userId, isAuthenticated }: UseOutfitGenera
     setUseImages,
     setIncludeAccessories,
     setIncludeOuterwear,
+    setSelectedItems,
     setSelectedOutfit,
     toggleOccasion,
     toggleColor,

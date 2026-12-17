@@ -1,17 +1,33 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { BrowserRouter, NavLink, Route, Routes } from 'react-router-dom'
 import './App.css'
 import { ThemeProvider, useTheme } from './theme/ThemeContext'
 import { AuthProvider } from './context/AuthContext'
 import Home from './pages/Home/Home'
-import Wardrobe from './pages/Wardrobe/Wardrobe'
-import CreateOutfit from './pages/CreateOutfit/CreateOutfit'
-import Calendar from './pages/Calendar/Calendar'
-import Profile from './pages/Profile/Profile'
-import Register from './pages/Auth/Register'
-import Login from './pages/Auth/Login'
 import Footer from './components/layout/Footer'
-import OAuthCallback from './pages/OAuthCallback'
+import NotificationsBell from './components/layout/NotificationsBell'
+
+const Wardrobe = lazy(() => import('./pages/Wardrobe/Wardrobe'))
+const CreateOutfit = lazy(() => import('./pages/CreateOutfit/CreateOutfit'))
+const Feed = lazy(() => import('./pages/Feed/Feed'))
+const AuthorProfile = lazy(() => import('./pages/Feed/AuthorProfile'))
+const Calendar = lazy(() => import('./pages/Calendar/Calendar'))
+const Profile = lazy(() => import('./pages/Profile/Profile'))
+const Register = lazy(() => import('./pages/Auth/Register'))
+const Login = lazy(() => import('./pages/Auth/Login'))
+const OAuthCallback = lazy(() => import('./pages/OAuthCallback'))
+const TermsPage = lazy(() => import('./pages/Legal/LegalPages').then((m) => ({ default: m.TermsPage })))
+const PrivacyPage = lazy(() => import('./pages/Legal/LegalPages').then((m) => ({ default: m.PrivacyPage })))
+const RecommendationsPage = lazy(() => import('./pages/Legal/LegalPages').then((m) => ({ default: m.RecommendationsPage })))
+const ContactsPage = lazy(() => import('./pages/Legal/LegalPages').then((m) => ({ default: m.ContactsPage })))
+
+function RouteFallback() {
+  return (
+    <div style={{ padding: '48px 16px', textAlign: 'center', opacity: 0.7, fontWeight: 600 }}>
+      Загрузка раздела...
+    </div>
+  )
+}
 
 function Header() {
   const { theme, toggleTheme } = useTheme()
@@ -56,12 +72,14 @@ function Header() {
             >
               <li><NavLink className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`} to="/wardrobe">Гардероб</NavLink></li>
               <li><NavLink className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`} to="/create">Создать образ</NavLink></li>
+              <li><NavLink className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`} to="/feed">Лента</NavLink></li>
               <li><NavLink className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`} to="/calendar">Календарь</NavLink></li>
               <li><NavLink className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`} to="/profile">Профиль</NavLink></li>
             </ul>
           </nav>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <NotificationsBell />
           <button
             onClick={toggleTheme}
             aria-label="Переключить тему"
@@ -125,6 +143,13 @@ function Header() {
             </NavLink>
             <NavLink
               className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
+              to="/feed"
+              onClick={() => setIsMobileMenuOpen(false)}
+            >
+              Лента
+            </NavLink>
+            <NavLink
+              className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
               to="/calendar"
               onClick={() => setIsMobileMenuOpen(false)}
             >
@@ -146,17 +171,25 @@ function Header() {
 
 function AppRoutes() {
   return (
-    <Routes>
-      <Route path="/" element={<Home />} />
-      <Route path="/wardrobe" element={<Wardrobe />} />
-      <Route path="/create" element={<CreateOutfit />} />
-      <Route path="/calendar" element={<Calendar />} />
-      <Route path="/profile" element={<Profile />} />
-      <Route path="/register" element={<Register />} />
-      <Route path="/login" element={<Login />} />
-      <Route path="/oauth/vk/callback" element={<OAuthCallback />} />
-      <Route path="/oauth/google/callback" element={<OAuthCallback />} />
-    </Routes>
+    <Suspense fallback={<RouteFallback />}>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/wardrobe" element={<Wardrobe />} />
+        <Route path="/create" element={<CreateOutfit />} />
+        <Route path="/feed" element={<Feed />} />
+        <Route path="/u/:authorId" element={<AuthorProfile />} />
+        <Route path="/calendar" element={<Calendar />} />
+        <Route path="/profile" element={<Profile />} />
+        <Route path="/register" element={<Register />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/oauth/vk/callback" element={<OAuthCallback />} />
+        <Route path="/oauth/google/callback" element={<OAuthCallback />} />
+        <Route path="/terms" element={<TermsPage />} />
+        <Route path="/privacy" element={<PrivacyPage />} />
+        <Route path="/recommendations" element={<RecommendationsPage />} />
+        <Route path="/contacts" element={<ContactsPage />} />
+      </Routes>
+    </Suspense>
   )
 }
 

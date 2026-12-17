@@ -6,6 +6,7 @@ import SectionHeader from '../../components/ui/SectionHeader'
 import Snackbar from '../../components/ui/Snackbar'
 import MarketplaceRecommendations from '../../components/MarketplaceRecommendations'
 import WardrobeAnalyticsPanel from './components/WardrobeAnalyticsPanel'
+import PurchaseCheckModal from './components/PurchaseCheckModal'
 import { useWishlist } from '../../hooks/useWishlist'
 import { useTheme } from '../../theme/ThemeContext'
 import { useAuth } from '../../context/AuthContext'
@@ -25,6 +26,7 @@ export default function Wardrobe() {
   const isDark = theme === 'dark'
   const [showShoppingAdvisor, setShowShoppingAdvisor] = useState(false)
   const [showAnalytics, setShowAnalytics] = useState(false)
+  const [showPurchaseCheck, setShowPurchaseCheck] = useState(false)
   const { wishlist } = useWishlist()
   const uploadCardRef = useRef<HTMLDivElement>(null)
 
@@ -131,91 +133,179 @@ export default function Wardrobe() {
         gap: 24
       }}
     >
-      {/* Header bar */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          marginBottom: 20,
-          flexWrap: 'wrap',
-          gap: 12
-        }}
-      >
+      {/* Header + 4 Bento Tool Cards */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
         <SectionHeader
           title="Мой гардероб"
-          subtitle="Добавляйте вещи в свой гардероб и управляйте ими."
+          subtitle="Добавляйте вещи, анализируйте палитру и проверяйте покупки на совместимость со шкафом."
         />
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-          <Button
-            variant="ghost"
-            onClick={() => {
-              setShowAnalytics((v) => !v)
-              if (!showAnalytics) setShowShoppingAdvisor(false)
-            }}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 8,
-              background: showAnalytics
-                ? 'rgba(121, 69, 255, 0.16)'
-                : isDark
-                  ? 'rgba(93,93,114,0.2)'
-                  : 'transparent',
-              border: `1px solid ${showAnalytics ? '#7945ff' : isDark ? '#5D5D72' : 'rgba(78,59,123,0.25)'}`,
-              color: isDark ? '#FFFFFF' : 'var(--color-text)',
-              fontWeight: 700,
-            }}
-          >
-            <span>📊</span>
-            Статистика
-          </Button>
-          <Button
-            variant="ghost"
-            onClick={() => {
-              setShowShoppingAdvisor((v) => !v)
-              if (!showShoppingAdvisor) setShowAnalytics(false)
-            }}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 8,
-              background: showShoppingAdvisor
-                ? 'rgba(16, 185, 129, 0.16)'
-                : isDark
-                  ? 'rgba(93,93,114,0.2)'
-                  : 'transparent',
-              border: `1px solid ${showShoppingAdvisor ? '#10b981' : isDark ? '#5D5D72' : 'rgba(78,59,123,0.25)'}`,
-              color: isDark ? '#FFFFFF' : 'var(--color-text)',
-              fontWeight: 700,
-            }}
-          >
-            <span>🛍</span>
-            AI-Шопинг{wishlist.length > 0 ? ` · ${wishlist.length}` : ''}
-          </Button>
-          <Button
-            variant="ghost"
-            onClick={() => setIsFavoritesModalOpen(true)}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 8,
-              background: isDark ? 'rgba(93,93,114,0.2)' : 'transparent',
-              border: `1px solid ${isDark ? '#5D5D72' : 'rgba(78,59,123,0.25)'}`,
-              color: isDark ? '#FFFFFF' : 'var(--color-text)',
-              fontWeight: 700,
-              transition: 'all 0.2s'
-            }}
-            onMouseEnter={(e) => {
-              if (isDark) e.currentTarget.style.background = 'rgba(93,93,114,0.3)'
-            }}
-            onMouseLeave={(e) => {
-              if (isDark) e.currentTarget.style.background = 'rgba(93,93,114,0.2)'
-            }}
-          >
-            <span>⭐</span>
-            Избранные образы
-          </Button>
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
+            gap: 12,
+          }}
+        >
+          {[
+            {
+              id: 'analytics',
+              icon: '📊',
+              title: 'Статистика',
+              hint: 'Палитра, сезоны и баланс',
+              accent: '#7945ff',
+              badgeBg: 'linear-gradient(135deg, rgba(121,69,255,0.22), rgba(168,85,247,0.14))',
+              active: showAnalytics,
+              badge: allItems.length > 0 ? `${allItems.length}` : undefined,
+              onClick: () => {
+                setShowAnalytics((v) => !v)
+                if (!showAnalytics) setShowShoppingAdvisor(false)
+              },
+            },
+            {
+              id: 'purchase-check',
+              icon: '🔎',
+              title: 'Подойдёт ли к шкафу?',
+              hint: 'Проверка вещи ДО покупки',
+              accent: '#3b82f6',
+              badgeBg: 'linear-gradient(135deg, rgba(59,130,246,0.22), rgba(99,102,241,0.14))',
+              active: showPurchaseCheck,
+              onClick: () => setShowPurchaseCheck(true),
+            },
+            {
+              id: 'shopping',
+              icon: '🛍',
+              title: 'AI-Шопинг',
+              hint: 'Что докупить + вишлист',
+              accent: '#10b981',
+              badgeBg: 'linear-gradient(135deg, rgba(16,185,129,0.22), rgba(52,211,153,0.14))',
+              active: showShoppingAdvisor,
+              badge: wishlist.length > 0 ? `${wishlist.length}` : undefined,
+              onClick: () => {
+                setShowShoppingAdvisor((v) => !v)
+                if (!showShoppingAdvisor) setShowAnalytics(false)
+              },
+            },
+            {
+              id: 'favorites',
+              icon: '⭐',
+              title: 'Избранные образы',
+              hint: 'Сохранённые готовые луки',
+              accent: '#f59e0b',
+              badgeBg: 'linear-gradient(135deg, rgba(245,158,11,0.22), rgba(251,191,36,0.14))',
+              active: isFavoritesModalOpen,
+              onClick: () => setIsFavoritesModalOpen(true),
+            },
+          ].map((tool) => (
+            <button
+              key={tool.id}
+              type="button"
+              onClick={tool.onClick}
+              style={{
+                textAlign: 'left',
+                padding: '14px 16px',
+                borderRadius: 18,
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                gap: 12,
+                background: tool.active
+                  ? isDark
+                    ? `linear-gradient(135deg, ${tool.accent}2e 0%, rgba(30,33,48,0.95) 100%)`
+                    : `linear-gradient(135deg, ${tool.accent}1a 0%, #ffffff 100%)`
+                  : isDark
+                    ? 'rgba(255,255,255,0.04)'
+                    : 'rgba(255,255,255,0.85)',
+                border: tool.active
+                  ? `1.5px solid ${tool.accent}`
+                  : `1px solid ${isDark ? 'rgba(255,255,255,0.1)' : 'rgba(121,69,255,0.14)'}`,
+                boxShadow: tool.active
+                  ? `0 10px 26px ${tool.accent}26`
+                  : isDark
+                    ? '0 2px 10px rgba(0,0,0,0.18)'
+                    : '0 4px 14px rgba(78,59,123,0.06)',
+                transform: tool.active ? 'translateY(-2px)' : 'none',
+                transition: 'all 0.2s cubic-bezier(0.22, 1, 0.36, 1)',
+                color: isDark ? '#f8fafc' : '#1e1b4b',
+              }}
+              onMouseEnter={(e) => {
+                if (!tool.active) {
+                  e.currentTarget.style.transform = 'translateY(-2px)'
+                  e.currentTarget.style.borderColor = `${tool.accent}88`
+                }
+              }}
+              onMouseLeave={(e) => {
+                if (!tool.active) {
+                  e.currentTarget.style.transform = 'none'
+                  e.currentTarget.style.borderColor = isDark
+                    ? 'rgba(255,255,255,0.1)'
+                    : 'rgba(121,69,255,0.14)'
+                }
+              }}
+            >
+              <div
+                style={{
+                  width: 42,
+                  height: 42,
+                  borderRadius: 13,
+                  background: tool.active ? tool.accent : tool.badgeBg,
+                  color: tool.active ? '#fff' : 'inherit',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontSize: 20,
+                  flexShrink: 0,
+                  boxShadow: tool.active ? `0 4px 12px ${tool.accent}55` : 'none',
+                  transition: 'all 0.2s ease',
+                }}
+              >
+                {tool.icon}
+              </div>
+              <div style={{ minWidth: 0, flex: 1 }}>
+                <div
+                  style={{
+                    fontWeight: 800,
+                    fontSize: 14,
+                    lineHeight: 1.2,
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 6,
+                  }}
+                >
+                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    {tool.title}
+                  </span>
+                  {tool.badge && (
+                    <span
+                      style={{
+                        padding: '1px 7px',
+                        borderRadius: 999,
+                        background: tool.active ? tool.accent : `${tool.accent}22`,
+                        color: tool.active ? '#fff' : tool.accent,
+                        fontSize: 11,
+                        fontWeight: 800,
+                        flexShrink: 0,
+                      }}
+                    >
+                      {tool.badge}
+                    </span>
+                  )}
+                </div>
+                <div
+                  style={{
+                    fontSize: 11.5,
+                    marginTop: 3,
+                    opacity: isDark ? 0.72 : 0.68,
+                    lineHeight: 1.25,
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {tool.hint}
+                </div>
+              </div>
+            </button>
+          ))}
         </div>
       </div>
 
@@ -396,6 +486,20 @@ export default function Wardrobe() {
         isDark={isDark}
         onConfirm={confirmDialog.onConfirm}
         onCancel={() => setConfirmDialog((prev) => ({ ...prev, open: false }))}
+      />
+
+      {/* Pre-purchase compatibility modal */}
+      <PurchaseCheckModal
+        open={showPurchaseCheck}
+        isDark={isDark}
+        onClose={() => setShowPurchaseCheck(false)}
+        onWishlistAdded={(title) =>
+          setSnackbar({
+            open: true,
+            message: `«${title}» добавлено в вишлист`,
+            type: 'success',
+          })
+        }
       />
 
       {/* Toast notifications */}

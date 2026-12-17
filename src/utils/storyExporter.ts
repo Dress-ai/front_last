@@ -1,11 +1,24 @@
 import html2canvas from 'html2canvas'
+import { API_URL } from '../config/api'
 import type { GeneratedOutfit } from '../types/outfit'
 import { extractColorPalette } from '../pages/CreateOutfit/components/OutfitFlatLayCanvas'
+
+function isTrustedOrigin(url: string): boolean {
+  try {
+    const parsed = new URL(url, window.location.origin)
+    const apiOrigin = new URL(API_URL, window.location.origin).origin
+    return parsed.origin === window.location.origin || parsed.origin === apiOrigin
+  } catch {
+    return false
+  }
+}
 
 async function urlToDataUrl(url: string): Promise<string> {
   if (!url || url.startsWith('data:')) return url
   try {
-    const res = await fetch(url, { credentials: 'include' })
+    const res = await fetch(url, {
+      credentials: isTrustedOrigin(url) ? 'include' : 'omit',
+    })
     if (!res.ok) return url
     const blob = await res.blob()
     return await new Promise<string>((resolve) => {
@@ -34,7 +47,7 @@ export async function exportOutfitStory916(options: {
   const itemImages: Array<{ name: string; src: string }> = []
   if (!tryOnImage) {
     for (const item of (outfit.outfit || []).slice(0, 6)) {
-      const raw = item.image || item.image_url
+      const raw = item.image || (item as any).image_url
       if (raw) {
         const safeSrc = await urlToDataUrl(raw)
         itemImages.push({ name: item.name || 'Вещь', src: safeSrc })
@@ -198,6 +211,115 @@ export async function exportOutfitStory916(options: {
     link.download = filename
     link.href = canvas.toDataURL('image/png')
     link.click()
+  } finally {
+    document.body.removeChild(container)
+  }
+}
+
+export async function renderOutfitCollageFile(options: {
+  items: Array<{ name?: string; image?: string; image_url?: string }>
+  tryOnImage: string | null
+  title: string
+  isDark: boolean
+}): Promise<File> {
+  const { items, tryOnImage, title, isDark } = options
+
+  // If user already ran VTON try-on, publish that image directly
+  if (tryOnImage) {
+    const res = await fetch(tryOnImage, {
+      credentials: isTrustedOrigin(tryOnImage) ? 'include' : 'omit',
+    })
+    const blob = await res.blob()
+    return new File([blob], 'dressai_tryon.webp', { type: blob.type || 'image/png' })
+  }
+
+  const itemImages: Array<{ name: string; src: string }> = []
+  for (const item of items.slice(0, 6)) {
+    const raw = item.image || item.image_url
+    if (raw) {
+      const safeSrc = await urlToDataUrl(raw)
+      itemImages.push({ name: item.name || 'Вещь', src: safeSrc })
+    }
+  }
+
+  const container = document.createElement('div')
+  container.style.position = 'fixed'
+  container.style.left = '-9999px'
+  container.style.top = '0'
+  container.style.width = '640px'
+  container.style.height = '800px'
+  container.style.padding = '32px'
+  container.style.boxSizing = 'border-box'
+  container.style.display = 'flex'
+  container.style.flexDirection = 'column'
+  container.style.justifyContent = 'space-between'
+  container.style.fontFamily = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
+  container.style.background = isDark
+    ? 'linear-gradient(155deg, #1b182c 0%, #272042 55%, #171525 100%)'
+    : 'linear-gradient(155deg, #f6f2ff 0%, #ffffff 55%, #efe9ff 100%)'
+  container.style.color = isDark ? '#f8fafc' : '#1e1b4b'
+
+  const grid = document.createElement('div')
+  grid.style.flex = '1'
+  grid.style.display = 'grid'
+  grid.style.gridTemplateColumns = itemImages.length <= 2 ? '1fr' : '1fr 1fr'
+  grid.style.gap = '16px'
+  grid.style.alignItems = 'center'
+  grid.style.justifyItems = 'center'
+
+  for (const it of itemImages) {
+    const cell = document.createElement('div')
+    cell.style.width = '100%'
+    cell.style.height = '220px'
+    cell.style.borderRadius = '18px'
+    cell.style.background = isDark ? 'rgba(255,255,255,0.06)' : '#ffffff'
+    cell.style.display = 'flex'
+    cell.style.alignItems = 'center'
+    cell.style.justifyContent = 'center'
+    cell.style.padding = '12px'
+    cell.style.boxSizing = 'border-box'
+    cell.style.boxShadow = isDark ? 'none' : '0 6px 18px rgba(121,69,255,0.08)'
+    const img = document.createElement('img')
+    img.src = it.src
+    img.style.maxWidth = '100%'
+    img.style.maxHeight = '100%'
+    img.style.objectFit = 'contain'
+    cell.appendChild(img)
+    grid.appendChild(cell)
+  }
+
+  const foot = document.createElement('div')
+  foot.style.display = 'flex'
+  foot.style.justifyContent = 'space-between'
+  foot.style.alignItems = 'center'
+  foot.style.paddingTop = '16px'
+  foot.style.fontSize = '15px'
+  foot.style.fontWeight = '700'
+  const titleSpan = document.createElement('span')
+  titleSpan.textContent = title || 'Образ из конструктора'
+  const brandSpan = document.createElement('span')
+  brandSpan.style.opacity = '0.65'
+  brandSpan.textContent = 'DressAI'
+  foot.appendChild(titleSpan)
+  foot.appendChild(brandSpan)
+
+  container.appendChild(grid)
+  container.appendChild(foot)
+  document.body.appendChild(container)
+
+  try {
+    await new Promise((r) => setTimeout(r, 120))
+    const canvas = await html2canvas(container, {
+      scale: 1.5,
+      useCORS: true,
+      allowTaint: true,
+      backgroundColor: isDark ? '#1b182c' : '#f6f2ff',
+    })
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob((b) => resolve(b), 'image/webp', 0.9)
+    )
+    if (!blob) throw new Error('Не удалось сформировать изображение образа')
+    return new File([blob], 'dressai_flatlay.webp', { type: 'image/webp' })
   } finally {
     document.body.removeChild(container)
   }

@@ -33,67 +33,75 @@ export default function CategoryTabs({
   const clothingCount = allItems.filter((i) => !isAccessory(i)).length
   const accessoryCount = allItems.filter((i) => isAccessory(i)).length
 
-  return (
-    <div
-      style={{
-        display: 'flex',
-        justifyContent: 'center',
-        gap: 12,
-        marginTop: 16,
-        marginBottom: 16,
-        borderBottom: `2px solid ${isDark ? 'rgba(93,93,114,0.3)' : 'rgba(200,179,253,0.2)'}`,
-        paddingBottom: 8
-      }}
-    >
-      <button
-        onClick={() => onTabChange('clothing')}
-        style={{
-          padding: '10px 20px',
-          fontSize: 16,
-          fontWeight: 600,
-          border: 'none',
-          background: 'transparent',
-          color:
-            activeTab === 'clothing'
-              ? isDark
-                ? '#fff'
-                : 'var(--color-accent)'
-              : isDark
-                ? 'rgba(255,255,255,0.6)'
-                : 'var(--color-text-muted)',
-          cursor: 'pointer',
-          position: 'relative',
-          borderBottom: activeTab === 'clothing' ? '3px solid var(--color-accent)' : 'none',
-          marginBottom: '-10px'
-        }}
-      >
-        👕 Одежда ({clothingCount})
-      </button>
+  const tabs: Array<{ id: 'clothing' | 'accessories'; icon: string; label: string; count: number }> = [
+    { id: 'clothing', icon: '👕', label: 'Одежда', count: clothingCount },
+    { id: 'accessories', icon: '👜', label: 'Аксессуары', count: accessoryCount },
+  ]
 
-      <button
-        onClick={() => onTabChange('accessories')}
+  return (
+    <div style={{ display: 'flex', justifyContent: 'center', margin: '4px 0 8px' }}>
+      <div
         style={{
-          padding: '10px 20px',
-          fontSize: 16,
-          fontWeight: 600,
-          border: 'none',
-          background: 'transparent',
-          color:
-            activeTab === 'accessories'
-              ? isDark
-                ? '#fff'
-                : 'var(--color-accent)'
-              : isDark
-                ? 'rgba(255,255,255,0.6)'
-                : 'var(--color-text-muted)',
-          cursor: 'pointer',
-          position: 'relative',
-          borderBottom: activeTab === 'accessories' ? '3px solid var(--color-accent)' : 'none',
-          marginBottom: '-10px'
+          display: 'inline-flex',
+          padding: 5,
+          borderRadius: 16,
+          background: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(255,255,255,0.85)',
+          border: `1px solid ${isDark ? 'rgba(255,255,255,0.1)' : 'rgba(121,69,255,0.16)'}`,
+          boxShadow: isDark ? 'none' : '0 4px 14px rgba(78,59,123,0.06)',
+          gap: 6,
         }}
       >
-        👜 Аксессуары ({accessoryCount})
-      </button>
+        {tabs.map((tab) => {
+          const active = activeTab === tab.id
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => onTabChange(tab.id)}
+              style={{
+                padding: '9px 20px',
+                borderRadius: 12,
+                border: 'none',
+                cursor: 'pointer',
+                fontSize: 14.5,
+                fontWeight: 700,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 8,
+                background: active
+                  ? 'linear-gradient(135deg, #7945ff 0%, #9333ea 100%)'
+                  : 'transparent',
+                color: active
+                  ? '#ffffff'
+                  : isDark
+                    ? 'rgba(255,255,255,0.75)'
+                    : '#4b4566',
+                boxShadow: active ? '0 6px 16px rgba(121,69,255,0.28)' : 'none',
+                transition: 'all 0.18s ease',
+              }}
+            >
+              <span>{tab.icon}</span>
+              <span>{tab.label}</span>
+              <span
+                style={{
+                  padding: '2px 8px',
+                  borderRadius: 999,
+                  fontSize: 12,
+                  fontWeight: 800,
+                  background: active
+                    ? 'rgba(255,255,255,0.22)'
+                    : isDark
+                      ? 'rgba(255,255,255,0.1)'
+                      : 'rgba(121,69,255,0.1)',
+                  color: active ? '#fff' : isDark ? '#e2e8f0' : '#7945ff',
+                }}
+              >
+                {tab.count}
+              </span>
+            </button>
+          )
+        })}
+      </div>
     </div>
   )
 }

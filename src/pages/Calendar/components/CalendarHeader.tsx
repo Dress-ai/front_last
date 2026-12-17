@@ -5,10 +5,14 @@ interface CalendarHeaderProps {
   month: number
   canGoToPreviousMonth: boolean
   isDark: boolean
+  monthEventsCount: number
   totalEvents: number
   uniqueEventTypesCount: number
+  nextEventLabel: string | null
   onPreviousMonth: () => void
   onNextMonth: () => void
+  onToday: () => void
+  onQuickAdd: () => void
 }
 
 export default function CalendarHeader({
@@ -16,207 +20,291 @@ export default function CalendarHeader({
   month,
   canGoToPreviousMonth,
   isDark,
+  monthEventsCount,
   totalEvents,
   uniqueEventTypesCount,
+  nextEventLabel,
   onPreviousMonth,
-  onNextMonth
+  onNextMonth,
+  onToday,
+  onQuickAdd,
 }: CalendarHeaderProps) {
+  const surfaceBg = isDark ? 'rgba(30, 32, 46, 0.92)' : '#FFFFFF'
+  const tileBg = isDark ? 'rgba(255, 255, 255, 0.04)' : '#F8F7FC'
+  const borderColor = isDark ? 'rgba(255, 255, 255, 0.09)' : 'rgba(124, 58, 237, 0.12)'
+  const textColor = isDark ? '#F3F1FF' : '#1E1B2E'
+  const mutedColor = isDark ? 'rgba(243, 241, 255, 0.62)' : 'rgba(30, 27, 46, 0.58)'
+
   return (
     <div
-      className="calendar-header"
       style={{
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'flex-start',
-        gap: 20,
-        padding: '24px 28px',
         width: '100%',
-        boxSizing: 'border-box'
+        borderRadius: 22,
+        overflow: 'hidden',
+        background: surfaceBg,
+        border: `1px solid ${borderColor}`,
+        boxShadow: isDark
+          ? '0 12px 32px rgba(0, 0, 0, 0.35)'
+          : '0 12px 32px rgba(124, 58, 237, 0.08)',
       }}
     >
-      <h1
-        style={{
-          margin: 0,
-          fontSize: 32,
-          fontWeight: 600,
-          color: isDark ? '#FFFFFF' : 'var(--color-text)'
-        }}
-      >
-        Календарь стиля
-      </h1>
-
+      {/* Gradient Banner */}
       <div
         style={{
+          padding: '22px 26px',
+          background: isDark
+            ? 'linear-gradient(135deg, #2D1F5E 0%, #4C2A85 52%, #6B2158 100%)'
+            : 'linear-gradient(135deg, #6366F1 0%, #8B5CF6 48%, #EC4899 100%)',
           display: 'flex',
-          flexDirection: 'row',
           alignItems: 'center',
-          gap: 16,
+          justifyContent: 'space-between',
           flexWrap: 'wrap',
-          width: '100%'
+          gap: 16,
         }}
       >
-        {/* Month Selector */}
+        <div style={{ minWidth: 220 }}>
+          <div
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
+              padding: '4px 10px',
+              borderRadius: 999,
+              background: 'rgba(255, 255, 255, 0.18)',
+              backdropFilter: 'blur(6px)',
+              color: '#FFFFFF',
+              fontSize: 11,
+              fontWeight: 700,
+              letterSpacing: 0.6,
+              marginBottom: 8,
+            }}
+          >
+            📅 ПЛАНИРОВЩИК ОБРАЗОВ · DRESSAI
+          </div>
+          <h1
+            style={{
+              margin: 0,
+              fontSize: 28,
+              fontWeight: 800,
+              color: '#FFFFFF',
+              letterSpacing: -0.4,
+            }}
+          >
+            Календарь стиля
+          </h1>
+          <p
+            style={{
+              margin: '4px 0 0',
+              fontSize: 13.5,
+              color: 'rgba(255, 255, 255, 0.86)',
+            }}
+          >
+            Планируйте луки по дням с учётом прогноза погоды на 10 дней вперёд
+          </p>
+        </div>
+
+        {/* Right Controls: Month Switcher + Today + Quick Add */}
         <div
           style={{
             display: 'flex',
             alignItems: 'center',
-            gap: 0,
-            borderRadius: 10,
-            overflow: 'hidden',
-            border: `1px solid ${isDark ? 'rgba(255,255,255,0.12)' : 'rgba(78,59,123,0.2)'}`,
-            boxShadow: isDark ? '0 2px 6px rgba(0,0,0,0.1)' : '0 2px 6px rgba(78,59,123,0.1)',
-            background: isDark ? '#4F4B66' : '#fff'
+            gap: 10,
+            flexWrap: 'wrap',
           }}
         >
-          <button
-            onClick={canGoToPreviousMonth ? onPreviousMonth : undefined}
-            disabled={!canGoToPreviousMonth}
-            style={{
-              width: 36,
-              height: 36,
-              border: 'none',
-              background: canGoToPreviousMonth
-                ? isDark
-                  ? '#444559'
-                  : '#4E3B7B'
-                : isDark
-                ? 'rgba(68,69,89,0.3)'
-                : 'rgba(78,59,123,0.3)',
-              color: '#fff',
-              cursor: canGoToPreviousMonth ? 'pointer' : 'not-allowed',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontSize: 14,
-              transition: 'all 0.2s',
-              opacity: canGoToPreviousMonth ? 1 : 0.5
-            }}
-          >
-            ←
-          </button>
+          {/* Month Pill */}
           <div
             style={{
-              padding: '8px 16px',
-              background: isDark ? '#4F4B66' : '#fff',
-              color: isDark ? 'rgba(240,238,252,0.95)' : '#4E3B7B',
-              fontWeight: 700,
-              fontSize: 14,
-              minWidth: 120,
-              textAlign: 'center'
-            }}
-          >
-            {MONTH_NAMES[month]} {year}
-          </div>
-          <button
-            onClick={onNextMonth}
-            style={{
-              width: 36,
-              height: 36,
-              border: 'none',
-              background: isDark ? '#444559' : '#4E3B7B',
-              color: '#fff',
-              cursor: 'pointer',
-              display: 'flex',
+              display: 'inline-flex',
               alignItems: 'center',
-              justifyContent: 'center',
-              fontSize: 14,
-              transition: 'all 0.2s'
+              borderRadius: 12,
+              background: 'rgba(255, 255, 255, 0.16)',
+              backdropFilter: 'blur(8px)',
+              border: '1px solid rgba(255, 255, 255, 0.25)',
+              padding: 3,
+              gap: 2,
             }}
           >
-            →
+            <button
+              type="button"
+              onClick={canGoToPreviousMonth ? onPreviousMonth : undefined}
+              disabled={!canGoToPreviousMonth}
+              aria-label="Предыдущий месяц"
+              style={{
+                width: 34,
+                height: 34,
+                borderRadius: 9,
+                border: 'none',
+                background: canGoToPreviousMonth ? 'rgba(255,255,255,0.2)' : 'transparent',
+                color: '#FFFFFF',
+                cursor: canGoToPreviousMonth ? 'pointer' : 'not-allowed',
+                opacity: canGoToPreviousMonth ? 1 : 0.4,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontSize: 15,
+                fontWeight: 700,
+              }}
+            >
+              ←
+            </button>
+            <div
+              style={{
+                padding: '0 14px',
+                color: '#FFFFFF',
+                fontWeight: 700,
+                fontSize: 14,
+                minWidth: 130,
+                textAlign: 'center',
+                userSelect: 'none',
+              }}
+            >
+              {MONTH_NAMES[month]} {year}
+            </div>
+            <button
+              type="button"
+              onClick={onNextMonth}
+              aria-label="Следующий месяц"
+              style={{
+                width: 34,
+                height: 34,
+                borderRadius: 9,
+                border: 'none',
+                background: 'rgba(255,255,255,0.2)',
+                color: '#FFFFFF',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontSize: 15,
+                fontWeight: 700,
+              }}
+            >
+              →
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onClick={onToday}
+            style={{
+              height: 40,
+              padding: '0 14px',
+              borderRadius: 12,
+              border: '1px solid rgba(255, 255, 255, 0.3)',
+              background: 'rgba(255, 255, 255, 0.14)',
+              color: '#FFFFFF',
+              fontSize: 13,
+              fontWeight: 700,
+              cursor: 'pointer',
+              backdropFilter: 'blur(6px)',
+            }}
+          >
+            Сегодня
+          </button>
+
+          <button
+            type="button"
+            onClick={onQuickAdd}
+            style={{
+              height: 40,
+              padding: '0 16px',
+              borderRadius: 12,
+              border: 'none',
+              background: '#FFFFFF',
+              color: '#6D28D9',
+              fontSize: 13,
+              fontWeight: 800,
+              cursor: 'pointer',
+              boxShadow: '0 4px 14px rgba(0, 0, 0, 0.16)',
+            }}
+          >
+            + Запланировать
           </button>
         </div>
+      </div>
 
-        {/* Stats */}
+      {/* Bottom KPI Strip */}
+      <div
+        style={{
+          padding: '14px 20px',
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))',
+          gap: 12,
+        }}
+      >
         <div
-          className="calendar-stats"
           style={{
-            display: 'flex',
-            flexDirection: 'row',
-            gap: 8,
-            flexShrink: 0
+            padding: '10px 14px',
+            borderRadius: 14,
+            background: tileBg,
+            border: `1px solid ${borderColor}`,
           }}
         >
-          <div
-            style={{
-              padding: '6px 10px',
-              borderRadius: 8,
-              width: 100,
-              minWidth: 100,
-              maxWidth: 100,
-              boxSizing: 'border-box',
-              background: isDark ? '#4F4B66' : 'rgba(200,179,253,0.15)',
-              border: `1px solid ${isDark ? 'rgba(255,255,255,0.12)' : 'rgba(78,59,123,0.15)'}`,
-              boxShadow: isDark ? '0 2px 6px rgba(0,0,0,0.08)' : '0 2px 6px rgba(78,59,123,0.08)'
-            }}
-          >
-            <div
-              style={{
-                fontSize: 11,
-                fontWeight: 700,
-                color: isDark ? 'rgba(240,238,252,0.95)' : '#4E3B7B',
-                marginBottom: 4
-              }}
-            >
-              Всего событий
-            </div>
-            <div
-              style={{
-                width: 40,
-                height: 26,
-                borderRadius: 6,
-                background: isDark ? '#5A566E' : '#fff',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontSize: 16,
-                fontWeight: 700,
-                color: isDark ? 'rgba(240,238,252,0.95)' : '#4E3B7B'
-              }}
-            >
-              {totalEvents}
-            </div>
+          <div style={{ fontSize: 11.5, fontWeight: 600, color: mutedColor }}>
+            📆 В этом месяце
           </div>
+          <div style={{ fontSize: 22, fontWeight: 800, color: textColor, marginTop: 2 }}>
+            {monthEventsCount}
+          </div>
+        </div>
 
+        <div
+          style={{
+            padding: '10px 14px',
+            borderRadius: 14,
+            background: tileBg,
+            border: `1px solid ${borderColor}`,
+          }}
+        >
+          <div style={{ fontSize: 11.5, fontWeight: 600, color: mutedColor }}>
+            🗓️ Всего событий
+          </div>
+          <div style={{ fontSize: 22, fontWeight: 800, color: '#7C3AED', marginTop: 2 }}>
+            {totalEvents}
+          </div>
+        </div>
+
+        <div
+          style={{
+            padding: '10px 14px',
+            borderRadius: 14,
+            background: tileBg,
+            border: `1px solid ${borderColor}`,
+          }}
+        >
+          <div style={{ fontSize: 11.5, fontWeight: 600, color: mutedColor }}>
+            🎭 Типов поводов
+          </div>
+          <div style={{ fontSize: 22, fontWeight: 800, color: '#10B981', marginTop: 2 }}>
+            {uniqueEventTypesCount}
+          </div>
+        </div>
+
+        <div
+          style={{
+            padding: '10px 14px',
+            borderRadius: 14,
+            background: tileBg,
+            border: `1px solid ${borderColor}`,
+          }}
+        >
+          <div style={{ fontSize: 11.5, fontWeight: 600, color: mutedColor }}>
+            ✨ Ближайший план
+          </div>
           <div
             style={{
-              padding: '6px 10px',
-              borderRadius: 8,
-              width: 100,
-              minWidth: 100,
-              maxWidth: 100,
-              boxSizing: 'border-box',
-              background: isDark ? '#4F4B66' : 'rgba(200,179,253,0.15)',
-              border: `1px solid ${isDark ? 'rgba(255,255,255,0.12)' : 'rgba(78,59,123,0.15)'}`,
-              boxShadow: isDark ? '0 2px 6px rgba(0,0,0,0.08)' : '0 2px 6px rgba(78,59,123,0.08)'
+              fontSize: 14,
+              fontWeight: 700,
+              color: nextEventLabel ? '#EC4899' : mutedColor,
+              marginTop: 6,
+              whiteSpace: 'nowrap',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
             }}
+            title={nextEventLabel || 'Пока нет событий'}
           >
-            <div
-              style={{
-                fontSize: 11,
-                fontWeight: 700,
-                color: isDark ? 'rgba(240,238,252,0.95)' : '#4E3B7B',
-                marginBottom: 4
-              }}
-            >
-              Типов событий
-            </div>
-            <div
-              style={{
-                width: 40,
-                height: 26,
-                borderRadius: 6,
-                background: isDark ? '#5A566E' : '#fff',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontSize: 16,
-                fontWeight: 700,
-                color: isDark ? 'rgba(240,238,252,0.95)' : '#4E3B7B'
-              }}
-            >
-              {uniqueEventTypesCount}
-            </div>
+            {nextEventLabel || 'Пока нет планов'}
           </div>
         </div>
       </div>

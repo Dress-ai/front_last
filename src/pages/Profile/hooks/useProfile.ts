@@ -2,12 +2,15 @@ import { useState, useEffect, useCallback } from 'react'
 import {
   USER_ENDPOINTS,
   OUTFIT_ENDPOINTS,
+  WARDROBE_ENDPOINTS,
   apiRequest,
   API_URL
 } from '../../../config/api'
 import type { UserData } from '../../../types/profile'
 import type { SnackbarState } from '../../../types/common'
 import { compressImage } from '../../../utils/imageCompression'
+import { normalizeMediaUrl } from '../../../utils/mediaUrl'
+import { fetchWithQueryCache } from '../../../utils/queryCache'
 
 interface UseProfileProps {
   user: any
@@ -77,6 +80,7 @@ export function useProfile({ user, isAuthenticated, refreshUser, logout }: UsePr
             name: user.username || user.email?.split('@')[0] || '',
             email: user.email || '',
             avatar: avatarUrl,
+            gender: (userProfile.gender === 'male' || userProfile.gender === 'female') ? userProfile.gender : '',
             clothingSize: userProfile.size_preferences?.clothing || 'M',
             shoeSize: userProfile.size_preferences?.shoe ?? 40,
             height: userProfile.size_preferences?.height ?? 170,
@@ -110,11 +114,21 @@ export function useProfile({ user, isAuthenticated, refreshUser, logout }: UsePr
     setLoading(true)
 
     try {
-      const profileListRes = await apiRequest(`${USER_ENDPOINTS.profiles}?user=${user.id}`, {
+      const profileListRes = await apiRequest(`${USER_ENDPOINTS.profileList}?user=${user.id}`, {
         method: 'GET'
       })
-      const profileListData = await profileListRes.json()
-      const userProfile = profileListData.results?.[0] || profileListData[0]
+      const profileListData = await profileListRes.json().catch(() => ({}))
+      let userProfile = profileListData.results?.[0] || (Array.isArray(profileListData) ? profileListData[0] : null)
+
+      if (!userProfile?.id) {
+        // Ensure profile exists via /api/users/me/ and retry once
+        await apiRequest(USER_ENDPOINTS.detail('me'), { method: 'GET' }).catch(() => {})
+        const retryRes = await apiRequest(`${USER_ENDPOINTS.profileList}?user=${user.id}`, {
+          method: 'GET'
+        })
+        const retryData = await retryRes.json().catch(() => ({}))
+        userProfile = retryData.results?.[0] || (Array.isArray(retryData) ? retryData[0] : null)
+      }
 
       if (!userProfile?.id) {
         throw new Error('Профиль пользователя не найден')
@@ -131,6 +145,7 @@ export function useProfile({ user, isAuthenticated, refreshUser, logout }: UsePr
       const patchPayload = {
         bio: updatedData.region,
         religion: updatedData.religion,
+        gender: updatedData.gender || '',
         size_preferences: {
           clothing: updatedData.clothingSize,
           shoe: updatedData.shoeSize,
@@ -145,6 +160,7 @@ export function useProfile({ user, isAuthenticated, refreshUser, logout }: UsePr
         formData.append('size_preferences', JSON.stringify(patchPayload.size_preferences))
         formData.append('bio', patchPayload.bio)
         formData.append('religion', patchPayload.religion)
+        formData.append('gender', patchPayload.gender)
 
         const res = await apiRequest(USER_ENDPOINTS.profileDetail(userProfile.id), {
           method: 'PATCH',
@@ -217,10 +233,13 @@ export function useProfile({ user, isAuthenticated, refreshUser, logout }: UsePr
     }
   }
 
-  // Load favorite outfits
+  // Load favorite outfits enriched with real wardrobe item photos
   const loadFavoriteOutfits = useCallback(async () => {
     if (!user?.id || !isAuthenticated) return
     setFavoriteOutfitsLoading(true)
+
+    const normalizeGatewayUrl = (raw?: string | null): string | undefined =>
+      normalizeMediaUrl(raw) || undefined
 
     try {
       const res = await apiRequest(`${OUTFIT_ENDPOINTS.outfitFavorites}?user_id=${user.id}`, {
@@ -229,7 +248,62 @@ export function useProfile({ user, isAuthenticated, refreshUser, logout }: UsePr
       if (res.ok) {
         const data = await res.json()
         const outfitsList = data.results || (Array.isArray(data) ? data : [])
-        setFavoriteOutfits(outfitsList)
+
+        // Fetch user's wardrobe items via shared 60s client-side query cache
+        const wardrobeMap = new Map<string, any>()
+        try {
+          const cachedItems = await fetchWithQueryCache<any[]>(
+            `wardrobe:items:${user.id}`,
+            async () => {
+              const list: any[] = []
+              let nextUrl: string | null = `${WARDROBE_ENDPOINTS.items}?user_id=${user.id}`
+              while (nextUrl) {
+                const wRes = await apiRequest(nextUrl, { method: 'GET' })
+                if (!wRes.ok) break
+                const wData = await wRes.json()
+                const pageItems = wData.results || (Array.isArray(wData) ? wData : [])
+                list.push(...pageItems)
+                nextUrl = wData.next ? normalizeGatewayUrl(wData.next) || null : null
+              }
+              return list
+            },
+            60_000
+          )
+          cachedItems.forEach((it: any) => wardrobeMap.set(String(it.id), it))
+        } catch (wErr) {
+          console.error('Error loading wardrobe items for profile favorites:', wErr)
+        }
+
+        const enriched = outfitsList.map((outfit: any) => {
+          const items = (outfit.items || []).map((outfitItem: any) => {
+            const lookupId = String(outfitItem.wardrobe_item_id || outfitItem.id || '')
+            const wItem = wardrobeMap.get(lookupId)
+            if (wItem) {
+              return {
+                id: wItem.id,
+                item_id: lookupId,
+                name: wItem.name,
+                image: normalizeGatewayUrl(wItem.image),
+                color: wItem.color,
+                style: wItem.style,
+                category_name: wItem.category_name,
+              }
+            }
+            return {
+              id: outfitItem.id,
+              item_id: lookupId,
+              name: 'Вещь',
+              image: undefined,
+            }
+          })
+          return {
+            ...outfit,
+            image: normalizeGatewayUrl(outfit.image),
+            outfit: items,
+          }
+        })
+
+        setFavoriteOutfits(enriched)
       }
     } catch (e) {
       console.error('Error loading favorite outfits:', e)

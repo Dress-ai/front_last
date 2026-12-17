@@ -3,6 +3,8 @@ import Button from '../../components/ui/Button'
 import SectionHeader from '../../components/ui/SectionHeader'
 import { useTheme } from '../../theme/ThemeContext'
 import { useAuth } from '../../context/AuthContext'
+import { LEGAL_DOC_VERSION } from '../Legal/LegalPages'
+import { Link } from 'react-router-dom'
 import { useLocation, useNavigate } from 'react-router-dom'
 import Snackbar from '../../components/ui/Snackbar'
 import { useState, useEffect } from 'react'
@@ -27,14 +29,18 @@ export default function Register() {
 
   const [loading, setLoading] = useState(false)
   const [registrationSuccess, setRegistrationSuccess] = useState(false)
-  const [termsAccepted, setTermsAccepted] = useState(false) // Согласие с условиями сервиса (152-ФЗ)
-  const [termsError, setTermsError] = useState(false) // Ошибка согласия с условиями
+  const [termsAccepted, setTermsAccepted] = useState(false)
+  const [privacyAcknowledged, setPrivacyAcknowledged] = useState(false)
+  const [marketingConsent, setMarketingConsent] = useState(false)
+  const [termsError, setTermsError] = useState(false)
 
   // Новые состояния для верификации
   const [step, setStep] = useState<'register' | 'verify'>('register')
   const [emailForVerification, setEmailForVerification] = useState('')
   const [verificationCode, setVerificationCode] = useState('')
   const [resendTimer, setResendTimer] = useState(0)
+  const [telegramWidgetReady, setTelegramWidgetReady] = useState(false)
+  const enableForeignAuth = import.meta.env.VITE_ENABLE_FOREIGN_AUTH === 'true'
 
   // Таймер для повторной отправки кода
   useEffect(() => {
@@ -64,9 +70,9 @@ export default function Register() {
     console.log('Step changed to:', step)
   }, [step])
 
-  // Инициализация Telegram Widget (только на шаге регистрации)
+  // Загружаем telegram-widget.js ТОЛЬКО если явно включён флаг и пользователь кликнул
   useEffect(() => {
-    if (step !== 'register') return
+    if (!enableForeignAuth || step !== 'register' || !telegramWidgetReady) return
 
     // Функция обратного вызова для Telegram
     window.onTelegramAuth = async (user) => {
@@ -128,7 +134,13 @@ export default function Register() {
       container.innerHTML = '' // Очистка перед добавлением
       container.appendChild(script)
     }
-  }, [step])
+    return () => {
+      if (container && script.parentNode === container) {
+        container.removeChild(script)
+      }
+      delete (window as any).onTelegramAuth
+    }
+  }, [step, telegramWidgetReady])
 
   const onRegisterSubmit: React.FormEventHandler<HTMLFormElement> = async (e) => {
     e.preventDefault()
@@ -136,22 +148,14 @@ export default function Register() {
 
     console.log('Form submitted, termsAccepted:', termsAccepted)
 
-    // Проверка согласия с условиями сервиса (152-ФЗ) - ПЕРВОЙ ДЕЛОМ
-    if (!termsAccepted) {
-      console.log('Terms not accepted, showing error')
+    // Проверка раздельных обязательных подтверждений (условия использования и политика ПДн)
+    if (!termsAccepted || !privacyAcknowledged) {
       setTermsError(true)
       setSnackbar({
         open: true,
-        message: 'Необходимо согласиться с условиями сервиса и политикой обработки персональных данных (152-ФЗ)',
+        message: 'Для создания аккаунта примите Условия использования и подтвердите ознакомление с Политикой обработки ПДн',
         type: 'error'
       })
-      setTimeout(() => {
-        const checkbox = document.querySelector('input[type="checkbox"]') as HTMLElement
-        if (checkbox) {
-          checkbox.scrollIntoView({ behavior: 'smooth', block: 'center' })
-          checkbox.focus()
-        }
-      }, 100)
       return
     }
 
@@ -171,7 +175,11 @@ export default function Register() {
     }
 
     try {
-      await register(email, username, password, password_confirm)
+      await register(email, username, password, password_confirm, [
+        { purpose: 'terms_acceptance', document_version: LEGAL_DOC_VERSION, granted: true },
+        { purpose: 'privacy_acknowledgment', document_version: LEGAL_DOC_VERSION, granted: true },
+        { purpose: 'marketing', document_version: LEGAL_DOC_VERSION, granted: marketingConsent },
+      ])
       console.log('Registration successful, waiting for verification')
 
       // Переходим к шагу верификации
@@ -307,6 +315,7 @@ export default function Register() {
         <div style={{ padding: 16 }}>
           <div style={{ marginBottom: 16 }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              {enableForeignAuth && (
               <button
                 type="button"
                 style={{
@@ -338,7 +347,9 @@ export default function Register() {
                 </svg>
                 <span>Войти через Google</span>
               </button>
+              )}
               <button
+                type="button"
                 style={{
                   background: isDark ? '#fff' : '#fff',
                   color: isDark ? '#0077FF' : '#0077FF',
@@ -358,24 +369,23 @@ export default function Register() {
                 onMouseLeave={(e) => { e.currentTarget.style.background = '#fff' }}
                 onClick={(e) => {
                   e.preventDefault()
-                  const oauthBackendUrl = import.meta.env.VITE_OAUTH_BACKEND_URL || 'http://localhost:3010'
-                  window.location.href = `${oauthBackendUrl}/auth/vk`
+                  window.location.href = `${API_URL}/auth/vk`
                 }}
               >
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="#0077FF">
                   <path d="M12.515 2.91c-4.69 0-8.483 3.793-8.483 8.483 0 7.588 8.483 13.137 8.483 13.137s8.483-5.549 8.483-13.137c0-4.69-3.793-8.483-8.483-8.483zm0 11.738c-1.795 0-3.255-1.46-3.255-3.255s1.46-3.255 3.255-3.255 3.255 1.46 3.255 3.255-1.46 3.255-3.255 3.255z" />
                   <path d="M15.8 10.5c-.1-.1-.23-.15-.38-.15h-.58c-.1 0-.19.02-.27.06-.08.04-.14.09-.19.16l-1.2 1.56c-.05.07-.12.11-.2.11s-.15-.04-.2-.11l-1.2-1.56c-.05-.07-.11-.12-.19-.16-.08-.04-.17-.06-.27-.06h-.58c-.15 0-.28.05-.38.15-.1.1-.15.23-.15.38v2.24c0 .15.05.28.15.38.1.1.23.15.38.15h.58c.1 0 .19-.02.27-.06.08-.04.14-.09.19-.16l1.2-1.56c.05.07.12-.11.2-.11s.15.04.2.11l1.2 1.56c.05.07.11.12.19.16.08.04.17.06.27.06h.58c.15 0 .28-.05.38-.15.1-.1.15-.23.15-.38v-2.24c0-.15-.05-.28-.15-.38z" />
                 </svg>
-                <span>Войти через VK</span>
+                <span>Войти через VK ID</span>
               </button>
-              {/* Telegram Login с кастомной кнопкой и невидимым виджетом поверх */}
+              {/* Telegram Login (disabled by default in RF prod per ч. 10 ст. 8 149-ФЗ) */}
+              {enableForeignAuth && (
               <div style={{ position: 'relative', width: '100%', height: 48 }}>
-                {/* 1. Визуальная кнопка (копия стилей) */}
                 <button
                   type="button"
                   style={{
                     background: isDark ? '#fff' : '#fff',
-                    color: isDark ? '#229ED9' : '#229ED9', // Telegram Blue
+                    color: isDark ? '#229ED9' : '#229ED9',
                     border: isDark ? '1px solid rgba(34,158,217,0.3)' : '2px solid #229ED9',
                     padding: '12px 16px',
                     borderRadius: 12,
@@ -393,18 +403,17 @@ export default function Register() {
                     height: '100%',
                     zIndex: 1
                   }}
-                  onMouseEnter={(e) => { e.currentTarget.style.background = isDark ? 'rgba(255,255,255,0.95)' : 'rgba(34,158,217,0.05)' }}
-                  onMouseLeave={(e) => { e.currentTarget.style.background = '#fff' }}
                 >
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="#229ED9">
                     <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .24z" />
                   </svg>
-                  <span>Войти через Telegram</span>
+                  <span>{telegramWidgetReady ? 'Нажмите для входа через Telegram' : 'Подключить вход через Telegram'}</span>
                 </button>
-
-                {/* 2. Невидимый контейнер для виджета (кликабельный слой) */}
                 <div
                   id="telegram-widget-container-register"
+                  onClick={() => {
+                    if (!telegramWidgetReady) setTelegramWidgetReady(true)
+                  }}
                   style={{
                     position: 'absolute',
                     top: 0,
@@ -412,17 +421,16 @@ export default function Register() {
                     width: '100%',
                     height: '100%',
                     zIndex: 2,
-                    opacity: 0.01, // Почти невидим, но кликабелен
+                    opacity: 0.01,
                     overflow: 'hidden',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
                     cursor: 'pointer'
                   }}
-                >
-                  {/* Скрипт вставит кнопку сюда */}
-                </div>
+                />
               </div>
+              )}
             </div>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 }}>
@@ -516,67 +524,77 @@ export default function Register() {
             />
           </div>
           <div style={{ gridColumn: '1 / -1', marginTop: 8 }}>
-            <label style={{
+            <div style={{
               display: 'flex',
-              alignItems: 'flex-start',
+              flexDirection: 'column',
               gap: 10,
-              cursor: 'pointer',
               marginBottom: 16,
               padding: termsError ? '12px' : '0',
-              borderRadius: termsError ? '8px' : '0',
+              borderRadius: termsError ? '10px' : '0',
               background: termsError ? (isDark ? 'rgba(244,67,54,0.1)' : 'rgba(244,67,54,0.05)') : 'transparent',
-              border: termsError ? `1px solid ${isDark ? 'rgba(244,67,54,0.3)' : 'rgba(244,67,54,0.3)'}` : 'none',
-              transition: 'all 0.2s'
+              border: termsError ? '1px solid rgba(244,67,54,0.35)' : 'none',
             }}>
-              <input
-                type="checkbox"
-                checked={termsAccepted}
-                onChange={(e) => {
-                  setTermsAccepted(e.target.checked)
-                  if (e.target.checked) {
-                    setTermsError(false)
-                  }
-                }}
-                style={{
-                  width: 18,
-                  height: 18,
-                  cursor: 'pointer',
-                  marginTop: 2,
-                  flexShrink: 0,
-                  accentColor: termsError ? (isDark ? '#F44336' : '#F44336') : 'var(--color-accent)',
-                  border: termsError ? `2px solid ${isDark ? '#F44336' : '#F44336'}` : 'none',
-                  outline: termsError ? `2px solid ${isDark ? 'rgba(244,67,54,0.5)' : 'rgba(244,67,54,0.3)'}` : 'none',
-                  outlineOffset: '2px'
-                }}
-              />
-              <span style={{
-                fontSize: 14,
-                color: termsError
-                  ? (isDark ? '#F44336' : '#F44336')
-                  : (isDark ? 'var(--color-text-on-surface)' : 'var(--color-text)'),
-                lineHeight: '1.5',
-                fontWeight: termsError ? 600 : 400
-              }}>
-                Я согласен(а) с{' '}
-                <a href="#" style={{ color: 'var(--color-accent)', textDecoration: 'underline' }} onClick={(e) => { e.preventDefault(); /* TODO: открыть условия сервиса */ }}>
-                  условиями использования сервиса
-                </a>
-                {' '}и{' '}
-                <a href="#" style={{ color: 'var(--color-accent)', textDecoration: 'underline' }} onClick={(e) => { e.preventDefault(); /* TODO: открыть политику конфиденциальности */ }}>
-                  политикой обработки персональных данных (152-ФЗ)
-                </a>
-              </span>
-            </label>
+              <label style={{ display: 'flex', alignItems: 'flex-start', gap: 10, cursor: 'pointer' }}>
+                <input
+                  type="checkbox"
+                  checked={termsAccepted}
+                  onChange={(e) => {
+                    setTermsAccepted(e.target.checked)
+                    if (e.target.checked && privacyAcknowledged) setTermsError(false)
+                  }}
+                  style={{ width: 18, height: 18, cursor: 'pointer', marginTop: 2, flexShrink: 0, accentColor: 'var(--color-accent)' }}
+                />
+                <span style={{ fontSize: 13.5, lineHeight: '1.45', color: isDark ? 'var(--color-text-on-surface)' : 'var(--color-text)' }}>
+                  Я принимаю{' '}
+                  <Link to="/terms" target="_blank" style={{ color: 'var(--color-accent)', textDecoration: 'underline' }}>
+                    Условия использования сервиса
+                  </Link>
+                  {' '}<span style={{ opacity: 0.6 }}>(обязательно для создания аккаунта)</span>
+                </span>
+              </label>
+
+              <label style={{ display: 'flex', alignItems: 'flex-start', gap: 10, cursor: 'pointer' }}>
+                <input
+                  type="checkbox"
+                  checked={privacyAcknowledged}
+                  onChange={(e) => {
+                    setPrivacyAcknowledged(e.target.checked)
+                    if (termsAccepted && e.target.checked) setTermsError(false)
+                  }}
+                  style={{ width: 18, height: 18, cursor: 'pointer', marginTop: 2, flexShrink: 0, accentColor: 'var(--color-accent)' }}
+                />
+                <span style={{ fontSize: 13.5, lineHeight: '1.45', color: isDark ? 'var(--color-text-on-surface)' : 'var(--color-text)' }}>
+                  Я ознакомился(лась) с{' '}
+                  <Link to="/privacy" target="_blank" style={{ color: 'var(--color-accent)', textDecoration: 'underline' }}>
+                    Политикой обработки персональных данных (152-ФЗ)
+                  </Link>
+                  {' '}<span style={{ opacity: 0.6 }}>(обязательно)</span>
+                </span>
+              </label>
+
+              <label style={{ display: 'flex', alignItems: 'flex-start', gap: 10, cursor: 'pointer' }}>
+                <input
+                  type="checkbox"
+                  checked={marketingConsent}
+                  onChange={(e) => setMarketingConsent(e.target.checked)}
+                  style={{ width: 18, height: 18, cursor: 'pointer', marginTop: 2, flexShrink: 0, accentColor: 'var(--color-accent)' }}
+                />
+                <span style={{ fontSize: 13.5, lineHeight: '1.45', color: isDark ? 'var(--color-text-on-surface)' : 'var(--color-text)' }}>
+                  Я даю согласие на получение информационных и маркетинговых рассылок на email{' '}
+                  <span style={{ opacity: 0.6 }}>(необязательно, можно отозвать в профиле в любой момент)</span>
+                </span>
+              </label>
+            </div>
             {termsError && (
               <div style={{
                 fontSize: 12,
-                color: isDark ? '#F44336' : '#F44336',
-                marginTop: -12,
+                color: '#F44336',
+                marginTop: -6,
                 marginBottom: 8,
-                paddingLeft: 28,
-                fontWeight: 500
+                paddingLeft: 4,
+                fontWeight: 600
               }}>
-                Необходимо согласиться с условиями для продолжения регистрации
+                Отметьте принятие Условий использования и ознакомление с Политикой обработки ПДн
               </div>
             )}
           </div>

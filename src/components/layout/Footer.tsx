@@ -1,22 +1,48 @@
+import { Link } from 'react-router-dom'
+
 export default function Footer() {
+  const year = new Date().getFullYear()
   return (
-    <footer className="site-footer">
-      <div className="container" style={{ paddingTop: 18, paddingBottom: 18 }}>
-        <div style={{
+    <footer style={{ padding: '24px 0' }}>
+      <div
+        className="container"
+        style={{
           display: 'flex',
+          flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
           gap: 10,
-          fontSize: 14,
-          opacity: 0.8
-        }}>
-          <span style={{ fontWeight: 700 }}>DressAi</span>
-
-          <span>© {new Date().getFullYear()}</span>
+          textAlign: 'center',
+        }}
+      >
+        <div
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 16,
+            fontSize: 13,
+          }}
+        >
+          <Link to="/terms" style={{ color: 'inherit', opacity: 0.78, textDecoration: 'none' }}>
+            Условия использования
+          </Link>
+          <Link to="/privacy" style={{ color: 'inherit', opacity: 0.78, textDecoration: 'none' }}>
+            Политика обработки ПДн
+          </Link>
+          <Link to="/recommendations" style={{ color: 'inherit', opacity: 0.78, textDecoration: 'none' }}>
+            Рекомендательные технологии
+          </Link>
+          <Link to="/contacts" style={{ color: 'inherit', opacity: 0.78, textDecoration: 'none' }}>
+            Контакты
+          </Link>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <strong style={{ letterSpacing: 0.4 }}>DressAi</strong>
+          <span style={{ opacity: 0.75 }}>© {year}</span>
         </div>
       </div>
     </footer>
   )
 }
-
-

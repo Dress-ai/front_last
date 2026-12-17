@@ -2,6 +2,7 @@ export interface UserData {
   name: string
   email: string
   avatar: string
+  gender?: 'male' | 'female' | ''
   clothingSize: string
   shoeSize: number
   height: number

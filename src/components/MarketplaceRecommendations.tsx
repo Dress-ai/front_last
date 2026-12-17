@@ -1,7 +1,10 @@
 import { useState } from 'react'
 import Button from './ui/Button'
 import { API_URL, MARKETPLACE_ENDPOINTS, apiRequest } from '../config/api'
+import { normalizeMediaUrl } from '../utils/mediaUrl'
+import { Link } from 'react-router-dom'
 import { useWishlist, type MatchingWardrobeItem } from '../hooks/useWishlist'
+import { sanitizeHttpsUrl } from '../utils/urlSanitizer'
 
 export interface MarketplaceProduct {
   id: string
@@ -105,23 +108,7 @@ const SLOT_LABELS: Record<string, string> = {
 }
 
 function resolveImgUrl(url?: string): string {
-  if (!url) return ''
-  if (url.startsWith('data:')) return url
-  if (url.startsWith('http://') || url.startsWith('https://')) {
-    try {
-      const u = new URL(url)
-      if (
-        u.hostname === 'wardrobe_service' ||
-        ((u.hostname === 'localhost' || u.hostname === '127.0.0.1') && u.port === '8011')
-      ) {
-        return `${API_URL}${u.pathname}${u.search}`
-      }
-    } catch {
-      // ignore
-    }
-    return url
-  }
-  return `${API_URL}${url.startsWith('/') ? '' : '/'}${url}`
+  return normalizeMediaUrl(url)
 }
 
 export default function MarketplaceRecommendations({
@@ -274,7 +261,7 @@ export default function MarketplaceRecommendations({
   const renderMarketplaceLinks = (links: { wb: string; ozon: string; poizon: string }) => (
     <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginTop: 2 }}>
       <a
-        href={links.wb}
+        href={sanitizeHttpsUrl(links.wb)}
         target="_blank"
         rel="noopener noreferrer"
         style={{
@@ -291,7 +278,7 @@ export default function MarketplaceRecommendations({
         🟣 Wildberries ↗
       </a>
       <a
-        href={links.ozon}
+        href={sanitizeHttpsUrl(links.ozon)}
         target="_blank"
         rel="noopener noreferrer"
         style={{
@@ -308,7 +295,7 @@ export default function MarketplaceRecommendations({
         🔵 Ozon ↗
       </a>
       <a
-        href={links.poizon}
+        href={sanitizeHttpsUrl(links.poizon)}
         target="_blank"
         rel="noopener noreferrer"
         style={{
@@ -324,6 +311,12 @@ export default function MarketplaceRecommendations({
       >
         🖤 Poizon ↗
       </a>
+      <div style={{ width: '100%', fontSize: 11, opacity: 0.65, marginTop: 4 }}>
+        Покупка оформляется на сайте внешнего продавца; DressAI не является продавцом и не принимает оплату.{' '}
+        <Link to="/recommendations" style={{ color: 'var(--color-accent)', textDecoration: 'underline' }}>
+          Правила рекомендаций (ст. 10.2-2 149-ФЗ)
+        </Link>
+      </div>
     </div>
   )
 
@@ -803,7 +796,7 @@ export default function MarketplaceRecommendations({
                               </div>
                               <div style={{ display: 'flex', gap: 6, marginTop: 2 }}>
                                 <a
-                                  href={prod.product_url}
+                                  href={sanitizeHttpsUrl(prod.product_url)}
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   style={{

@@ -35,10 +35,12 @@ export default function Login() {
   const [emailForVerification, setEmailForVerification] = useState('')
   const [verificationCode, setVerificationCode] = useState('')
   const [resendTimer, setResendTimer] = useState(0)
+  const [telegramWidgetReady, setTelegramWidgetReady] = useState(false)
+  const enableForeignAuth = import.meta.env.VITE_ENABLE_FOREIGN_AUTH === 'true'
 
-  // Инициализация виджета Telegram
+  // Загружаем telegram-widget.js ТОЛЬКО если явно включён флаг и пользователь кликнул
   useEffect(() => {
-    if (step !== 'login') return
+    if (!enableForeignAuth || step !== 'login' || !telegramWidgetReady) return
 
     // Создаем скрипт
     const script = document.createElement('script')
@@ -75,7 +77,7 @@ export default function Login() {
       }
       delete (window as any).onTelegramAuth
     }
-  }, [telegramBotName, loginWithTelegram, step])
+  }, [telegramBotName, loginWithTelegram, step, telegramWidgetReady])
 
   // Таймер для повторной отправки кода
   useEffect(() => {
@@ -261,6 +263,7 @@ export default function Login() {
         <div style={{ padding: 16 }}>
           <div style={{ marginBottom: 16 }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              {enableForeignAuth && (
               <button
                 type="button"
                 style={{
@@ -293,6 +296,7 @@ export default function Login() {
                 </svg>
                 <span>Войти через Google</span>
               </button>
+              )}
               <button
                 style={{
                   background: isDark ? '#fff' : '#fff',
@@ -324,7 +328,8 @@ export default function Login() {
                 <span>Войти через VK</span>
               </button>
 
-              {/* Telegram Login - Кастомная кнопка с наложенным невидимым виджетом */}
+              {/* Telegram Login (disabled by default in RF prod per ч. 10 ст. 8 149-ФЗ) */}
+              {enableForeignAuth && (
               <div style={{ position: 'relative', width: '100%', height: 48 }}>
                 {/* 1. Визуальная кнопка (соответствует стилю Google/VK) */}
                 <button
@@ -352,19 +357,22 @@ export default function Login() {
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="#229ED9">
                     <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .24z" />
                   </svg>
-                  <span>Войти через Telegram</span>
+                  <span>{telegramWidgetReady ? 'Нажмите для входа через Telegram' : 'Подключить вход через Telegram'}</span>
                 </button>
 
-                {/* 2. Контейнер виджета Telegram (растянут на всю площадь кнопки и прозрачен) */}
+                {/* 2. Контейнер виджета Telegram — активируется только по клику пользователя */}
                 <div
                   id="telegram-widget-container"
+                  onClick={() => {
+                    if (!telegramWidgetReady) setTelegramWidgetReady(true)
+                  }}
                   style={{
                     position: 'absolute',
                     top: 0,
                     left: 0,
                     width: '100%',
                     height: '100%',
-                    opacity: 0.01, // Практически невидим, но ловит клики
+                    opacity: 0.01,
                     zIndex: 2,
                     display: 'flex',
                     justifyContent: 'center',
@@ -373,6 +381,7 @@ export default function Login() {
                   }}
                 />
               </div>
+              )}
 
             </div>
           </div>

@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import Button from '../../../components/ui/Button'
 import { AI_ENDPOINTS, API_URL, apiRequest } from '../../../config/api'
+import { normalizeMediaUrl } from '../../../utils/mediaUrl'
 
 interface MirrorCheckResult {
   status: 'success' | 'not_an_outfit'
@@ -21,6 +22,7 @@ interface MirrorCheckResult {
 interface MirrorCheckPanelProps {
   isDark: boolean
   wardrobeItems?: any[]
+  onOpenConstructor?: () => void
 }
 
 const OCCASIONS = [
@@ -40,26 +42,10 @@ const METRIC_LABELS: Array<{ key: keyof NonNullable<MirrorCheckResult['scores']>
 ]
 
 function resolveImg(url?: string): string {
-  if (!url) return ''
-  if (url.startsWith('data:')) return url
-  if (url.startsWith('http://') || url.startsWith('https://')) {
-    try {
-      const u = new URL(url)
-      if (
-        u.hostname === 'wardrobe_service' ||
-        ((u.hostname === 'localhost' || u.hostname === '127.0.0.1') && u.port === '8011')
-      ) {
-        return `${API_URL}${u.pathname}${u.search}`
-      }
-    } catch {
-      // ignore
-    }
-    return url
-  }
-  return `${API_URL}${url.startsWith('/') ? '' : '/'}${url}`
+  return normalizeMediaUrl(url)
 }
 
-export default function MirrorCheckPanel({ isDark, wardrobeItems = [] }: MirrorCheckPanelProps) {
+export default function MirrorCheckPanel({ isDark, wardrobeItems = [], onOpenConstructor }: MirrorCheckPanelProps) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [sourceMode, setSourceMode] = useState<'photo' | 'wardrobe'>('photo')
   const [file, setFile] = useState<File | null>(null)
@@ -318,7 +304,25 @@ export default function MirrorCheckPanel({ isDark, wardrobeItems = [] }: MirrorC
           </p>
         </div>
 
-        {/* Sub-mode switcher: Photo vs Wardrobe Combo */}
+        {/* Sub-mode switcher: redirect wardrobe combo to full Constructor when available */}
+        {onOpenConstructor ? (
+          <button
+            type="button"
+            onClick={onOpenConstructor}
+            style={{
+              padding: '8px 14px',
+              borderRadius: 12,
+              border: `1px solid ${isDark ? 'rgba(139,92,246,0.4)' : 'rgba(124,58,237,0.22)'}`,
+              background: isDark ? 'rgba(124,58,237,0.18)' : 'rgba(124,58,237,0.08)',
+              color: isDark ? '#DDD6FE' : '#6D28D9',
+              cursor: 'pointer',
+              fontSize: 12.5,
+              fontWeight: 700,
+            }}
+          >
+            🎨 Собрать и оценить из шкафа →
+          </button>
+        ) : (
         <div
           style={{
             display: 'inline-flex',
@@ -369,6 +373,7 @@ export default function MirrorCheckPanel({ isDark, wardrobeItems = [] }: MirrorC
             👕 Из моего гардероба
           </button>
         </div>
+        )}
       </div>
 
       {/* Occasion chips */}
@@ -409,7 +414,7 @@ export default function MirrorCheckPanel({ isDark, wardrobeItems = [] }: MirrorC
         /* MODE A: MIRROR PHOTO */
         <>
           <div style={{ fontSize: 11.5, opacity: 0.65, marginTop: -8 }}>
-            🔒 Фото не сохраняется на сервере и удаляется сразу после анализа.
+            🔒 Фото не сохраняется в БД DressAI и не используется для идентификации личности, но передаётся во внешний AI-сервис на время оценки.
           </div>
 
           <div

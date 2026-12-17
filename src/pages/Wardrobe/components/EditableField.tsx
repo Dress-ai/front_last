@@ -38,18 +38,17 @@ export default function EditableField({
     setIsEditing(false)
   }
 
-  const validateSizeInput = (inputValue: string): string => {
-    let filtered = inputValue.replace(/[^0-9]/g, '')
-    if (filtered.length > 3) {
-      filtered = filtered.slice(0, 3)
+  const filterInput = (inputValue: string): string => {
+    if (fieldName === 'size') {
+      return inputValue.replace(/[^0-9a-zA-Zа-яА-Я/-]/g, '').slice(0, 8)
     }
-    return filtered
-  }
-
-  const validateTextInput = (inputValue: string): string => {
-    let filtered = inputValue.replace(/[0-9]/g, '')
-    filtered = filtered.replace(/[a-zA-Z]/g, '')
-    return filtered
+    if (fieldName === 'price') {
+      return inputValue.replace(/[^0-9]/g, '').slice(0, 8)
+    }
+    if (fieldName === 'brand') {
+      return inputValue.slice(0, 60)
+    }
+    return inputValue.slice(0, 80)
   }
 
   const getDisplayValue = () => {
@@ -64,151 +63,113 @@ export default function EditableField({
   }
 
   const displayValue = getDisplayValue()
+  const isEmpty = displayValue === placeholder
 
-  if (type === 'select' && options) {
-    return (
-      <div
-        style={{
-          padding: 12,
-          borderRadius: 8,
-          background: isDark ? 'rgba(68,69,89,0.1)' : 'rgba(200,179,253,0.1)',
-          border: `1px solid ${isDark ? '#D0D0D0' : 'rgba(78,59,123,0.2)'}`,
-          cursor: 'pointer',
-          position: 'relative'
-        }}
-        onClick={() => !isEditing && setIsEditing(true)}
-      >
-        <div
-          style={{
-            fontSize: 11,
-            fontWeight: 600,
-            color: isDark ? '#444559' : '#4E3B7B',
-            opacity: 0.7,
-            marginBottom: 4,
-            textTransform: 'uppercase',
-            letterSpacing: 0.5
-          }}
-        >
-          {label}
-        </div>
-        {isEditing ? (
-          <div>
-            <select
-              value={editValue}
-              onChange={(e) => setEditValue(e.target.value)}
-              onBlur={handleSave}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') handleSave()
-                if (e.key === 'Escape') handleCancel()
-              }}
-              autoFocus
-              style={{
-                width: '100%',
-                padding: '6px 8px',
-                fontSize: 14,
-                fontWeight: 600,
-                color: isDark ? '#444559' : '#4E3B7B',
-                background: isDark ? 'rgba(255,255,255,0.9)' : '#fff',
-                border: `1px solid ${isDark ? '#D0D0D0' : 'rgba(78,59,123,0.3)'}`,
-                borderRadius: 6,
-                outline: 'none',
-                cursor: 'pointer'
-              }}
-            >
-              <option value="">{placeholder}</option>
-              {options.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-          </div>
-        ) : (
-          <div
-            style={{
-              fontSize: 14,
-              fontWeight: 600,
-              color: isDark ? '#444559' : '#4E3B7B',
-              minHeight: 20
-            }}
-          >
-            {displayValue}
-          </div>
-        )}
-      </div>
-    )
-  }
+  const boxBg = isDark ? 'rgba(255,255,255,0.04)' : '#f8f7fc'
+  const borderCol = isEditing
+    ? '#7945ff'
+    : isDark
+      ? 'rgba(255,255,255,0.1)'
+      : 'rgba(121,69,255,0.15)'
+  const labelColor = isDark ? '#a78bfa' : '#7945ff'
+  const textColor = isDark ? '#f8fafc' : '#1e1b4b'
+  const mutedColor = isDark ? 'rgba(203,213,225,0.55)' : 'rgba(100,92,130,0.65)'
 
   return (
     <div
       style={{
-        padding: 12,
-        borderRadius: 8,
-        background: isDark ? 'rgba(68,69,89,0.1)' : 'rgba(200,179,253,0.1)',
-        border: `1px solid ${isDark ? '#D0D0D0' : 'rgba(78,59,123,0.2)'}`,
+        padding: '11px 14px',
+        borderRadius: 14,
+        background: boxBg,
+        border: `1px solid ${borderCol}`,
         cursor: 'pointer',
-        position: 'relative'
+        position: 'relative',
+        transition: 'border-color 0.16s ease',
       }}
       onClick={() => !isEditing && setIsEditing(true)}
     >
       <div
         style={{
-          fontSize: 11,
-          fontWeight: 600,
-          color: isDark ? '#444559' : '#4E3B7B',
-          opacity: 0.7,
+          fontSize: 10.5,
+          fontWeight: 700,
+          color: labelColor,
           marginBottom: 4,
           textTransform: 'uppercase',
-          letterSpacing: 0.5
+          letterSpacing: 0.5,
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
         }}
       >
-        {label}
+        <span>{label}</span>
+        {!isEditing && <span style={{ opacity: 0.5, fontSize: 11 }}>✎</span>}
       </div>
-      {isEditing ? (
+
+      {type === 'select' && options ? (
+        isEditing ? (
+          <select
+            value={editValue}
+            onChange={(e) => setEditValue(e.target.value)}
+            onBlur={handleSave}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') handleSave()
+              if (e.key === 'Escape') handleCancel()
+            }}
+            autoFocus
+            style={{
+              width: '100%',
+              padding: '6px 8px',
+              fontSize: 13.5,
+              fontWeight: 600,
+              color: textColor,
+              background: isDark ? '#1e2130' : '#ffffff',
+              border: '1px solid #7945ff',
+              borderRadius: 8,
+              outline: 'none',
+              cursor: 'pointer'
+            }}
+          >
+            <option value="">{placeholder}</option>
+            {options.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
+        ) : (
+          <div
+            style={{
+              fontSize: 14,
+              fontWeight: 600,
+              color: isEmpty ? mutedColor : textColor,
+              minHeight: 20
+            }}
+          >
+            {displayValue}
+          </div>
+        )
+      ) : isEditing ? (
         <input
           type="text"
           value={editValue}
-          onChange={(e) => {
-            const validatedValue =
-              fieldName === 'size'
-                ? validateSizeInput(e.target.value)
-                : validateTextInput(e.target.value)
-            setEditValue(validatedValue)
-          }}
+          onChange={(e) => setEditValue(filterInput(e.target.value))}
           onBlur={handleSave}
           onKeyDown={(e) => {
             if (e.key === 'Enter') handleSave()
             if (e.key === 'Escape') handleCancel()
-
-            if (fieldName === 'size') {
-              if (e.key.length === 1) {
-                const char = e.key
-                if (!/[0-9]/.test(char)) {
-                  e.preventDefault()
-                } else if (editValue.length >= 3 && e.key !== 'Backspace' && e.key !== 'Delete') {
-                  e.preventDefault()
-                }
-              }
-            } else {
-              if (e.key.length === 1) {
-                const char = e.key
-                if (/[0-9a-zA-Z]/.test(char)) {
-                  e.preventDefault()
-                }
-              }
-            }
           }}
           autoFocus
           style={{
             width: '100%',
             padding: '6px 8px',
-            fontSize: 14,
+            fontSize: 13.5,
             fontWeight: 600,
-            color: isDark ? '#444559' : '#4E3B7B',
-            background: isDark ? 'rgba(255,255,255,0.9)' : '#fff',
-            border: `1px solid ${isDark ? '#D0D0D0' : 'rgba(78,59,123,0.3)'}`,
-            borderRadius: 6,
-            outline: 'none'
+            color: textColor,
+            background: isDark ? '#1e2130' : '#ffffff',
+            border: '1px solid #7945ff',
+            borderRadius: 8,
+            outline: 'none',
+            boxSizing: 'border-box',
           }}
         />
       ) : (
@@ -216,7 +177,7 @@ export default function EditableField({
           style={{
             fontSize: 14,
             fontWeight: 600,
-            color: isDark ? '#444559' : '#4E3B7B',
+            color: isEmpty ? mutedColor : textColor,
             minHeight: 20
           }}
         >

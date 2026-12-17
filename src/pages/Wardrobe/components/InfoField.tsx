@@ -8,18 +8,17 @@ export default function InfoField({ label, value, isDark }: InfoFieldProps) {
   return (
     <div
       style={{
-        padding: 12,
-        borderRadius: 8,
-        background: isDark ? 'rgba(68,69,89,0.1)' : 'rgba(200,179,253,0.1)',
-        border: `1px solid ${isDark ? '#D0D0D0' : 'rgba(78,59,123,0.2)'}`
+        padding: '11px 14px',
+        borderRadius: 14,
+        background: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(248,247,252,0.7)',
+        border: `1px solid ${isDark ? 'rgba(255,255,255,0.08)' : 'rgba(121,69,255,0.12)'}`
       }}
     >
       <div
         style={{
-          fontSize: 11,
-          fontWeight: 600,
-          color: isDark ? '#444559' : '#4E3B7B',
-          opacity: 0.7,
+          fontSize: 10.5,
+          fontWeight: 700,
+          color: isDark ? '#94a3b8' : '#645c82',
           marginBottom: 4,
           textTransform: 'uppercase',
           letterSpacing: 0.5
@@ -31,7 +30,7 @@ export default function InfoField({ label, value, isDark }: InfoFieldProps) {
         style={{
           fontSize: 14,
           fontWeight: 600,
-          color: isDark ? '#444559' : '#4E3B7B'
+          color: isDark ? '#f8fafc' : '#1e1b4b'
         }}
       >
         {value}

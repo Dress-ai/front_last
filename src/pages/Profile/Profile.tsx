@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import SectionHeader from '../../components/ui/SectionHeader'
 import Card from '../../components/ui/Card'
@@ -6,10 +6,14 @@ import Snackbar from '../../components/ui/Snackbar'
 import LinkedAccounts from '../../components/profile/LinkedAccounts'
 import { useTheme } from '../../theme/ThemeContext'
 import { useAuth } from '../../context/AuthContext'
+import { useWishlist } from '../../hooks/useWishlist'
+import { USER_ENDPOINTS, WARDROBE_ENDPOINTS, apiRequest } from '../../config/api'
 import { useProfile } from './hooks/useProfile'
-import ProfileHeaderCard from './components/ProfileHeaderCard'
+import ProfileHeaderCard, { type ProfileStats } from './components/ProfileHeaderCard'
 import PreferencesCard from './components/PreferencesCard'
 import ColorAnalysisCard from './components/ColorAnalysisCard'
+import VtonAvatarCard from './components/VtonAvatarCard'
+import PrivacyConsentsCard from './components/PrivacyConsentsCard'
 import FavoriteOutfitsCard from './components/FavoriteOutfitsCard'
 import OutfitDetailModal from './components/OutfitDetailModal'
 import EditProfileModal from './components/EditProfileModal'
@@ -20,6 +24,18 @@ export default function Profile() {
   const { user, isAuthenticated, isLoading, logout, refreshUser } = useAuth()
   const navigate = useNavigate()
   const isDark = theme === 'dark'
+  const { wishlist } = useWishlist()
+  const [wardrobeStats, setWardrobeStats] = useState<{
+    wardrobeCount: number
+    categoriesCount: number
+    totalValueRub: number
+    hasColorProfile: boolean
+  }>({
+    wardrobeCount: 0,
+    categoriesCount: 0,
+    totalValueRub: 0,
+    hasColorProfile: false,
+  })
 
   const {
     profileData,
@@ -48,6 +64,49 @@ export default function Profile() {
       navigate('/login', { replace: true })
     }
   }, [isLoading, user, isAuthenticated, navigate])
+
+  // Load live KPI stats (wardrobe analytics + color profile presence)
+  useEffect(() => {
+    if (!isAuthenticated) return
+    let mounted = true
+    const loadStats = async () => {
+      try {
+        const [wRes, pRes] = await Promise.all([
+          apiRequest(WARDROBE_ENDPOINTS.analytics, { method: 'GET' }).catch(() => null),
+          apiRequest(USER_ENDPOINTS.profileList, { method: 'GET' }).catch(() => null),
+        ])
+        let wCount = 0
+        let cCount = 0
+        let totalVal = 0
+        let hasColor = false
+        if (wRes && wRes.ok) {
+          const wData = await wRes.json().catch(() => ({}))
+          wCount = Number(wData.total_items || 0)
+          cCount = Array.isArray(wData.categories) ? wData.categories.length : 0
+          totalVal = Number(wData.total_value_rub || 0)
+        }
+        if (pRes && pRes.ok) {
+          const pData = await pRes.json().catch(() => ({}))
+          const prof = Array.isArray(pData) ? pData[0] : (pData.results?.[0] || pData)
+          hasColor = Boolean(prof?.color_profile?.season_type)
+        }
+        if (mounted) {
+          setWardrobeStats({
+            wardrobeCount: wCount,
+            categoriesCount: cCount,
+            totalValueRub: totalVal,
+            hasColorProfile: hasColor,
+          })
+        }
+      } catch {
+        // ignore
+      }
+    }
+    loadStats()
+    return () => {
+      mounted = false
+    }
+  }, [isAuthenticated])
 
   if (isLoading) {
     return (
@@ -80,26 +139,27 @@ export default function Profile() {
     return null
   }
 
+  const profileStats: ProfileStats = {
+    wardrobeCount: wardrobeStats.wardrobeCount,
+    categoriesCount: wardrobeStats.categoriesCount,
+    totalValueRub: wardrobeStats.totalValueRub,
+    favoritesCount: favoriteOutfits.length,
+    wishlistCount: wishlist.length,
+    hasColorProfile: wardrobeStats.hasColorProfile,
+  }
+
   return (
     <section
       style={{
-        maxWidth: 1000,
+        maxWidth: 1120,
         margin: '0 auto',
         display: 'flex',
         flexDirection: 'column',
-        gap: 20
+        gap: 20,
+        paddingBottom: 48,
       }}
     >
-      <SectionHeader
-        title="Профиль пользователя"
-        subtitle={
-          user?.username || user?.email
-            ? `Профиль ${user.username || user.email}`
-            : 'Настройки профиля'
-        }
-      />
-
-      {/* Main Profile Header */}
+      {/* Hero Style Passport */}
       <ProfileHeaderCard
         user={user}
         profileData={profileData}
@@ -108,32 +168,49 @@ export default function Profile() {
         justSaved={justSaved}
         avatarJustUploaded={avatarJustUploaded}
         avatarUpdateKey={avatarUpdateKey}
+        stats={profileStats}
         onEditClick={() => setIsEditModalOpen(true)}
         onLogout={logout}
       />
 
-      {/* Preferences Section */}
-      <PreferencesCard
-        profileData={profileData}
-        isDark={isDark}
-        onEditClick={() => setIsPreferencesModalOpen(true)}
-      />
+      {/* 2-Column Responsive Bento Grid */}
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+          gap: 20,
+          alignItems: 'start',
+        }}
+      >
+        {/* Left Bento Column */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 20, minWidth: 0 }}>
+          <ColorAnalysisCard isDark={isDark} />
+          {isAuthenticated && (
+            <FavoriteOutfitsCard
+              favoriteOutfits={favoriteOutfits}
+              loading={favoriteOutfitsLoading}
+              isDark={isDark}
+              onSelectOutfit={setSelectedOutfit}
+            />
+          )}
+        </div>
 
-      {/* AI Color Analysis Section */}
-      <ColorAnalysisCard isDark={isDark} />
+        {/* Right Bento Column */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 20, minWidth: 0 }}>
+          <PreferencesCard
+            profileData={profileData}
+            isDark={isDark}
+            onEditClick={() => setIsPreferencesModalOpen(true)}
+          />
+          <VtonAvatarCard isDark={isDark} />
+        </div>
+      </div>
 
-      {/* Favorite Outfits */}
-      {isAuthenticated && (
-        <FavoriteOutfitsCard
-          favoriteOutfits={favoriteOutfits}
-          loading={favoriteOutfitsLoading}
-          isDark={isDark}
-          onSelectOutfit={setSelectedOutfit}
-        />
-      )}
-
-      {/* Social Accounts Linked */}
+      {/* Full-width Linked Social Accounts */}
       <LinkedAccounts />
+
+      {/* Full-width Privacy, Consents & Account Deletion (152-FZ) */}
+      <PrivacyConsentsCard isDark={isDark} onLogoutLocal={logout} />
 
       {/* Modals */}
       <EditProfileModal

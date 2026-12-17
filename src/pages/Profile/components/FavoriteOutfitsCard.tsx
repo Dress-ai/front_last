@@ -1,5 +1,6 @@
+import { useNavigate } from 'react-router-dom'
 import Card from '../../../components/ui/Card'
-import Grid from '../../../components/ui/Grid'
+import Button from '../../../components/ui/Button'
 
 interface FavoriteOutfitsCardProps {
   favoriteOutfits: any[]
@@ -14,20 +15,25 @@ export default function FavoriteOutfitsCard({
   isDark,
   onSelectOutfit
 }: FavoriteOutfitsCardProps) {
+  const navigate = useNavigate()
   return (
     <Card>
       <div style={{ padding: 20 }}>
-        <h2
-          style={{
-            margin: 0,
-            marginBottom: 16,
-            fontSize: 20,
-            fontWeight: 700,
-            color: isDark ? 'var(--color-text-on-surface)' : 'var(--color-text)'
-          }}
-        >
-          Избранные образы
-        </h2>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
+          <h2
+            style={{
+              margin: 0,
+              fontSize: 18,
+              fontWeight: 700,
+              color: isDark ? 'var(--color-text-on-surface)' : 'var(--color-text)'
+            }}
+          >
+            ⭐ Избранные образы {favoriteOutfits.length > 0 ? `(${favoriteOutfits.length})` : ''}
+          </h2>
+          <Button variant="ghost" onClick={() => navigate('/create')} style={{ fontSize: 12 }}>
+            + Новый образ
+          </Button>
+        </div>
 
         {loading ? (
           <div
@@ -41,7 +47,13 @@ export default function FavoriteOutfitsCard({
             Загрузка избранных образов...
           </div>
         ) : favoriteOutfits.length > 0 ? (
-          <Grid cols={4} gap={16}>
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fill, minmax(190px, 1fr))',
+              gap: 14,
+            }}
+          >
             {favoriteOutfits.map((outfit) => (
               <Card
                 key={outfit.id}
@@ -67,14 +79,17 @@ export default function FavoriteOutfitsCard({
                   <div
                     style={{
                       display: 'grid',
-                      gridTemplateColumns: 'repeat(3, 1fr)',
-                      gap: 4,
-                      padding: 8,
-                      background: isDark ? 'rgba(68,69,89,0.1)' : 'rgba(200,179,253,0.1)',
+                      gridTemplateColumns:
+                        outfit.outfit.length === 4 || outfit.outfit.length === 2
+                          ? 'repeat(2, 1fr)'
+                          : 'repeat(3, 1fr)',
+                      gap: 5,
+                      padding: 10,
+                      background: isDark ? 'rgba(68,69,89,0.14)' : 'rgba(200,179,253,0.12)',
                       borderRadius: 12
                     }}
                   >
-                    {outfit.outfit.map((outfitItem: any, index: number) => {
+                    {outfit.outfit.slice(0, 6).map((outfitItem: any, index: number) => {
                       const item = outfitItem
                       return (
                         <div
@@ -84,8 +99,8 @@ export default function FavoriteOutfitsCard({
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
-                            background: isDark ? 'rgba(93,93,114,0.2)' : 'rgba(200,179,253,0.2)',
-                            borderRadius: 6,
+                            background: isDark ? 'rgba(255,255,255,0.06)' : '#FFFFFF',
+                            borderRadius: 8,
                             overflow: 'hidden'
                           }}
                         >
@@ -96,7 +111,7 @@ export default function FavoriteOutfitsCard({
                               style={{
                                 width: '100%',
                                 height: '100%',
-                                objectFit: 'cover'
+                                objectFit: 'contain'
                               }}
                               onError={(e) => {
                                 e.currentTarget.style.display = 'none'
@@ -181,18 +196,38 @@ export default function FavoriteOutfitsCard({
                 </div>
               </Card>
             ))}
-          </Grid>
+          </div>
         ) : (
           <div
             style={{
-              padding: 40,
+              padding: '28px 18px',
               textAlign: 'center',
-              color: isDark ? 'var(--color-text-on-surface)' : 'var(--color-text)',
-              opacity: 0.7
+              borderRadius: 14,
+              background: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(121,69,255,0.04)',
+              border: `1px dashed ${isDark ? 'rgba(255,255,255,0.14)' : 'rgba(121,69,255,0.22)'}`,
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              gap: 10,
             }}
           >
-            Пока нет избранных образов. Создайте образы на странице "Создать образ" и добавьте их в
-            избранные.
+            <div style={{ fontSize: 32 }}>✨</div>
+            <div style={{ fontSize: 13.5, fontWeight: 600 }}>Пока нет избранных образов</div>
+            <div style={{ fontSize: 12, opacity: 0.7, maxWidth: 320 }}>
+              Соберите образ с AI-стилистом и нажмите «⭐ В избранное», чтобы сохранить лучшие луки здесь
+            </div>
+            <Button
+              onClick={() => navigate('/create')}
+              style={{
+                background: 'linear-gradient(135deg, #7945ff 0%, #a855f7 100%)',
+                color: '#fff',
+                fontSize: 13,
+                fontWeight: 700,
+                marginTop: 4,
+              }}
+            >
+              ✨ Собрать первый образ
+            </Button>
           </div>
         )}
       </div>

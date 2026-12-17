@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import Button from '../../../components/ui/Button'
 import { AI_ENDPOINTS, API_URL, apiRequest } from '../../../config/api'
+import { normalizeMediaUrl } from '../../../utils/mediaUrl'
+import { sanitizeHttpsUrl } from '../../../utils/urlSanitizer'
 
 interface CapsuleItem {
   id: string
@@ -55,23 +57,7 @@ const ACTIVITY_OPTIONS = [
 ]
 
 function resolveImg(url?: string): string {
-  if (!url) return ''
-  if (url.startsWith('data:')) return url
-  if (url.startsWith('http://') || url.startsWith('https://')) {
-    try {
-      const u = new URL(url)
-      if (
-        u.hostname === 'wardrobe_service' ||
-        ((u.hostname === 'localhost' || u.hostname === '127.0.0.1') && u.port === '8011')
-      ) {
-        return `${API_URL}${u.pathname}${u.search}`
-      }
-    } catch {
-      // ignore
-    }
-    return url
-  }
-  return `${API_URL}${url.startsWith('/') ? '' : '/'}${url}`
+  return normalizeMediaUrl(url)
 }
 
 export default function PackingListPanel({ isDark }: PackingListPanelProps) {
@@ -420,7 +406,7 @@ export default function PackingListPanel({ isDark }: PackingListPanelProps) {
                     </div>
                     <div style={{ display: 'flex', gap: 8 }}>
                       <a
-                        href={m.wb_url}
+                        href={sanitizeHttpsUrl(m.wb_url)}
                         target="_blank"
                         rel="noopener noreferrer"
                         style={{
@@ -436,7 +422,7 @@ export default function PackingListPanel({ isDark }: PackingListPanelProps) {
                         🟣 WB ↗
                       </a>
                       <a
-                        href={m.ozon_url}
+                        href={sanitizeHttpsUrl(m.ozon_url)}
                         target="_blank"
                         rel="noopener noreferrer"
                         style={{
