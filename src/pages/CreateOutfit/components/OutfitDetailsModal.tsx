@@ -52,7 +52,7 @@ interface OutfitDetailsModalProps {
   feedbackLoading: boolean
   onClose: () => void
   onAddToFavorites: (index: number) => void
-  onRegenerateItem: (item: any, fullOutfit: any[], outfitIndex: number) => void
+  onRegenerateItem: (item: any, fullOutfit: any[], outfitIndex: number) => Promise<void> | void
   onFeedback: (index: number, type: 'like' | 'dislike', modalEl: HTMLElement | null) => void
 }
 
@@ -75,6 +75,18 @@ export default function OutfitDetailsModal({
   const [calendarSaved, setCalendarSaved] = useState(false)
   const [calendarLoading, setCalendarLoading] = useState(false)
   const [calendarError, setCalendarError] = useState<string | null>(null)
+  const [replacingItem, setReplacingItem] = useState<{ id: string; name: string } | null>(null)
+
+  const handleReplaceClick = async (item: any) => {
+    if (!outfit || outfitIndex === null || replacingItem) return
+    const id = String(item.id || item.item_id || '')
+    setReplacingItem({ id, name: item.name || 'вещь' })
+    try {
+      await onRegenerateItem(item, outfit.outfit || [], outfitIndex)
+    } finally {
+      setReplacingItem(null)
+    }
+  }
 
   // Virtual Try-On (VTON) state
   const [avatarPhoto, setAvatarPhoto] = useState<string | null>(() => {
@@ -718,14 +730,41 @@ export default function OutfitDetailsModal({
                   <Button
                     variant="ghost"
                     size="md"
-                    onClick={() => onRegenerateItem(item, outfit.outfit || [], outfitIndex)}
-                    style={{ fontSize: 11, padding: '4px 8px' }}
+                    disabled={Boolean(replacingItem)}
+                    onClick={() => handleReplaceClick(item)}
+                    style={{
+                      fontSize: 11,
+                      padding: '4px 8px',
+                      opacity: replacingItem && replacingItem.id !== String(item.id || item.item_id || '') ? 0.5 : 1,
+                    }}
                   >
-                    🔄 Заменить
+                    {replacingItem?.id === String(item.id || item.item_id || '')
+                      ? '⏳ Подбираю...'
+                      : '🔄 Заменить'}
                   </Button>
                 </div>
               ))}
             </div>
+            {replacingItem && (
+              <div
+                style={{
+                  marginTop: 10,
+                  padding: '10px 14px',
+                  borderRadius: 12,
+                  background: isDark ? 'rgba(200, 122, 134, 0.18)' : '#FAF6F7',
+                  border: '1px solid rgba(200, 122, 134, 0.35)',
+                  color: isDark ? '#F5DCE0' : '#8C4350',
+                  fontSize: 13,
+                  fontWeight: 600,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 8,
+                }}
+              >
+                <span>⏳</span>
+                <span>AI-стилист подбирает замену для «{replacingItem.name}» — подождите пару секунд...</span>
+              </div>
+            )}
           </div>
         )}
 
@@ -766,22 +805,6 @@ export default function OutfitDetailsModal({
           }}
         >
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-            <Button
-              variant="ghost"
-              onClick={() => onFeedback(outfitIndex, 'like', modalRef.current)}
-              disabled={feedbackLoading}
-              style={{ fontSize: 13 }}
-            >
-              👍 Нравится
-            </Button>
-            <Button
-              variant="ghost"
-              onClick={() => onFeedback(outfitIndex, 'dislike', modalRef.current)}
-              disabled={feedbackLoading}
-              style={{ fontSize: 13 }}
-            >
-              👎 Не то
-            </Button>
             <Button
               variant="ghost"
               onClick={handleExportPoster}

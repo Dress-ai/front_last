@@ -1,8 +1,10 @@
+import { useState } from 'react'
 import Button from '../../../components/ui/Button'
 import EditableField from './EditableField'
 import InfoField from './InfoField'
 import type { WardrobeItem, Category } from '../../../types/wardrobe'
 import { SEASON_OPTIONS, STYLE_OPTIONS } from '../../../constants/wardrobe'
+import { WARDROBE_ENDPOINTS, apiRequest } from '../../../config/api'
 
 interface WardrobeDetailModalProps {
   item: WardrobeItem
@@ -57,6 +59,51 @@ export default function WardrobeDetailModal({
   onRetryAnalysis,
   onUpdateField
 }: WardrobeDetailModalProps) {
+  const [priceDraft, setPriceDraft] = useState<string>(() =>
+    (item as any).price != null ? String(Math.round(Number((item as any).price))) : ''
+  )
+  const [wearCount, setWearCount] = useState<number>(() => Number((item as any).wear_count || 0))
+  const [wornLoading, setWornLoading] = useState(false)
+  const [wornMarked, setWornMarked] = useState(false)
+  const [priceSaved, setPriceSaved] = useState(false)
+
+  const handleSavePrice = async () => {
+    const num = Number(priceDraft.replace(/[^\d.]/g, ''))
+    if (!Number.isFinite(num) || num < 0) return
+    try {
+      const res = await apiRequest(WARDROBE_ENDPOINTS.itemDetail(item.id), {
+        method: 'PATCH',
+        body: JSON.stringify({ price: num }),
+      })
+      if (res.ok) {
+        setPriceSaved(true)
+        setTimeout(() => setPriceSaved(false), 2000)
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  const handleMarkWornToday = async () => {
+    if (wornLoading || wornMarked) return
+    setWornLoading(true)
+    try {
+      const res = await apiRequest(`${WARDROBE_ENDPOINTS.items}mark_worn/`, {
+        method: 'POST',
+        body: JSON.stringify({ item_ids: [item.id] }),
+      })
+      if (res.ok) {
+        setWearCount((c) => c + 1)
+        setWornMarked(true)
+      }
+    } finally {
+      setWornLoading(false)
+    }
+  }
+
+  const cpw =
+    Number(priceDraft) > 0 && wearCount > 0 ? Math.round(Number(priceDraft) / wearCount) : null
+
   const isError =
     detailedAnalysis &&
     (detailedAnalysis.trim().startsWith('❌') ||
@@ -470,6 +517,68 @@ export default function WardrobeDetailModal({
                 />
               )}
             </div>
+          </div>
+
+          {/* Cost-Per-Wear & Mark Worn Today */}
+          <div
+            style={{
+              padding: 14,
+              borderRadius: 16,
+              background: isDark ? 'rgba(200, 122, 134, 0.08)' : '#FAF6F7',
+              border: `1px solid ${borderCol}`,
+              display: 'flex',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 12,
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+              <span style={{ fontSize: 13, fontWeight: 700, color: textMain }}>💰 Цена (₽):</span>
+              <input
+                type="number"
+                min={0}
+                value={priceDraft}
+                onChange={(e) => setPriceDraft(e.target.value)}
+                placeholder="Напр. 4500"
+                style={{
+                  width: 110,
+                  padding: '6px 10px',
+                  borderRadius: 10,
+                  border: `1px solid ${borderCol}`,
+                  background: isDark ? 'rgba(255,255,255,0.06)' : '#FFFFFF',
+                  color: textMain,
+                  fontSize: 13,
+                }}
+              />
+              <Button
+                variant="ghost"
+                onClick={handleSavePrice}
+                style={{ fontSize: 12, padding: '6px 10px' }}
+              >
+                {priceSaved ? '✓ Сохранено' : 'Сохранить'}
+              </Button>
+              {cpw !== null && (
+                <span style={{ fontSize: 12, fontWeight: 700, color: '#C87A86' }}>
+                  · {cpw} ₽ / выход ({wearCount} раз)
+                </span>
+              )}
+            </div>
+
+            <Button
+              variant="ghost"
+              disabled={wornLoading || wornMarked}
+              onClick={handleMarkWornToday}
+              style={{
+                fontSize: 12.5,
+                padding: '7px 14px',
+                fontWeight: 700,
+                borderColor: '#C87A86',
+                color: wornMarked ? '#10b981' : '#C87A86',
+              }}
+            >
+              {wornMarked ? `✓ Надето сегодня (${wearCount})` : wornLoading ? '⏳...' : `👕 Надел сегодня (${wearCount})`}
+            </Button>
           </div>
 
           {/* Футер действий */}

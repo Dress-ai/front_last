@@ -473,6 +473,7 @@ export default function Wardrobe() {
         isDark={isDark}
         favoriteOutfits={favoriteOutfits}
         favoriteOutfitsLoading={favoriteOutfitsLoading}
+        wardrobeItems={items}
         onClose={() => setIsFavoritesModalOpen(false)}
         onRemoveFavorite={removeFavoriteOutfit}
       />

@@ -24,7 +24,7 @@ interface OutfitConstructorPanelProps {
   isDark: boolean
   userId?: string
   wardrobeItems: any[]
-  onCompleteWithAI: (selectedIds: string[]) => void
+  onCompleteWithAI: (selectedIds: string[], ratingNotes?: string, autoGenerate?: boolean) => void
   onNotify: (message: string, type?: 'success' | 'error' | 'info') => void
 }
 
@@ -42,6 +42,21 @@ interface RatingResult {
   strengths?: string[]
   quick_fixes?: string[]
   wardrobe_swap?: string
+}
+
+function buildRatingNotes(rating: RatingResult | null): string | undefined {
+  if (!rating || rating.status !== 'success') return undefined
+  const parts: string[] = []
+  if (rating.verdict) {
+    parts.push(`Оценка текущего образа: ${rating.verdict}`)
+  }
+  if (rating.quick_fixes && rating.quick_fixes.length > 0) {
+    parts.push(`Обязательно дособери и исправь: ${rating.quick_fixes.join(' ')}`)
+  }
+  if (rating.wardrobe_swap) {
+    parts.push(`Совет по гардеробу (используй эту вещь, если подходит): ${rating.wardrobe_swap}`)
+  }
+  return parts.length > 0 ? parts.join('\n') : undefined
 }
 
 type AvatarMode = 'male' | 'female' | 'custom'
@@ -1092,16 +1107,6 @@ export default function OutfitConstructorPanel({
             <Button
               type="button"
               variant="ghost"
-              onClick={() => onCompleteWithAI(selectedIds)}
-              disabled={selectedIds.length === 0}
-              style={{ fontSize: 12.5 }}
-            >
-              ✨ Дособрать через AI
-            </Button>
-
-            <Button
-              type="button"
-              variant="ghost"
               onClick={() => setShowMarketplace((v) => !v)}
               disabled={selectedItems.length === 0}
               style={{ fontSize: 12.5 }}
@@ -1260,6 +1265,24 @@ export default function OutfitConstructorPanel({
                   >
                     <b>👕 Совет по гардеробу:</b> {ratingResult.wardrobe_swap}
                   </div>
+                )}
+
+                {selectedIds.length > 0 && (
+                  <Button
+                    type="button"
+                    onClick={() => onCompleteWithAI(selectedIds, buildRatingNotes(ratingResult), true)}
+                    style={{
+                      marginTop: 4,
+                      width: '100%',
+                      fontSize: 13,
+                      fontWeight: 700,
+                      background: '#C87A86',
+                      color: '#fff',
+                      border: 'none',
+                    }}
+                  >
+                    ✨ Дособрать образ по этому совету
+                  </Button>
                 )}
               </>
             ) : null}

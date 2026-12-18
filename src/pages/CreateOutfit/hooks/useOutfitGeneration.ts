@@ -339,14 +339,57 @@ export function useOutfitGeneration({ userId, isAuthenticated }: UseOutfitGenera
 
           if (append) {
             if (replaceIndex !== -1 && replaceIndex < generatedOutfits.length) {
-              const replacement = newOutfits[0]
-              const others = newOutfits.slice(1)
+              const anchorKeys = Object.keys(requestBody.anchors || {})
+              const excludedId = String(requestBody._excluded_item_id || '')
+              const targetCat = String(requestBody.target_category || '')
+              const origOutfit: any[] = Array.isArray(requestBody._original_outfit)
+                ? requestBody._original_outfit
+                : []
+
+              // Pick the candidate outfit that best matches anchors and provides a fresh item
+              const scored = newOutfits.map((cand) => {
+                const candIds = (cand.outfit || []).map((i: any) => String(i.item_id || i.id || ''))
+                const anchorHits = anchorKeys.filter((aid) => candIds.includes(aid)).length
+                const hasExcluded = excludedId ? candIds.includes(excludedId) : false
+                return { cand, score: anchorHits * 10 - (hasExcluded ? 50 : 0) }
+              })
+              scored.sort((a, b) => b.score - a.score)
+              const bestCand = scored[0]?.cand || newOutfits[0]
+
+              // Strictly swap ONLY the targeted item in the original outfit (no extra items added/removed)
+              let finalOutfit = bestCand
+              if (origOutfit.length > 0 && excludedId) {
+                const anchorSet = new Set(anchorKeys)
+                const allNewItems: any[] = []
+                for (const s of scored) {
+                  for (const it of s.cand.outfit || []) {
+                    const id = String(it?.item_id || it?.id || '')
+                    if (id && id !== excludedId && !anchorSet.has(id)) {
+                      allNewItems.push(it)
+                    }
+                  }
+                }
+                const pickedNewItem =
+                  allNewItems.find((it) => getSpecificCategoryCode(it) === targetCat) ||
+                  allNewItems[0]
+
+                if (pickedNewItem) {
+                  const patchedItems = origOutfit.map((it) =>
+                    String(it?.item_id || it?.id || '') === excludedId ? pickedNewItem : it
+                  )
+                  finalOutfit = {
+                    ...bestCand,
+                    outfit: patchedItems,
+                  }
+                }
+              }
+
               setGeneratedOutfits((prev) => {
                 const updated = [...prev]
-                updated[replaceIndex] = replacement
-                return [...updated, ...others]
+                updated[replaceIndex] = finalOutfit
+                return updated
               })
-              setSnackbar({ open: true, message: 'Образ обновлен!', type: 'success' })
+              setSnackbar({ open: true, message: 'Вещь в образе заменена!', type: 'success' })
             } else {
               let uniqueNew = newOutfits.filter(
                 (no) =>
@@ -434,7 +477,6 @@ export function useOutfitGeneration({ userId, isAuthenticated }: UseOutfitGenera
         use_images: useImages,
         include_accessories: includeAccessories,
         include_outerwear: includeOuterwear,
-        wardrobe_item_ids: selectedItems.length > 0 ? selectedItems : undefined,
         anchors: anchors,
         existing_outfits: existingOutfits.length > 0 ? existingOutfits : undefined
       }
@@ -469,26 +511,43 @@ export function useOutfitGeneration({ userId, isAuthenticated }: UseOutfitGenera
 
       const anchors: Record<string, string> = {}
       const targetCategory = getSpecificCategoryCode(itemToRegenerate)
+      const excludedId = String(itemToRegenerate.item_id || itemToRegenerate.id || '')
+      const fullOutfitIds: string[] = []
 
       fullOutfit.forEach((item) => {
-        const id = item.item_id || item.id
-        if (id && id !== (itemToRegenerate.item_id || itemToRegenerate.id)) {
+        const id = String(item.item_id || item.id || '')
+        if (id) fullOutfitIds.push(id)
+        if (id && id !== excludedId) {
           anchors[id] = getSpecificCategoryCode(item)
         }
       })
 
-      const requestBody = {
+      const itemName = itemToRegenerate.name || targetCategory
+      const replaceNotes =
+        `ЗАМЕНА ОДНОЙ ВЕЩИ: замени ТОЛЬКО вещь "${itemName}" (НЕ используй ID=${excludedId}) ` +
+        `на ДРУГУЮ подходящую вещь того же типа (${targetCategory}). ` +
+        `ВСЕ остальные закреплённые вещи (anchors) ОБЯЗАТЕЛЬНО оставь без изменений!`
+
+      const requestBody: any = {
         occasion: occasion.length > 0 ? OCCASION_API_MAP[occasion[0]] || 'прогулка' : 'прогулка',
         user_id: userId,
         anchors: anchors,
         target_category: targetCategory,
+        notes: replaceNotes,
+        existing_outfits: fullOutfitIds.length > 0 ? [fullOutfitIds] : undefined,
         use_images: useImages,
         include_accessories: includeAccessories,
-        include_outerwear: includeOuterwear
+        include_outerwear: includeOuterwear,
+        _excluded_item_id: excludedId,
+        _original_outfit: fullOutfit
       }
 
+      setSnackbar({
+        open: true,
+        message: `⏳ Подбираем замену для «${itemName}»...`,
+        type: 'info'
+      })
       await performGeneration(requestBody, true, outfitIndex)
-      setSnackbar({ open: true, message: 'Генерация замены запущена...', type: 'success' })
     } catch (error) {
       setSnackbar({ open: true, message: 'Ошибка запуска перегенерации', type: 'error' })
       setLoading(false)

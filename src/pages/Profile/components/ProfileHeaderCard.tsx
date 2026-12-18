@@ -219,6 +219,24 @@ export default function ProfileHeaderCard({
               >
                 {user?.username || user?.email || 'Пользователь'}
               </h1>
+              {profileData.customBadge && (
+                <span
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 4,
+                    padding: '4px 11px',
+                    borderRadius: 999,
+                    background: '#C87A86',
+                    color: '#FFFFFF',
+                    fontSize: 12,
+                    fontWeight: 800,
+                    letterSpacing: '0.03em',
+                  }}
+                >
+                  ✦ {profileData.customBadge}
+                </span>
+              )}
               {justSaved && (
                 <span
                   style={{

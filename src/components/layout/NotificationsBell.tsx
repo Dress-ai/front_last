@@ -100,8 +100,11 @@ export default function NotificationsBell() {
       setUnreadCount((c) => Math.max(0, c - 1))
     }
     setOpen(false)
-    if (n.title.includes('подписчик') && n.related_object_id) {
-      navigate(`/u/${n.related_object_id}`)
+    const lowerTitle = (n.title || '').toLowerCase()
+    if (lowerTitle.includes('доброе утро') || lowerTitle.includes('образ дня') || lowerTitle.includes('образ готов')) {
+      navigate('/create')
+    } else if (lowerTitle.includes('подписчик') && n.related_object_id) {
+      navigate(`/feed/author/${n.related_object_id}`)
     } else {
       navigate('/feed')
     }

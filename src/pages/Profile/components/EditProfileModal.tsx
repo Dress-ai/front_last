@@ -490,6 +490,19 @@ export default function EditProfileModal({
               <div style={{ fontSize: 12, fontWeight: 800, textTransform: 'uppercase', letterSpacing: 0.7, color: '#C87A86' }}>
                 Контекст стиля <span style={{ fontWeight: 500, opacity: 0.65, textTransform: 'none' }}>(необязательно)</span>
               </div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 5, marginBottom: 4 }}>
+                <label style={labelStyle}>✦ Бейдж в ленте (для тарифов STYLE / PRO, до 16 симв.)</label>
+                <input
+                  value={formData.customBadge || ''}
+                  maxLength={16}
+                  onChange={(e) => setFormData({ ...formData, customBadge: e.target.value })}
+                  placeholder="Например: Minimal, Street, Fashion (пусто = PRO / STYLE)"
+                  style={inputStyle}
+                />
+                <span style={{ fontSize: 11, opacity: 0.65 }}>
+                  Проходит автоматическую фильтрацию: без мата, ссылок и служебных ролей.
+                </span>
+              </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 12 }}>
                 {/* Region */}
                 <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: 5 }}>

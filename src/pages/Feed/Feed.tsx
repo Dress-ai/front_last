@@ -16,7 +16,7 @@ import type { SnackbarState } from '../../types/common'
 interface FeedPostItem {
   id: string
   author_id: string
-  author: { id: string; username: string; avatar_url: string }
+  author: { id: string; username: string; avatar_url: string; badge?: string; plan?: string }
   post_type?: 'photo_look' | 'flatlay' | 'battle'
   image_url: string
   image_b_url?: string
@@ -47,13 +47,17 @@ const SEASON_FILTERS = ['Все', 'Зима', 'Демисезон', 'Лето']
 export default function Feed() {
   const { theme } = useTheme()
   const isDark = theme === 'dark'
-  const { isAuthenticated } = useAuth()
+  const { user, isAuthenticated } = useAuth()
   const navigate = useNavigate()
 
   const [tab, setTab] = useState<'for_you' | 'following' | 'saved' | 'mine'>('for_you')
   const [styleFilter, setStyleFilter] = useState('Все')
   const [seasonFilter, setSeasonFilter] = useState('Все')
   const [genderFilter, setGenderFilter] = useState<'all' | 'male' | 'female'>('all')
+  const [searchQuery, setSearchQuery] = useState('')
+  const [debouncedQuery, setDebouncedQuery] = useState('')
+  const [selectedCollection, setSelectedCollection] = useState('')
+  const [savedCollections, setSavedCollections] = useState<Array<{ name: string; count: number }>>([])
   const [posts, setPosts] = useState<FeedPostItem[]>([])
   const [nextCursor, setNextCursor] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
@@ -66,6 +70,7 @@ export default function Feed() {
   const [openComments, setOpenComments] = useState<Record<string, boolean>>({})
   const [hoveredDot, setHoveredDot] = useState<string | null>(null)
   const [openMenuId, setOpenMenuId] = useState<string | null>(null)
+  const [openSaveMenuId, setOpenSaveMenuId] = useState<string | null>(null)
   const [snackbar, setSnackbar] = useState<SnackbarState>({ open: false, message: '', type: 'info' })
 
   const fetchPosts = useCallback(
@@ -78,6 +83,8 @@ export default function Feed() {
         if (styleFilter !== 'Все') params.set('style', styleFilter)
         if (seasonFilter !== 'Все') params.set('season', seasonFilter)
         if (genderFilter !== 'all') params.set('gender', genderFilter)
+        if (debouncedQuery.trim()) params.set('q', debouncedQuery.trim())
+        if (tab === 'saved' && selectedCollection) params.set('collection', selectedCollection)
         if (cursor) params.set('cursor', cursor)
 
         const res = await apiRequest(`${FEED_ENDPOINTS.posts}?${params.toString()}`, { method: 'GET' })
@@ -93,8 +100,23 @@ export default function Feed() {
         setLoadingMore(false)
       }
     },
-    [tab, styleFilter, seasonFilter, genderFilter]
+    [tab, styleFilter, seasonFilter, genderFilter, debouncedQuery, selectedCollection]
   )
+
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedQuery(searchQuery), 300)
+    return () => clearTimeout(t)
+  }, [searchQuery])
+
+  useEffect(() => {
+    if (tab !== 'saved' || !isAuthenticated) return
+    apiRequest(`${FEED_ENDPOINTS.posts}saved-collections/`, { method: 'GET' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d?.collections) setSavedCollections(d.collections)
+      })
+      .catch(() => {})
+  }, [tab, isAuthenticated])
 
   useEffect(() => {
     fetchPosts(null)
@@ -146,10 +168,14 @@ export default function Feed() {
     }
   }
 
-  const handleSave = async (postId: string) => {
+  const handleSave = async (postId: string, collectionName?: string) => {
     if (!requireAuth()) return
+    setOpenSaveMenuId(null)
     try {
-      const res = await apiRequest(FEED_ENDPOINTS.postSave(postId), { method: 'POST' })
+      const res = await apiRequest(FEED_ENDPOINTS.postSave(postId), {
+        method: 'POST',
+        body: JSON.stringify(collectionName ? { collection_name: collectionName } : {}),
+      })
       if (!res.ok) return
       const data = await res.json()
       setPosts((prev) =>
@@ -159,12 +185,24 @@ export default function Feed() {
       )
       setSnackbar({
         open: true,
-        message: data.is_saved ? 'Образ сохранён в закладки' : 'Убрано из закладок',
+        message: data.is_saved
+          ? collectionName
+            ? `Сохранено в папку «${collectionName}»`
+            : 'Образ сохранён в закладки'
+          : 'Убрано из закладок',
         type: 'success',
       })
     } catch {
       // ignore
     }
+  }
+
+  const handleSharePostLink = (post: FeedPostItem) => {
+    const shareUrl = `${window.location.origin}/feed/author/${post.author_id}?post=${post.id}`
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(shareUrl).catch(() => {})
+    }
+    setSnackbar({ open: true, message: '🔗 Ссылка на образ скопирована!', type: 'success' })
   }
 
   const handleDelete = async (postId: string) => {
@@ -327,6 +365,74 @@ export default function Feed() {
             </button>
           ))}
         </div>
+
+        {/* Search input */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <input
+            type="search"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Поиск по ленте: стиль, повод, #теги, описание..."
+            style={{
+              flex: 1,
+              padding: '9px 14px',
+              borderRadius: 12,
+              border: `1px solid ${borderCol}`,
+              background: cardBg,
+              color: textMain,
+              fontSize: 13.5,
+              outline: 'none',
+            }}
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              style={{
+                padding: '8px 12px',
+                borderRadius: 10,
+                border: 'none',
+                background: cardBg,
+                color: textMuted,
+                cursor: 'pointer',
+                fontSize: 12.5,
+                fontWeight: 700,
+              }}
+            >
+              Сбросить
+            </button>
+          )}
+        </div>
+
+        {/* Saved collections (folders) bar */}
+        {tab === 'saved' && isAuthenticated && (
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+            <span style={{ fontSize: 12, fontWeight: 700, color: textMuted }}>Папки:</span>
+            {['', 'Офис', 'На выход', 'Отпуск', ...savedCollections.map((c) => c.name).filter((n) => !['Офис', 'На выход', 'Отпуск'].includes(n))].map((col) => {
+              const countObj = savedCollections.find((c) => c.name === col)
+              const active = selectedCollection === col
+              return (
+                <button
+                  key={col || 'all'}
+                  type="button"
+                  onClick={() => setSelectedCollection(col)}
+                  style={{
+                    padding: '5px 11px',
+                    borderRadius: 999,
+                    border: `1px solid ${active ? '#C87A86' : borderCol}`,
+                    background: active ? '#C87A86' : cardBg,
+                    color: active ? '#fff' : textMain,
+                    fontSize: 12,
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                  }}
+                >
+                  {col ? `📁 ${col}${countObj ? ` (${countObj.count})` : ''}` : 'Все закладки'}
+                </button>
+              )
+            })}
+          </div>
+        )}
 
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
           {STYLE_FILTERS.map((s) => (
@@ -496,8 +602,26 @@ export default function Feed() {
                         </div>
                       )}
                       <div>
-                        <div style={{ fontWeight: 800, fontSize: 14.5, color: textMain }}>
-                          @{post.author?.username || 'user'}
+                        <div style={{ fontWeight: 800, fontSize: 14.5, color: textMain, display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                          <span>@{post.author?.username || 'user'}</span>
+                          {post.author?.badge && (
+                            <span
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: 3,
+                                padding: '2px 8px',
+                                borderRadius: 999,
+                                background: '#C87A86',
+                                color: '#FFFFFF',
+                                fontSize: 10.5,
+                                fontWeight: 800,
+                                letterSpacing: '0.03em',
+                              }}
+                            >
+                              ✦ {post.author.badge}
+                            </span>
+                          )}
                         </div>
                         <div style={{ fontSize: 11.5, color: textMuted, display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                           <span>{new Date(post.created_at).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })}</span>
@@ -508,7 +632,7 @@ export default function Feed() {
                       </div>
                     </button>
 
-                    {!post.is_own && (
+                    {!(post.is_own || (user?.id && String(post.author_id).toLowerCase() === String(user.id).toLowerCase())) && (
                       <button
                         type="button"
                         onClick={() => handleToggleFollow(post.author_id)}
@@ -890,28 +1014,109 @@ export default function Feed() {
                       </span>
                     </button>
 
-                    {/* Clean Bookmark */}
+                    {/* Clean Bookmark with Folder Picker */}
+                    <div style={{ position: 'relative' }}>
+                      <button
+                        type="button"
+                        onClick={() => setOpenSaveMenuId(openSaveMenuId === post.id ? null : post.id)}
+                        aria-label="Сохранить"
+                        title={post.is_saved ? 'Сохранено (выбрать папку)' : 'Сохранить в папку'}
+                        style={{
+                          padding: '7px 11px',
+                          borderRadius: 999,
+                          border: `1px solid ${post.is_saved ? '#C87A86' : borderCol}`,
+                          background: post.is_saved ? 'rgba(200,122,134,0.14)' : cardBg,
+                          color: post.is_saved ? '#C87A86' : textMain,
+                          cursor: 'pointer',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          transition: 'all 0.16s ease',
+                        }}
+                      >
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill={post.is_saved ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+                        </svg>
+                      </button>
+                      {openSaveMenuId === post.id && (
+                        <div
+                          style={{
+                            position: 'absolute',
+                            bottom: '115%',
+                            left: 0,
+                            zIndex: 50,
+                            minWidth: 168,
+                            padding: 6,
+                            borderRadius: 12,
+                            background: surfaceBg,
+                            border: `1px solid ${borderCol}`,
+                            boxShadow: '0 10px 28px rgba(0,0,0,0.16)',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: 2,
+                          }}
+                        >
+                          {['Офис', 'На выход', 'Отпуск'].map((folder) => (
+                            <button
+                              key={folder}
+                              type="button"
+                              onClick={() => handleSave(post.id, folder)}
+                              style={{
+                                padding: '7px 10px',
+                                borderRadius: 8,
+                                border: 'none',
+                                background: 'transparent',
+                                color: textMain,
+                                textAlign: 'left',
+                                fontSize: 12.5,
+                                fontWeight: 600,
+                                cursor: 'pointer',
+                              }}
+                            >
+                              📁 {folder}
+                            </button>
+                          ))}
+                          <button
+                            type="button"
+                            onClick={() => handleSave(post.id)}
+                            style={{
+                              padding: '7px 10px',
+                              borderRadius: 8,
+                              border: 'none',
+                              background: 'transparent',
+                              color: post.is_saved ? '#e11d48' : '#C87A86',
+                              textAlign: 'left',
+                              fontSize: 12.5,
+                              fontWeight: 700,
+                              cursor: 'pointer',
+                            }}
+                          >
+                            {post.is_saved ? '✕ Убрать из закладок' : '🔖 Просто сохранить'}
+                          </button>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Share Link */}
                     <button
                       type="button"
-                      onClick={() => handleSave(post.id)}
-                      aria-label="Сохранить"
-                      title={post.is_saved ? 'Сохранено' : 'Сохранить'}
+                      onClick={() => handleSharePostLink(post)}
+                      aria-label="Поделиться"
+                      title="Скопировать ссылку на образ"
                       style={{
-                        padding: '7px 11px',
+                        padding: '7px 10px',
                         borderRadius: 999,
-                        border: `1px solid ${post.is_saved ? '#f59e0b' : borderCol}`,
-                        background: post.is_saved ? 'rgba(245,158,11,0.14)' : cardBg,
-                        color: post.is_saved ? '#d97706' : textMain,
+                        border: `1px solid ${borderCol}`,
+                        background: cardBg,
+                        color: textMain,
+                        fontSize: 13,
                         cursor: 'pointer',
                         display: 'inline-flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        transition: 'all 0.16s ease',
                       }}
                     >
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill={post.is_saved ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
-                      </svg>
+                      🔗
                     </button>
                   </div>
 

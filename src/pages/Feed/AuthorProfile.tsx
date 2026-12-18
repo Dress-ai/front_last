@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import Button from '../../components/ui/Button'
 import Snackbar from '../../components/ui/Snackbar'
 import { FEED_ENDPOINTS, apiRequest } from '../../config/api'
@@ -14,7 +14,7 @@ import type { SnackbarState } from '../../types/common'
 interface AuthorPostItem {
   id: string
   author_id: string
-  author: { id: string; username: string; avatar_url: string }
+  author: { id: string; username: string; avatar_url: string; badge?: string; plan?: string }
   post_type?: 'photo_look' | 'flatlay' | 'battle'
   image_url: string
   image_b_url?: string
@@ -37,7 +37,7 @@ interface AuthorPostItem {
 }
 
 interface AuthorProfileResponse {
-  author: { id: string; username: string; avatar_url: string }
+  author: { id: string; username: string; avatar_url: string; badge?: string; plan?: string }
   posts_count: number
   followers_count: number
   following_count: number
@@ -48,6 +48,7 @@ interface AuthorProfileResponse {
 
 export default function AuthorProfile() {
   const { authorId } = useParams<{ authorId: string }>()
+  const [searchParams] = useSearchParams()
   const { theme } = useTheme()
   const isDark = theme === 'dark'
   const { isAuthenticated } = useAuth()
@@ -78,7 +79,14 @@ export default function AuthorProfile() {
       .then(async (res) => {
         if (!res.ok) throw new Error('Not found')
         const json = await res.json()
-        if (!cancelled) setData(json)
+        if (!cancelled) {
+          setData(json)
+          const targetPostId = searchParams.get('post')
+          if (targetPostId && Array.isArray(json?.posts)) {
+            const found = json.posts.find((p: AuthorPostItem) => p.id === targetPostId)
+            if (found) setSelectedPost(found)
+          }
+        }
       })
       .catch(() => {
         if (!cancelled) setData(null)
@@ -297,9 +305,29 @@ export default function AuthorProfile() {
             </div>
           )}
           <div>
-            <h1 style={{ margin: 0, fontSize: 24, fontWeight: 800, color: textMain }}>
-              @{data.author.username}
-            </h1>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+              <h1 style={{ margin: 0, fontSize: 24, fontWeight: 800, color: textMain }}>
+                @{data.author.username}
+              </h1>
+              {data.author.badge && (
+                <span
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 4,
+                    padding: '4px 11px',
+                    borderRadius: 999,
+                    background: '#C87A86',
+                    color: '#FFFFFF',
+                    fontSize: 12,
+                    fontWeight: 800,
+                    letterSpacing: '0.03em',
+                  }}
+                >
+                  ✦ {data.author.badge}
+                </span>
+              )}
+            </div>
             <div style={{ display: 'flex', gap: 18, marginTop: 8, fontSize: 14, color: textMuted, alignItems: 'center', flexWrap: 'wrap' }}>
               <span>
                 <strong style={{ color: textMain }}>{data.posts_count}</strong> луков
@@ -643,7 +671,25 @@ export default function AuthorProfile() {
                       </div>
                     )}
                     <div>
-                      <div style={{ fontWeight: 800, fontSize: 14.5 }}>@{data.author.username}</div>
+                      <div style={{ fontWeight: 800, fontSize: 14.5, display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                        <span>@{data.author.username}</span>
+                        {data.author.badge && (
+                          <span
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              padding: '2px 8px',
+                              borderRadius: 999,
+                              background: '#C87A86',
+                              color: '#FFFFFF',
+                              fontSize: 10.5,
+                              fontWeight: 800,
+                            }}
+                          >
+                            ✦ {data.author.badge}
+                          </span>
+                        )}
+                      </div>
                       <div style={{ fontSize: 11.5, color: textMuted }}>
                         {new Date(selectedPost.created_at).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })}
                         {selectedPost.style ? ` · ${selectedPost.style}` : ''}

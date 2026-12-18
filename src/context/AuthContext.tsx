@@ -52,6 +52,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [justLoggedIn, setJustLoggedIn] = useState(false) // Флаг для защиты пользователя после логина
 
   // Загрузка данных пользователя
+  useEffect(() => {
+    const onSessionExpired = () => {
+      if (!justLoggedIn && user) {
+        setUser(null)
+      }
+    }
+    window.addEventListener('dressai:session-expired', onSessionExpired)
+    return () => window.removeEventListener('dressai:session-expired', onSessionExpired)
+  }, [justLoggedIn, user])
+
   const loadUser = async () => {
     try {
       // Проверяем Django авторизацию через Gateway

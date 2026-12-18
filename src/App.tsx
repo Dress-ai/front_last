@@ -5,6 +5,7 @@ import { ThemeProvider, useTheme } from './theme/ThemeContext'
 import { AuthProvider } from './context/AuthContext'
 import Home from './pages/Home/Home'
 import Footer from './components/layout/Footer'
+import OnboardingModal from './components/OnboardingModal'
 import NotificationsBell from './components/layout/NotificationsBell'
 import SubscriptionHeaderPill from './components/layout/SubscriptionHeaderPill'
 
@@ -213,6 +214,7 @@ function App() {
           <main className="container" style={{ paddingTop: 24 }}>
             <AppRoutes />
           </main>
+          <OnboardingModal />
           <Footer />
         </BrowserRouter>
       </AuthProvider>

@@ -9,6 +9,7 @@ export interface UserData {
   religion: string
   region: string
   styles: string[]
+  customBadge?: string
 }
 
 export interface LinkedAccountItem {

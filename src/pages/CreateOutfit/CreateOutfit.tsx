@@ -21,6 +21,7 @@ export default function CreateOutfit() {
   const { user, isAuthenticated, isLoading } = useAuth()
   const navigate = useNavigate()
   const [activeMode, setActiveMode] = useState<'generate' | 'constructor' | 'mirror' | 'battle' | 'packing'>('generate')
+  const [pendingAutoGen, setPendingAutoGen] = useState(false)
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
@@ -65,6 +66,13 @@ export default function CreateOutfit() {
     handleAddToFavorites,
     handleFeedback
   } = useOutfitGeneration({ userId: user?.id, isAuthenticated })
+
+  useEffect(() => {
+    if (pendingAutoGen && activeMode === 'generate' && !loading) {
+      setPendingAutoGen(false)
+      handleGenerate(false)
+    }
+  }, [pendingAutoGen, activeMode, loading, selectedItems, notes])
 
   if (isLoading) {
     return (
@@ -283,14 +291,26 @@ export default function CreateOutfit() {
           isDark={isDark}
           userId={user?.id}
           wardrobeItems={wardrobeItems}
-          onCompleteWithAI={(ids) => {
+          onCompleteWithAI={(ids, ratingNotes, autoGenerate) => {
             setSelectedItems(ids)
+            if (ratingNotes) {
+              setNotes(ratingNotes)
+            }
             setActiveMode('generate')
-            setSnackbar({
-              open: true,
-              message: `Передано ${ids.length} вещей в AI-стилист — нажмите «Сгенерировать»`,
-              type: 'info',
-            })
+            if (autoGenerate) {
+              setPendingAutoGen(true)
+              setSnackbar({
+                open: true,
+                message: `Дособираю образ по совету AI (${ids.length} вещ.)...`,
+                type: 'info',
+              })
+            } else {
+              setSnackbar({
+                open: true,
+                message: `Передано ${ids.length} вещей в AI-стилист — нажмите «Сгенерировать»`,
+                type: 'info',
+              })
+            }
           }}
           onNotify={(message, type = 'success') =>
             setSnackbar({ open: true, message, type })

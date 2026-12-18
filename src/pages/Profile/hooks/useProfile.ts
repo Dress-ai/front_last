@@ -86,6 +86,7 @@ export function useProfile({ user, isAuthenticated, refreshUser, logout }: UsePr
             height: userProfile.size_preferences?.height ?? 170,
             religion: userProfile.religion || '',
             region: userProfile.bio || '',
+            customBadge: userProfile.custom_badge || '',
             styles: Array.isArray(userProfile.style_preferences)
               ? userProfile.style_preferences
               : Array.isArray(userProfile.style_preferences?.styles)
@@ -150,6 +151,7 @@ export function useProfile({ user, isAuthenticated, refreshUser, logout }: UsePr
         bio: updatedData.region,
         religion: updatedData.religion,
         gender: updatedData.gender || '',
+        custom_badge: (updatedData.customBadge || '').trim(),
         size_preferences: {
           clothing: updatedData.clothingSize,
           shoe: updatedData.shoeSize,
@@ -161,6 +163,7 @@ export function useProfile({ user, isAuthenticated, refreshUser, logout }: UsePr
         const compressedAvatar = await compressImage(avatarFile, { maxDimension: 800, quality: 0.85 })
         const formData = new FormData()
         formData.append('avatar', compressedAvatar, 'avatar.jpg')
+        formData.append('custom_badge', patchPayload.custom_badge)
         formData.append('size_preferences', JSON.stringify(patchPayload.size_preferences))
         formData.append('bio', patchPayload.bio)
         formData.append('religion', patchPayload.religion)

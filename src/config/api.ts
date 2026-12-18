@@ -226,6 +226,18 @@ export const apiRequest = async (
       // Токен обновлен
     }
 
+    // Notify AuthContext when an authenticated private endpoint rejects an expired session
+    if (
+      (response.status === 401 || response.status === 403) &&
+      typeof window !== 'undefined' &&
+      (resolvedUrl.includes('/api/wardrobe/') ||
+        resolvedUrl.includes('/api/outfits/') ||
+        resolvedUrl.includes('/api/profiles/') ||
+        resolvedUrl.includes('/api/subscriptions/me/'))
+    ) {
+      window.dispatchEvent(new CustomEvent('dressai:session-expired'))
+    }
+
     return response
   } catch (error: any) {
     // Улучшаем обработку ошибок сети
