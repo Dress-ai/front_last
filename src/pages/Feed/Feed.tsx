@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { Bookmark, Folder, Plus, Search, Share2, Sparkles, User as UserIcon, Users, X } from 'lucide-react'
 import SectionHeader from '../../components/ui/SectionHeader'
 import Button from '../../components/ui/Button'
 import Snackbar from '../../components/ui/Snackbar'
+import { EditorialEmptyState, FeedSkeleton } from '../../components/ui/Skeleton'
 import { FEED_ENDPOINTS, apiRequest } from '../../config/api'
 import { useAuth } from '../../context/AuthContext'
 import { useTheme } from '../../theme/ThemeContext'
@@ -341,10 +343,10 @@ export default function Feed() {
       >
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
           {[
-            { id: 'for_you' as const, label: '✨ Для вас' },
-            { id: 'following' as const, label: '👥 Подписки' },
-            { id: 'saved' as const, label: '🔖 Сохранённые' },
-            { id: 'mine' as const, label: '👤 Мои посты' },
+            { id: 'for_you' as const, label: 'Для вас', icon: <Sparkles size={14} /> },
+            { id: 'following' as const, label: 'Подписки', icon: <Users size={14} /> },
+            { id: 'saved' as const, label: 'Сохранённые', icon: <Bookmark size={14} /> },
+            { id: 'mine' as const, label: 'Мои посты', icon: <UserIcon size={14} /> },
           ].map((t) => (
             <button
               key={t.id}
@@ -359,15 +361,23 @@ export default function Feed() {
                 fontSize: 13.5,
                 background: tab === t.id ? '#C87A86' : cardBg,
                 color: tab === t.id ? '#fff' : textMain,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
               }}
             >
-              {t.label}
+              {t.icon}
+              <span>{t.label}</span>
             </button>
           ))}
         </div>
 
         {/* Search input */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, position: 'relative' }}>
+          <Search
+            size={15}
+            style={{ position: 'absolute', left: 13, color: textMuted, pointerEvents: 'none' }}
+          />
           <input
             type="search"
             value={searchQuery}
@@ -375,7 +385,7 @@ export default function Feed() {
             placeholder="Поиск по ленте: стиль, повод, #теги, описание..."
             style={{
               flex: 1,
-              padding: '9px 14px',
+              padding: '9px 14px 9px 36px',
               borderRadius: 12,
               border: `1px solid ${borderCol}`,
               background: cardBg,
@@ -389,17 +399,17 @@ export default function Feed() {
               type="button"
               onClick={() => setSearchQuery('')}
               style={{
-                padding: '8px 12px',
+                padding: '8px 10px',
                 borderRadius: 10,
                 border: 'none',
                 background: cardBg,
                 color: textMuted,
                 cursor: 'pointer',
-                fontSize: 12.5,
-                fontWeight: 700,
+                display: 'inline-flex',
+                alignItems: 'center',
               }}
             >
-              Сбросить
+              <X size={15} />
             </button>
           )}
         </div>
@@ -425,9 +435,22 @@ export default function Feed() {
                     fontSize: 12,
                     fontWeight: 700,
                     cursor: 'pointer',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 5,
                   }}
                 >
-                  {col ? `📁 ${col}${countObj ? ` (${countObj.count})` : ''}` : 'Все закладки'}
+                  {col ? (
+                    <>
+                      <Folder size={12} />
+                      <span>
+                        {col}
+                        {countObj ? ` (${countObj.count})` : ''}
+                      </span>
+                    </>
+                  ) : (
+                    'Все закладки'
+                  )}
                 </button>
               )
             })}
@@ -505,45 +528,39 @@ export default function Feed() {
 
       {/* Feed List */}
       {loading ? (
-        <div style={{ padding: 48, textAlign: 'center', color: textMuted, fontWeight: 600 }}>
-          Загружаем ленту образов...
-        </div>
+        <FeedSkeleton isDark={isDark} />
       ) : posts.length === 0 ? (
-        <div
-          style={{
-            padding: 48,
-            borderRadius: 22,
-            background: surfaceBg,
-            border: `1px solid ${borderCol}`,
-            textAlign: 'center',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            gap: 12,
-          }}
-        >
-          <span style={{ fontSize: 44 }}>🧥✨</span>
-          <div style={{ fontSize: 18, fontWeight: 800, color: textMain }}>
-            {tab === 'following'
+        <EditorialEmptyState
+          isDark={isDark}
+          icon={<Sparkles size={26} strokeWidth={1.8} />}
+          title={
+            tab === 'following'
               ? 'Вы пока ни на кого не подписаны'
               : tab === 'saved'
                 ? 'Пока нет сохранённых луков'
                 : tab === 'mine'
                   ? 'Вы ещё не публиковали образы'
-                  : 'Лента ждёт первый образ!'}
-          </div>
-          <div style={{ fontSize: 13.5, color: textMuted, maxWidth: 420 }}>
-            Загрузите фото своего лука или полулука — AI разметит вещи, и другие пользователи смогут найти похожие на WB, Ozon и Poizon.
-          </div>
-          <Button
-            onClick={() => {
-              if (requireAuth()) setShowCreateModal(true)
-            }}
-            style={{ background: '#C87A86', fontWeight: 800 }}
-          >
-            + Опубликовать первый лук
-          </Button>
-        </div>
+                  : 'Лента ждёт первый образ'
+          }
+          description="Загрузите фото своего лука — AI разметит вещи, и другие пользователи смогут найти похожие на WB, Ozon и Poizon."
+          action={
+            <Button
+              onClick={() => {
+                if (requireAuth()) setShowCreateModal(true)
+              }}
+              style={{
+                background: '#C87A86',
+                fontWeight: 700,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+              }}
+            >
+              <Plus size={16} />
+              <span>Опубликовать первый лук</span>
+            </Button>
+          }
+        />
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
           {posts.map((post) => {
@@ -1109,14 +1126,13 @@ export default function Feed() {
                         border: `1px solid ${borderCol}`,
                         background: cardBg,
                         color: textMain,
-                        fontSize: 13,
                         cursor: 'pointer',
                         display: 'inline-flex',
                         alignItems: 'center',
                         justifyContent: 'center',
                       }}
                     >
-                      🔗
+                      <Share2 size={15} strokeWidth={2} />
                     </button>
                   </div>
 

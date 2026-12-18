@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Check, RefreshCw, Shirt, Sparkles, Tag, Trash2 } from 'lucide-react'
 import Button from '../../../components/ui/Button'
 import EditableField from './EditableField'
 import InfoField from './InfoField'
@@ -319,7 +320,7 @@ export default function WardrobeDetailModal({
                       fontSize: 15,
                     }}
                   >
-                    ✨
+                    <Sparkles size={15} strokeWidth={2} />
                   </span>
                   <div>
                     <div style={{ fontSize: 14.5, fontWeight: 800, color: textMain }}>
@@ -343,7 +344,14 @@ export default function WardrobeDetailModal({
                     borderRadius: 10,
                   }}
                 >
-                  {loadingAnalysis ? '⏳ Анализирую...' : hasAnalysis ? '🔄 Переанализировать' : '🔄 Запустить анализ'}
+                  {loadingAnalysis ? (
+                    'Анализирую...'
+                  ) : (
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                      <RefreshCw size={13} />
+                      <span>{hasAnalysis ? 'Переанализировать' : 'Запустить анализ'}</span>
+                    </span>
+                  )}
                 </Button>
               </div>
 
@@ -534,7 +542,10 @@ export default function WardrobeDetailModal({
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-              <span style={{ fontSize: 13, fontWeight: 700, color: textMain }}>💰 Цена (₽):</span>
+              <span style={{ fontSize: 13, fontWeight: 700, color: textMain, display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                <Tag size={14} color="#C87A86" />
+                <span>Цена (₽):</span>
+              </span>
               <input
                 type="number"
                 min={0}
@@ -577,7 +588,19 @@ export default function WardrobeDetailModal({
                 color: wornMarked ? '#10b981' : '#C87A86',
               }}
             >
-              {wornMarked ? `✓ Надето сегодня (${wearCount})` : wornLoading ? '⏳...' : `👕 Надел сегодня (${wearCount})`}
+              {wornMarked ? (
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                  <Check size={14} />
+                  <span>Надето сегодня ({wearCount})</span>
+                </span>
+              ) : wornLoading ? (
+                'Сохраняю...'
+              ) : (
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                  <Shirt size={14} />
+                  <span>Надел сегодня ({wearCount})</span>
+                </span>
+              )}
             </Button>
           </div>
 
@@ -609,7 +632,10 @@ export default function WardrobeDetailModal({
                 fontWeight: 700,
               }}
             >
-              🗑 Удалить вещь
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                <Trash2 size={14} />
+                <span>Удалить вещь</span>
+              </span>
             </Button>
 
             <Button

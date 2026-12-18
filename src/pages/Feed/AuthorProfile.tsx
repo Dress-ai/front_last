@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import Button from '../../components/ui/Button'
 import Snackbar from '../../components/ui/Snackbar'
+import { ProfileSkeleton } from '../../components/ui/Skeleton'
 import { FEED_ENDPOINTS, apiRequest } from '../../config/api'
 import { useAuth } from '../../context/AuthContext'
 import { useTheme } from '../../theme/ThemeContext'
@@ -242,7 +243,11 @@ export default function AuthorProfile() {
   const textMuted = isDark ? '#cbd5e1' : '#5b5675'
 
   if (loading) {
-    return <div style={{ padding: 48, textAlign: 'center', color: textMuted }}>Загрузка профиля автора...</div>
+    return (
+      <div style={{ width: '100%', maxWidth: 940, margin: '0 auto', paddingBottom: 64 }}>
+        <ProfileSkeleton isDark={isDark} />
+      </div>
+    )
   }
 
   if (!data) {

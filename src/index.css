@@ -1282,3 +1282,17 @@ nav ul {
   .rc-band-header { flex-direction: column; gap: 6px; }
   .rc-hero-card, .rc-rose-band { padding: 20px 18px 24px; border-radius: 24px; }
 }
+
+/* Soft Rose Chrome shimmer animation for skeletons */
+@keyframes dressaiShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.dressai-shimmer {
+  animation: dressaiShimmer 1.5s ease-in-out infinite;
+}

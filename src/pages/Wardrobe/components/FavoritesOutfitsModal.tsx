@@ -1,7 +1,9 @@
 import { useMemo } from 'react'
+import { Star } from 'lucide-react'
 import Card from '../../../components/ui/Card'
 import Button from '../../../components/ui/Button'
 import Grid from '../../../components/ui/Grid'
+import { EditorialEmptyState } from '../../../components/ui/Skeleton'
 import { normalizeMediaUrl } from '../../../utils/mediaUrl'
 import type { WardrobeItem } from '../../../types/wardrobe'
 
@@ -306,35 +308,12 @@ export default function FavoritesOutfitsModal({
               })}
             </Grid>
           ) : (
-            <div
-              style={{
-                padding: 60,
-                textAlign: 'center',
-                borderRadius: 12,
-                background: isDark ? 'var(--color-tile)' : '#FAF6F7',
-                border: '1px solid rgba(200,122,134,0.2)'
-              }}
-            >
-              <div style={{ fontSize: 56, marginBottom: 16 }}>⭐</div>
-              <div
-                style={{
-                  fontWeight: 700,
-                  fontSize: 16,
-                  color: isDark ? 'var(--color-text)' : '#1D1A1C',
-                  marginBottom: 8
-                }}
-              >
-                Пока нет избранных образов
-              </div>
-              <div
-                style={{
-                  fontSize: 14,
-                  color: isDark ? 'var(--color-text)' : '#6E6367'
-                }}
-              >
-                Создайте образы на странице «Создать образ» и добавьте их в избранные
-              </div>
-            </div>
+            <EditorialEmptyState
+              isDark={isDark}
+              icon={<Star size={26} strokeWidth={1.8} />}
+              title="Пока нет избранных образов"
+              description="Создайте образы на странице «Создать образ» и добавьте их в избранные"
+            />
           )}
         </div>
       </Card>
