@@ -32,7 +32,7 @@ export default function CalendarSidebar({
 
   const surfaceBg = isDark ? 'rgba(30, 32, 46, 0.92)' : '#FFFFFF'
   const tileBg = isDark ? 'rgba(255, 255, 255, 0.04)' : '#F8F7FC'
-  const borderColor = isDark ? 'rgba(255, 255, 255, 0.09)' : 'rgba(124, 58, 237, 0.12)'
+  const borderColor = isDark ? 'rgba(255, 255, 255, 0.09)' : 'rgba(200, 122, 134, 0.12)'
   const textColor = isDark ? '#F3F1FF' : '#1E1B2E'
   const mutedColor = isDark ? 'rgba(243, 241, 255, 0.62)' : 'rgba(30, 27, 46, 0.58)'
 
@@ -47,7 +47,7 @@ export default function CalendarSidebar({
           border: `1px solid ${borderColor}`,
           boxShadow: isDark
             ? '0 10px 28px rgba(0,0,0,0.28)'
-            : '0 10px 28px rgba(124,58,237,0.06)',
+            : '0 10px 28px rgba(200, 122, 134,0.06)',
         }}
       >
         <div
@@ -59,7 +59,7 @@ export default function CalendarSidebar({
           }}
         >
           <div>
-            <div style={{ fontSize: 11.5, fontWeight: 800, color: '#7C3AED', textTransform: 'uppercase', letterSpacing: 0.6 }}>
+            <div style={{ fontSize: 11.5, fontWeight: 800, color: '#C87A86', textTransform: 'uppercase', letterSpacing: 0.6 }}>
               Сегодня
             </div>
             <div style={{ fontSize: 16, fontWeight: 800, color: textColor, marginTop: 2 }}>
@@ -73,7 +73,7 @@ export default function CalendarSidebar({
               padding: '7px 12px',
               borderRadius: 10,
               border: 'none',
-              background: 'linear-gradient(135deg, #7C3AED, #A855F7)',
+              background: '#C87A86',
               color: '#FFFFFF',
               fontSize: 12,
               fontWeight: 700,
@@ -143,7 +143,7 @@ export default function CalendarSidebar({
           border: `1px solid ${borderColor}`,
           boxShadow: isDark
             ? '0 10px 28px rgba(0,0,0,0.28)'
-            : '0 10px 28px rgba(124,58,237,0.06)',
+            : '0 10px 28px rgba(200, 122, 134,0.06)',
         }}
       >
         <div
@@ -188,8 +188,8 @@ export default function CalendarSidebar({
                       width: 44,
                       height: 44,
                       borderRadius: 12,
-                      background: isDark ? 'rgba(124,58,237,0.22)' : 'rgba(124,58,237,0.1)',
-                      color: isDark ? '#DDD6FE' : '#6D28D9',
+                      background: isDark ? 'rgba(200, 122, 134,0.22)' : 'rgba(200, 122, 134,0.1)',
+                      color: isDark ? '#EADCE0' : '#A95C69',
                       display: 'flex',
                       flexDirection: 'column',
                       alignItems: 'center',

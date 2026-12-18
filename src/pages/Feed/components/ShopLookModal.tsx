@@ -85,7 +85,7 @@ export default function ShopLookModal({
 
   const surfaceBg = isDark ? '#1e2130' : '#ffffff'
   const cardBg = isDark ? 'rgba(255,255,255,0.04)' : '#f8f7fc'
-  const borderCol = isDark ? 'rgba(255,255,255,0.12)' : 'rgba(121,69,255,0.18)'
+  const borderCol = isDark ? 'rgba(255,255,255,0.12)' : 'rgba(200, 122, 134,0.18)'
   const textMain = isDark ? '#f8fafc' : '#1e1b4b'
   const textMuted = isDark ? '#cbd5e1' : '#5b5675'
 
@@ -236,8 +236,8 @@ export default function ShopLookModal({
             style={{
               padding: 16,
               borderRadius: 16,
-              background: isDark ? 'rgba(121,69,255,0.14)' : 'rgba(121,69,255,0.08)',
-              border: '1.5px solid #7945ff',
+              background: isDark ? 'rgba(200, 122, 134,0.14)' : 'rgba(200, 122, 134,0.08)',
+              border: '1.5px solid #C87A86',
               display: 'flex',
               flexDirection: 'column',
               gap: 10,
@@ -245,7 +245,7 @@ export default function ShopLookModal({
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
               <div>
-                <div style={{ fontSize: 12, fontWeight: 800, color: '#7945ff' }}>
+                <div style={{ fontSize: 12, fontWeight: 800, color: '#C87A86' }}>
                   🔎 Совместимость со шкафом · {checkResult.prodName}
                 </div>
                 <div style={{ fontSize: 16, fontWeight: 800, marginTop: 2 }}>
@@ -297,7 +297,7 @@ export default function ShopLookModal({
               padding: 16,
               borderRadius: 16,
               background: cardBg,
-              border: '1.5px solid #ec4899',
+              border: '1.5px solid #B76673',
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
@@ -369,8 +369,8 @@ export default function ShopLookModal({
                     style={{
                       padding: '4px 10px',
                       borderRadius: 999,
-                      border: `1px solid ${adaptGender === 'none' ? '#7945ff' : borderCol}`,
-                      background: adaptGender === 'none' ? '#7945ff' : 'transparent',
+                      border: `1px solid ${adaptGender === 'none' ? '#C87A86' : borderCol}`,
+                      background: adaptGender === 'none' ? '#C87A86' : 'transparent',
                       color: adaptGender === 'none' ? '#fff' : textMain,
                       fontSize: 11.5,
                       fontWeight: 700,
@@ -385,8 +385,8 @@ export default function ShopLookModal({
                     style={{
                       padding: '4px 10px',
                       borderRadius: 999,
-                      border: `1px solid ${adaptGender !== 'none' ? '#7945ff' : borderCol}`,
-                      background: adaptGender !== 'none' ? '#7945ff' : 'transparent',
+                      border: `1px solid ${adaptGender !== 'none' ? '#C87A86' : borderCol}`,
+                      background: adaptGender !== 'none' ? '#C87A86' : 'transparent',
                       color: adaptGender !== 'none' ? '#fff' : textMain,
                       fontSize: 11.5,
                       fontWeight: 700,
@@ -413,7 +413,7 @@ export default function ShopLookModal({
                           style={{
                             padding: '6px 12px',
                             borderRadius: 10,
-                            background: '#cb11ab',
+                            background: '#C87A86',
                             color: '#fff',
                             fontWeight: 700,
                             fontSize: 12.5,
@@ -452,7 +452,7 @@ export default function ShopLookModal({
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
                       <div>
-                        <span style={{ fontSize: 11.5, fontWeight: 800, color: '#7945ff', textTransform: 'uppercase' }}>
+                        <span style={{ fontSize: 11.5, fontWeight: 800, color: '#C87A86', textTransform: 'uppercase' }}>
                           {slotLabel}
                         </span>
                         <div style={{ fontSize: 15.5, fontWeight: 800 }}>{entry.label}</div>
@@ -472,7 +472,7 @@ export default function ShopLookModal({
                               slotLabel
                             )
                           }
-                          style={{ fontSize: 12.5, padding: '6px 12px', fontWeight: 700, borderColor: 'rgba(121,69,255,0.4)' }}
+                          style={{ fontSize: 12.5, padding: '6px 12px', fontWeight: 700, borderColor: 'rgba(200, 122, 134,0.4)' }}
                         >
                           {checkingProdKey === `slot-${idx}` ? '⏳ Проверяю...' : '🔎 К шкафу?'}
                         </Button>
@@ -484,7 +484,7 @@ export default function ShopLookModal({
                               fontSize: 12.5,
                               padding: '6px 12px',
                               fontWeight: 700,
-                              background: 'linear-gradient(135deg, #7945ff, #ec4899)',
+                              background: '#C87A86',
                             }}
                           >
                             {tryOnKey === `slot-${idx}` ? '⏳ Примеряю...' : '👗 Примерить'}
@@ -546,7 +546,7 @@ export default function ShopLookModal({
                                   {prod.name}
                                 </div>
                                 {prod.price_rub && (
-                                  <div style={{ fontSize: 14, fontWeight: 800, color: '#cb11ab' }}>
+                                  <div style={{ fontSize: 14, fontWeight: 800, color: '#C87A86' }}>
                                     {Number(prod.price_rub).toLocaleString('ru-RU')} ₽
                                   </div>
                                 )}
@@ -580,7 +580,7 @@ export default function ShopLookModal({
                                     padding: '6px 6px',
                                     borderRadius: 9,
                                     border: 'none',
-                                    background: 'linear-gradient(135deg, #7945ff, #ec4899)',
+                                    background: '#C87A86',
                                     color: '#fff',
                                     fontSize: 11.5,
                                     fontWeight: 700,
@@ -606,7 +606,7 @@ export default function ShopLookModal({
                           style={{
                             padding: '7px 14px',
                             borderRadius: 10,
-                            background: '#cb11ab',
+                            background: '#C87A86',
                             color: '#fff',
                             fontWeight: 700,
                             fontSize: 12.5,

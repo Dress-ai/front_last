@@ -24,7 +24,7 @@ export default function GeneratedOutfitsList({
         isDark
           ? {
               background:
-                'linear-gradient(180deg, rgba(121,69,255,0.24) 0%, rgba(58,65,82,0.98) 100%)'
+                'rgba(200, 122, 134, 0.12) 0%, rgba(58,65,82,0.98) 100%)'
             }
           : undefined
       }
@@ -57,7 +57,7 @@ export default function GeneratedOutfitsList({
         {outfits.length > 0 ? (
           <div
             style={{
-              color: isDark ? 'rgba(230,228,245,0.9)' : '#5C4A7A',
+              color: isDark ? 'rgba(230,228,245,0.9)' : '#7B6B70',
               marginBottom: 18,
               fontSize: 13
             }}
@@ -67,7 +67,7 @@ export default function GeneratedOutfitsList({
         ) : (
           <div
             style={{
-              color: isDark ? 'rgba(230,228,245,0.9)' : '#5C4A7A',
+              color: isDark ? 'rgba(230,228,245,0.9)' : '#7B6B70',
               margin: '24px 0',
               textAlign: 'center',
               fontSize: 14
@@ -90,20 +90,20 @@ export default function GeneratedOutfitsList({
               const score = outfit.confidence ? Math.round(outfit.confidence * 100) : null
               const scoreBg =
                 score === null
-                  ? 'rgba(121,69,255,0.12)'
+                  ? 'rgba(200, 122, 134,0.12)'
                   : score >= 75
                   ? 'rgba(16, 185, 129, 0.16)'
                   : score >= 55
                   ? 'rgba(245, 158, 11, 0.16)'
-                  : 'rgba(121, 69, 255, 0.14)'
+                  : 'rgba(200, 122, 134, 0.14)'
               const scoreText =
                 score === null
-                  ? '#7945ff'
+                  ? '#C87A86'
                   : score >= 75
                   ? isDark ? '#34d399' : '#059669'
                   : score >= 55
                   ? isDark ? '#fbbf24' : '#b45309'
-                  : isDark ? '#c4b5fd' : '#6d28d9'
+                  : isDark ? '#c4b5fd' : '#A95C69'
 
               const palette = extractColorPalette(outfit.outfit || [])
 
@@ -117,7 +117,7 @@ export default function GeneratedOutfitsList({
                     background: isDark ? 'rgba(255,255,255,0.04)' : '#ffffff',
                     cursor: 'pointer',
                     transition: 'transform 0.2s ease, box-shadow 0.2s ease',
-                    border: `1px solid ${isDark ? 'rgba(255,255,255,0.1)' : 'rgba(121,69,255,0.12)'}`,
+                    border: `1px solid ${isDark ? 'rgba(255,255,255,0.1)' : 'rgba(200, 122, 134,0.12)'}`,
                     boxShadow: isDark ? '0 8px 24px rgba(0,0,0,0.28)' : '0 8px 22px rgba(78,59,123,0.08)',
                     display: 'flex',
                     flexDirection: 'column',
@@ -127,7 +127,7 @@ export default function GeneratedOutfitsList({
                     e.currentTarget.style.transform = 'translateY(-4px)'
                     e.currentTarget.style.boxShadow = isDark
                       ? '0 14px 32px rgba(0,0,0,0.45)'
-                      : '0 14px 28px rgba(121,69,255,0.18)'
+                      : '0 14px 28px rgba(200, 122, 134,0.18)'
                   }}
                   onMouseLeave={(e) => {
                     e.currentTarget.style.transform = 'translateY(0)'

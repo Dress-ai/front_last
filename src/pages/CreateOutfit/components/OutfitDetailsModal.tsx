@@ -109,7 +109,7 @@ export default function OutfitDetailsModal({
   if (!outfit || outfitIndex === null) return null
 
   const score = outfit.confidence ? outfit.confidence * 100 : 75
-  const scoreColor = score >= 75 ? '#10B981' : score >= 55 ? '#F59E0B' : '#7945ff'
+  const scoreColor = score >= 75 ? '#10B981' : score >= 55 ? '#F59E0B' : '#C87A86'
   const palette = extractColorPalette(outfit.outfit || [])
   const displayTitle = outfit.name && outfit.name !== 'Образ' ? outfit.name : `Образ #${outfitIndex + 1}`
 
@@ -430,7 +430,7 @@ export default function OutfitDetailsModal({
               style={{
                 padding: '10px 14px',
                 borderRadius: 12,
-                background: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(121,69,255,0.06)',
+                background: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(200, 122, 134,0.06)',
                 fontSize: 13,
                 lineHeight: 1.5,
               }}
@@ -445,8 +445,8 @@ export default function OutfitDetailsModal({
           style={{
             borderRadius: 16,
             padding: 14,
-            background: isDark ? 'rgba(121, 69, 255, 0.08)' : 'rgba(121, 69, 255, 0.05)',
-            border: `1px solid ${isDark ? 'rgba(121, 69, 255, 0.28)' : 'rgba(121, 69, 255, 0.2)'}`,
+            background: isDark ? 'rgba(200, 122, 134, 0.08)' : 'rgba(200, 122, 134, 0.05)',
+            border: `1px solid ${isDark ? 'rgba(200, 122, 134, 0.28)' : 'rgba(200, 122, 134, 0.2)'}`,
             display: 'flex',
             flexDirection: 'column',
             gap: 12,
@@ -460,12 +460,12 @@ export default function OutfitDetailsModal({
                   height: 64,
                   borderRadius: 10,
                   overflow: 'hidden',
-                  background: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(121,69,255,0.1)',
+                  background: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(200, 122, 134,0.1)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   flexShrink: 0,
-                  border: `1.5px solid ${isDark ? 'rgba(168,85,247,0.45)' : 'rgba(121,69,255,0.35)'}`,
+                  border: `1.5px solid ${isDark ? 'rgba(217, 141, 153,0.45)' : 'rgba(200, 122, 134,0.35)'}`,
                 }}
               >
                 <img
@@ -506,12 +506,12 @@ export default function OutfitDetailsModal({
                           fontWeight: 600,
                           cursor: 'pointer',
                           border: active
-                            ? '1.5px solid #7945ff'
-                            : `1px solid ${isDark ? 'rgba(255,255,255,0.18)' : 'rgba(121,69,255,0.22)'}`,
+                            ? '1.5px solid #C87A86'
+                            : `1px solid ${isDark ? 'rgba(255,255,255,0.18)' : 'rgba(200, 122, 134,0.22)'}`,
                           background: active
                             ? isDark
-                              ? 'rgba(121,69,255,0.3)'
-                              : 'rgba(121,69,255,0.14)'
+                              ? 'rgba(200, 122, 134,0.3)'
+                              : 'rgba(200, 122, 134,0.14)'
                             : 'transparent',
                           color: 'inherit',
                         }}
@@ -538,13 +538,13 @@ export default function OutfitDetailsModal({
                       cursor: 'pointer',
                       border:
                         avatarMode === 'custom'
-                          ? '1.5px solid #7945ff'
-                          : `1px solid ${isDark ? 'rgba(255,255,255,0.18)' : 'rgba(121,69,255,0.22)'}`,
+                          ? '1.5px solid #C87A86'
+                          : `1px solid ${isDark ? 'rgba(255,255,255,0.18)' : 'rgba(200, 122, 134,0.22)'}`,
                       background:
                         avatarMode === 'custom'
                           ? isDark
-                            ? 'rgba(121,69,255,0.3)'
-                            : 'rgba(121,69,255,0.14)'
+                            ? 'rgba(200, 122, 134,0.3)'
+                            : 'rgba(200, 122, 134,0.14)'
                           : 'transparent',
                       color: 'inherit',
                     }}
@@ -587,7 +587,7 @@ export default function OutfitDetailsModal({
                 onClick={handleVirtualTryOn}
                 disabled={tryOnLoading}
                 style={{
-                  background: 'linear-gradient(135deg, #7945ff 0%, #a855f7 100%)',
+                  background: '#C87A86',
                   color: '#fff',
                   fontSize: 13,
                 }}

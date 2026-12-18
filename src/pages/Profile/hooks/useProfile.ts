@@ -58,7 +58,7 @@ export function useProfile({ user, isAuthenticated, refreshUser, logout }: UsePr
     if (!user?.id || !isAuthenticated) return
 
     try {
-      const response = await apiRequest(`${USER_ENDPOINTS.profiles}?user=${user.id}`, {
+      const response = await apiRequest(`${USER_ENDPOINTS.profileList}?user=${user.id}`, {
         method: 'GET'
       })
 
@@ -86,7 +86,11 @@ export function useProfile({ user, isAuthenticated, refreshUser, logout }: UsePr
             height: userProfile.size_preferences?.height ?? 170,
             religion: userProfile.religion || '',
             region: userProfile.bio || '',
-            styles: userProfile.style_preferences || []
+            styles: Array.isArray(userProfile.style_preferences)
+              ? userProfile.style_preferences
+              : Array.isArray(userProfile.style_preferences?.styles)
+                ? userProfile.style_preferences.styles
+                : []
           }
 
           setProfileData(loadedData)
@@ -208,7 +212,7 @@ export function useProfile({ user, isAuthenticated, refreshUser, logout }: UsePr
     setLoading(true)
 
     try {
-      const profileListRes = await apiRequest(`${USER_ENDPOINTS.profiles}?user=${user.id}`, {
+      const profileListRes = await apiRequest(`${USER_ENDPOINTS.profileList}?user=${user.id}`, {
         method: 'GET'
       })
       const profileListData = await profileListRes.json()

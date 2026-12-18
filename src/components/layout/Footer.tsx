@@ -25,6 +25,9 @@ export default function Footer() {
             fontSize: 13,
           }}
         >
+          <Link to="/pricing" style={{ color: 'inherit', opacity: 0.78, textDecoration: 'none' }}>
+            Тарифы
+          </Link>
           <Link to="/terms" style={{ color: 'inherit', opacity: 0.78, textDecoration: 'none' }}>
             Условия использования
           </Link>

@@ -11,7 +11,7 @@ export default function InfoField({ label, value, isDark }: InfoFieldProps) {
         padding: '11px 14px',
         borderRadius: 14,
         background: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(248,247,252,0.7)',
-        border: `1px solid ${isDark ? 'rgba(255,255,255,0.08)' : 'rgba(121,69,255,0.12)'}`
+        border: `1px solid ${isDark ? 'rgba(255,255,255,0.08)' : 'rgba(200, 122, 134,0.12)'}`
       }}
     >
       <div

@@ -105,7 +105,7 @@ export async function exportOutfitStory916(options: {
   showcase.style.borderRadius = '28px'
   showcase.style.padding = '20px'
   showcase.style.background = isDark ? 'rgba(255,255,255,0.05)' : 'rgba(255,255,255,0.88)'
-  showcase.style.border = `1px solid ${isDark ? 'rgba(255,255,255,0.1)' : 'rgba(121,69,255,0.14)'}`
+  showcase.style.border = `1px solid ${isDark ? 'rgba(255,255,255,0.1)' : 'rgba(200, 122, 134,0.14)'}`
   showcase.style.display = 'flex'
   showcase.style.alignItems = 'center'
   showcase.style.justifyContent = 'center'
@@ -189,7 +189,7 @@ export async function exportOutfitStory916(options: {
   footer.style.justifyContent = 'space-between'
   footer.style.alignItems = 'center'
   footer.style.paddingTop = '10px'
-  footer.style.borderTop = `1px solid ${isDark ? 'rgba(255,255,255,0.1)' : 'rgba(121,69,255,0.15)'}`
+  footer.style.borderTop = `1px solid ${isDark ? 'rgba(255,255,255,0.1)' : 'rgba(200, 122, 134,0.15)'}`
   footer.style.fontSize = '12px'
   footer.style.opacity = '0.65'
   footer.innerHTML = `<span>Собрано AI-стилистом</span><span style="font-weight:700;">dress-ai.ru</span>`
@@ -278,7 +278,7 @@ export async function renderOutfitCollageFile(options: {
     cell.style.justifyContent = 'center'
     cell.style.padding = '12px'
     cell.style.boxSizing = 'border-box'
-    cell.style.boxShadow = isDark ? 'none' : '0 6px 18px rgba(121,69,255,0.08)'
+    cell.style.boxShadow = isDark ? 'none' : '0 6px 18px rgba(200, 122, 134,0.08)'
     const img = document.createElement('img')
     img.src = it.src
     img.style.maxWidth = '100%'

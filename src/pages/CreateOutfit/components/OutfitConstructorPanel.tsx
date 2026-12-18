@@ -517,7 +517,7 @@ export default function OutfitConstructorPanel({
 
   const surfaceBg = isDark ? 'rgba(30, 32, 46, 0.92)' : '#FFFFFF'
   const tileBg = isDark ? 'rgba(255, 255, 255, 0.04)' : '#F8F7FC'
-  const borderColor = isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(124, 58, 237, 0.14)'
+  const borderColor = isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(200, 122, 134, 0.14)'
   const textColor = isDark ? '#F3F1FF' : '#1E1B2E'
   const mutedColor = isDark ? 'rgba(243, 241, 255, 0.62)' : 'rgba(30, 27, 46, 0.58)'
 
@@ -542,7 +542,7 @@ export default function OutfitConstructorPanel({
           border: `1px solid ${borderColor}`,
           boxShadow: isDark
             ? '0 10px 30px rgba(0,0,0,0.3)'
-            : '0 10px 30px rgba(124,58,237,0.06)',
+            : '0 10px 30px rgba(200, 122, 134,0.06)',
           display: 'flex',
           flexDirection: 'column',
           gap: 14,
@@ -563,8 +563,8 @@ export default function OutfitConstructorPanel({
               style={{
                 padding: '4px 10px',
                 borderRadius: 999,
-                background: isDark ? 'rgba(124,58,237,0.25)' : 'rgba(124,58,237,0.1)',
-                color: isDark ? '#DDD6FE' : '#6D28D9',
+                background: isDark ? 'rgba(200, 122, 134,0.25)' : 'rgba(200, 122, 134,0.1)',
+                color: isDark ? '#EADCE0' : '#A95C69',
                 fontSize: 12,
                 fontWeight: 800,
               }}
@@ -622,9 +622,9 @@ export default function OutfitConstructorPanel({
                 style={{
                   padding: '6px 11px',
                   borderRadius: 999,
-                  border: active ? '1.5px solid #7C3AED' : `1px solid ${borderColor}`,
+                  border: active ? '1.5px solid #C87A86' : `1px solid ${borderColor}`,
                   background: active
-                    ? 'linear-gradient(135deg, #7C3AED, #A855F7)'
+                    ? '#C87A86'
                     : tileBg,
                   color: active ? '#FFFFFF' : textColor,
                   fontSize: 12,
@@ -693,11 +693,11 @@ export default function OutfitConstructorPanel({
                   style={{
                     padding: 8,
                     borderRadius: 14,
-                    border: isPicked ? '2px solid #7C3AED' : `1px solid ${borderColor}`,
+                    border: isPicked ? '2px solid #C87A86' : `1px solid ${borderColor}`,
                     background: isPicked
                       ? isDark
-                        ? 'rgba(124,58,237,0.22)'
-                        : 'rgba(124,58,237,0.08)'
+                        ? 'rgba(200, 122, 134,0.22)'
+                        : 'rgba(200, 122, 134,0.08)'
                       : tileBg,
                     cursor: 'pointer',
                     display: 'flex',
@@ -718,7 +718,7 @@ export default function OutfitConstructorPanel({
                         width: 20,
                         height: 20,
                         borderRadius: '50%',
-                        background: '#7C3AED',
+                        background: '#C87A86',
                         color: '#FFFFFF',
                         fontSize: 11,
                         fontWeight: 800,
@@ -797,7 +797,7 @@ export default function OutfitConstructorPanel({
           border: `1px solid ${borderColor}`,
           boxShadow: isDark
             ? '0 10px 30px rgba(0,0,0,0.3)'
-            : '0 10px 30px rgba(124,58,237,0.06)',
+            : '0 10px 30px rgba(200, 122, 134,0.06)',
           display: 'flex',
           flexDirection: 'column',
           gap: 16,
@@ -821,7 +821,7 @@ export default function OutfitConstructorPanel({
                       height: 16,
                       borderRadius: '50%',
                       background: c.hex,
-                      border: '2px solid rgba(124,58,237,0.25)',
+                      border: '2px solid rgba(200, 122, 134,0.25)',
                     }}
                   />
                 ))}
@@ -859,9 +859,9 @@ export default function OutfitConstructorPanel({
                   style={{
                     padding: '5px 10px',
                     borderRadius: 999,
-                    border: active ? '1.5px solid #7C3AED' : `1px solid ${borderColor}`,
-                    background: active ? 'rgba(124,58,237,0.14)' : 'transparent',
-                    color: active ? (isDark ? '#DDD6FE' : '#6D28D9') : mutedColor,
+                    border: active ? '1.5px solid #C87A86' : `1px solid ${borderColor}`,
+                    background: active ? 'rgba(200, 122, 134,0.14)' : 'transparent',
+                    color: active ? (isDark ? '#EADCE0' : '#A95C69') : mutedColor,
                     fontSize: 11.5,
                     fontWeight: 700,
                     cursor: 'pointer',
@@ -953,7 +953,7 @@ export default function OutfitConstructorPanel({
               onClick={handleRateOutfit}
               disabled={selectedItems.length < 2 || ratingLoading}
               style={{
-                background: 'linear-gradient(135deg, #6366F1, #8B5CF6)',
+                background: '#C87A86',
                 border: 'none',
                 color: '#FFFFFF',
                 fontWeight: 700,
@@ -969,7 +969,7 @@ export default function OutfitConstructorPanel({
               onClick={() => handleTryOn()}
               disabled={selectedItems.length === 0 || tryOnLoading}
               style={{
-                background: 'linear-gradient(135deg, #8B5CF6, #EC4899)',
+                background: '#C87A86',
                 border: 'none',
                 color: '#FFFFFF',
                 fontWeight: 700,
@@ -1015,9 +1015,9 @@ export default function OutfitConstructorPanel({
                     style={{
                       padding: '4px 9px',
                       borderRadius: 999,
-                      border: active ? '1.5px solid #7C3AED' : `1px solid ${borderColor}`,
-                      background: active ? 'rgba(124,58,237,0.16)' : 'transparent',
-                      color: active ? (isDark ? '#DDD6FE' : '#6D28D9') : textColor,
+                      border: active ? '1.5px solid #C87A86' : `1px solid ${borderColor}`,
+                      background: active ? 'rgba(200, 122, 134,0.16)' : 'transparent',
+                      color: active ? (isDark ? '#EADCE0' : '#A95C69') : textColor,
                       fontSize: 11,
                       fontWeight: 700,
                       cursor: 'pointer',
@@ -1084,7 +1084,7 @@ export default function OutfitConstructorPanel({
               variant="ghost"
               onClick={handleShareToFeed}
               disabled={selectedItems.length < 2 || sharingToFeed || sharedToFeed}
-              style={{ fontSize: 12.5, borderColor: 'rgba(121,69,255,0.4)' }}
+              style={{ fontSize: 12.5, borderColor: 'rgba(200, 122, 134,0.4)' }}
             >
               {sharingToFeed ? '⏳ Публикую...' : sharedToFeed ? '✓ В ленте' : '📤 В ленту'}
             </Button>
@@ -1132,7 +1132,7 @@ export default function OutfitConstructorPanel({
                 <a
                   href={tryOnImage}
                   download="dressai-constructor-tryon.png"
-                  style={{ fontSize: 12, fontWeight: 700, color: '#7C3AED', textDecoration: 'none' }}
+                  style={{ fontSize: 12, fontWeight: 700, color: '#C87A86', textDecoration: 'none' }}
                 >
                   📥 Скачать PNG
                 </a>
@@ -1217,7 +1217,7 @@ export default function OutfitConstructorPanel({
                             <span style={{ color: mutedColor }}>{label}</span>
                             <strong style={{ color: textColor }}>{val}/10</strong>
                           </div>
-                          <div style={{ height: 5, borderRadius: 4, background: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(124,58,237,0.12)', overflow: 'hidden' }}>
+                          <div style={{ height: 5, borderRadius: 4, background: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(200, 122, 134,0.12)', overflow: 'hidden' }}>
                             <div style={{ width: `${Math.min(100, val * 10)}%`, height: '100%', background: scoreColor(val), borderRadius: 4 }} />
                           </div>
                         </div>
@@ -1253,7 +1253,7 @@ export default function OutfitConstructorPanel({
                     style={{
                       padding: '9px 11px',
                       borderRadius: 10,
-                      background: isDark ? 'rgba(124,58,237,0.16)' : 'rgba(124,58,237,0.08)',
+                      background: isDark ? 'rgba(200, 122, 134,0.16)' : 'rgba(200, 122, 134,0.08)',
                       fontSize: 12.5,
                       lineHeight: 1.4,
                     }}

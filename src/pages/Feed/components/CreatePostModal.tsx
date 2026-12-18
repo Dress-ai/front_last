@@ -146,7 +146,7 @@ export default function CreatePostModal({
 
   const surfaceBg = isDark ? '#1e2130' : '#ffffff'
   const cardBg = isDark ? 'rgba(255,255,255,0.04)' : '#f8f7fc'
-  const borderCol = isDark ? 'rgba(255,255,255,0.12)' : 'rgba(121,69,255,0.18)'
+  const borderCol = isDark ? 'rgba(255,255,255,0.12)' : 'rgba(200, 122, 134,0.18)'
   const textMain = isDark ? '#f8fafc' : '#1e1b4b'
   const textMuted = isDark ? '#cbd5e1' : '#5b5675'
 
@@ -328,7 +328,7 @@ export default function CreatePostModal({
                 cursor: 'pointer',
                 fontWeight: 700,
                 fontSize: 13,
-                background: postType === 'photo_look' ? '#7945ff' : 'transparent',
+                background: postType === 'photo_look' ? '#C87A86' : 'transparent',
                 color: postType === 'photo_look' ? '#fff' : textMain,
               }}
             >
@@ -344,7 +344,7 @@ export default function CreatePostModal({
                 cursor: 'pointer',
                 fontWeight: 700,
                 fontSize: 13,
-                background: postType === 'battle' ? 'linear-gradient(135deg, #7945ff, #ec4899)' : 'transparent',
+                background: postType === 'battle' ? '#C87A86' : 'transparent',
                 color: postType === 'battle' ? '#fff' : textMain,
               }}
             >
@@ -440,8 +440,8 @@ export default function CreatePostModal({
             <div
               style={{
                 borderRadius: 14,
-                border: `1px solid ${hideFace ? '#7945ff' : borderCol}`,
-                background: hideFace ? 'rgba(121,69,255,0.12)' : cardBg,
+                border: `1px solid ${hideFace ? '#C87A86' : borderCol}`,
+                background: hideFace ? 'rgba(200, 122, 134,0.12)' : cardBg,
                 padding: '10px 14px',
                 display: 'flex',
                 flexDirection: 'column',
@@ -469,7 +469,7 @@ export default function CreatePostModal({
                     Размытие применяется прямо в браузере ДО отправки на сервер
                   </div>
                 </div>
-                <span style={{ fontWeight: 800, color: hideFace ? '#7945ff' : textMuted }}>
+                <span style={{ fontWeight: 800, color: hideFace ? '#C87A86' : textMuted }}>
                   {hideFace ? 'ВКЛ' : 'ВЫКЛ'}
                 </span>
               </button>
@@ -482,7 +482,7 @@ export default function CreatePostModal({
                     max={50}
                     value={faceCoverPct}
                     onChange={(e) => setFaceCoverPct(Number(e.target.value))}
-                    style={{ flex: 1, accentColor: '#7945ff' }}
+                    style={{ flex: 1, accentColor: '#C87A86' }}
                   />
                 </div>
               )}
@@ -521,8 +521,8 @@ export default function CreatePostModal({
                   style={{
                     padding: '5px 11px',
                     borderRadius: 999,
-                    border: `1px solid ${style === s ? '#7945ff' : borderCol}`,
-                    background: style === s ? '#7945ff' : cardBg,
+                    border: `1px solid ${style === s ? '#C87A86' : borderCol}`,
+                    background: style === s ? '#C87A86' : cardBg,
                     color: style === s ? '#fff' : textMain,
                     fontSize: 12,
                     fontWeight: 600,
@@ -543,8 +543,8 @@ export default function CreatePostModal({
                   style={{
                     padding: '5px 11px',
                     borderRadius: 999,
-                    border: `1px solid ${season === s ? '#7945ff' : borderCol}`,
-                    background: season === s ? '#7945ff' : cardBg,
+                    border: `1px solid ${season === s ? '#C87A86' : borderCol}`,
+                    background: season === s ? '#C87A86' : cardBg,
                     color: season === s ? '#fff' : textMain,
                     fontSize: 12,
                     fontWeight: 600,
@@ -563,8 +563,8 @@ export default function CreatePostModal({
                   style={{
                     padding: '5px 11px',
                     borderRadius: 999,
-                    border: `1px solid ${occasion === o ? '#7945ff' : borderCol}`,
-                    background: occasion === o ? '#7945ff' : cardBg,
+                    border: `1px solid ${occasion === o ? '#C87A86' : borderCol}`,
+                    background: occasion === o ? '#C87A86' : cardBg,
                     color: occasion === o ? '#fff' : textMain,
                     fontSize: 12,
                     fontWeight: 600,
@@ -624,7 +624,7 @@ export default function CreatePostModal({
               gap: 10,
               padding: 12,
               borderRadius: 14,
-              background: isDark ? 'rgba(121,69,255,0.08)' : 'rgba(121,69,255,0.05)',
+              background: isDark ? 'rgba(200, 122, 134,0.08)' : 'rgba(200, 122, 134,0.05)',
               border: `1px solid ${borderCol}`,
               cursor: 'pointer',
               fontSize: 12.5,
@@ -666,7 +666,7 @@ export default function CreatePostModal({
               onClick={handleSubmit}
               disabled={submitting}
               style={{
-                background: 'linear-gradient(135deg, #7945ff 0%, #ec4899 100%)',
+                background: '#C87A86',
                 fontWeight: 800,
                 minWidth: 190,
                 opacity: !rawFile || (postType === 'battle' && !rawFileB) || !publicConsent ? 0.6 : 1,

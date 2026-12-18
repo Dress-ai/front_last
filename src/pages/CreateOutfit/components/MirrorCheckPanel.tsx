@@ -178,7 +178,7 @@ export default function MirrorCheckPanel({ isDark, wardrobeItems = [], onOpenCon
           borderRadius: 16,
           padding: 18,
           background: isDark ? 'rgba(255,255,255,0.04)' : '#faf8ff',
-          border: `1px solid ${isDark ? 'rgba(255,255,255,0.1)' : 'rgba(121,69,255,0.18)'}`,
+          border: `1px solid ${isDark ? 'rgba(255,255,255,0.1)' : 'rgba(200, 122, 134,0.18)'}`,
           display: 'flex',
           flexDirection: 'column',
           gap: 14,
@@ -271,7 +271,7 @@ export default function MirrorCheckPanel({ isDark, wardrobeItems = [], onOpenCon
             style={{
               padding: '10px 12px',
               borderRadius: 10,
-              background: isDark ? 'rgba(121,69,255,0.16)' : 'rgba(121,69,255,0.09)',
+              background: isDark ? 'rgba(200, 122, 134,0.16)' : 'rgba(200, 122, 134,0.09)',
               fontSize: 13,
               lineHeight: 1.45,
             }}
@@ -290,7 +290,7 @@ export default function MirrorCheckPanel({ isDark, wardrobeItems = [], onOpenCon
         padding: 24,
         borderRadius: 20,
         background: isDark ? 'rgba(30, 28, 46, 0.85)' : '#ffffff',
-        border: `1px solid ${isDark ? 'rgba(255,255,255,0.1)' : 'rgba(121,69,255,0.14)'}`,
+        border: `1px solid ${isDark ? 'rgba(255,255,255,0.1)' : 'rgba(200, 122, 134,0.14)'}`,
         display: 'flex',
         flexDirection: 'column',
         gap: 18,
@@ -312,9 +312,9 @@ export default function MirrorCheckPanel({ isDark, wardrobeItems = [], onOpenCon
             style={{
               padding: '8px 14px',
               borderRadius: 12,
-              border: `1px solid ${isDark ? 'rgba(139,92,246,0.4)' : 'rgba(124,58,237,0.22)'}`,
-              background: isDark ? 'rgba(124,58,237,0.18)' : 'rgba(124,58,237,0.08)',
-              color: isDark ? '#DDD6FE' : '#6D28D9',
+              border: `1px solid ${isDark ? 'rgba(200, 122, 134,0.4)' : 'rgba(200, 122, 134,0.22)'}`,
+              background: isDark ? 'rgba(200, 122, 134,0.18)' : 'rgba(200, 122, 134,0.08)',
+              color: isDark ? '#EADCE0' : '#A95C69',
               cursor: 'pointer',
               fontSize: 12.5,
               fontWeight: 700,
@@ -328,7 +328,7 @@ export default function MirrorCheckPanel({ isDark, wardrobeItems = [], onOpenCon
             display: 'inline-flex',
             padding: 3,
             borderRadius: 12,
-            background: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(121,69,255,0.08)',
+            background: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(200, 122, 134,0.08)',
             gap: 4,
           }}
         >
@@ -346,7 +346,7 @@ export default function MirrorCheckPanel({ isDark, wardrobeItems = [], onOpenCon
               cursor: 'pointer',
               fontSize: 12.5,
               fontWeight: 700,
-              background: sourceMode === 'photo' ? '#7945ff' : 'transparent',
+              background: sourceMode === 'photo' ? '#C87A86' : 'transparent',
               color: sourceMode === 'photo' ? '#fff' : 'inherit',
             }}
           >
@@ -366,7 +366,7 @@ export default function MirrorCheckPanel({ isDark, wardrobeItems = [], onOpenCon
               cursor: 'pointer',
               fontSize: 12.5,
               fontWeight: 700,
-              background: sourceMode === 'wardrobe' ? '#7945ff' : 'transparent',
+              background: sourceMode === 'wardrobe' ? '#C87A86' : 'transparent',
               color: sourceMode === 'wardrobe' ? '#fff' : 'inherit',
             }}
           >
@@ -394,12 +394,12 @@ export default function MirrorCheckPanel({ isDark, wardrobeItems = [], onOpenCon
                 fontWeight: 600,
                 cursor: 'pointer',
                 border: active
-                  ? '1.5px solid #7945ff'
-                  : `1px solid ${isDark ? 'rgba(255,255,255,0.16)' : 'rgba(121,69,255,0.2)'}`,
+                  ? '1.5px solid #C87A86'
+                  : `1px solid ${isDark ? 'rgba(255,255,255,0.16)' : 'rgba(200, 122, 134,0.2)'}`,
                 background: active
                   ? isDark
-                    ? 'rgba(121,69,255,0.28)'
-                    : 'rgba(121,69,255,0.12)'
+                    ? 'rgba(200, 122, 134,0.28)'
+                    : 'rgba(200, 122, 134,0.12)'
                   : 'transparent',
                 color: 'inherit',
               }}
@@ -429,8 +429,8 @@ export default function MirrorCheckPanel({ isDark, wardrobeItems = [], onOpenCon
               onClick={() => inputRef.current?.click()}
               style={{
                 borderRadius: 16,
-                border: `2px dashed ${isDark ? 'rgba(168,85,247,0.4)' : 'rgba(121,69,255,0.3)'}`,
-                background: isDark ? 'rgba(121,69,255,0.06)' : 'rgba(121,69,255,0.04)',
+                border: `2px dashed ${isDark ? 'rgba(217, 141, 153,0.4)' : 'rgba(200, 122, 134,0.3)'}`,
+                background: isDark ? 'rgba(200, 122, 134,0.06)' : 'rgba(200, 122, 134,0.04)',
                 padding: preview ? 10 : 32,
                 textAlign: 'center',
                 cursor: 'pointer',
@@ -482,7 +482,7 @@ export default function MirrorCheckPanel({ isDark, wardrobeItems = [], onOpenCon
                     onClick={handleRatePhoto}
                     disabled={loading}
                     style={{
-                      background: 'linear-gradient(135deg, #7945ff 0%, #a855f7 100%)',
+                      background: '#C87A86',
                       color: '#fff',
                       padding: '10px 22px',
                       fontSize: 14,
@@ -515,7 +515,7 @@ export default function MirrorCheckPanel({ isDark, wardrobeItems = [], onOpenCon
                 onClick={handleRateCombo}
                 disabled={loading || selectedIds.length < 2}
                 style={{
-                  background: 'linear-gradient(135deg, #7945ff 0%, #a855f7 100%)',
+                  background: '#C87A86',
                   color: '#fff',
                   fontSize: 13,
                   fontWeight: 700,
@@ -561,12 +561,12 @@ export default function MirrorCheckPanel({ isDark, wardrobeItems = [], onOpenCon
                       alignItems: 'center',
                       gap: 5,
                       border: selected
-                        ? '2px solid #7945ff'
+                        ? '2px solid #C87A86'
                         : `1px solid ${isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.1)'}`,
                       background: selected
                         ? isDark
-                          ? 'rgba(121,69,255,0.22)'
-                          : 'rgba(121,69,255,0.1)'
+                          ? 'rgba(200, 122, 134,0.22)'
+                          : 'rgba(200, 122, 134,0.1)'
                         : isDark
                           ? 'rgba(255,255,255,0.03)'
                           : '#faf9ff',
@@ -583,7 +583,7 @@ export default function MirrorCheckPanel({ isDark, wardrobeItems = [], onOpenCon
                           width: 18,
                           height: 18,
                           borderRadius: '50%',
-                          background: '#7945ff',
+                          background: '#C87A86',
                           color: '#fff',
                           fontSize: 11,
                           fontWeight: 800,

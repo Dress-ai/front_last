@@ -73,7 +73,7 @@ export default function DayOutfitModal({
 
   const surfaceBg = isDark ? '#1F2333' : '#FFFFFF'
   const sectionBg = isDark ? 'rgba(255,255,255,0.04)' : '#F8F7FC'
-  const borderColor = isDark ? 'rgba(255,255,255,0.1)' : 'rgba(124,58,237,0.14)'
+  const borderColor = isDark ? 'rgba(255,255,255,0.1)' : 'rgba(200, 122, 134,0.14)'
   const textColor = isDark ? '#F3F1FF' : '#1E1B2E'
   const mutedColor = isDark ? 'rgba(243,241,255,0.62)' : 'rgba(30,27,46,0.58)'
 
@@ -120,8 +120,8 @@ export default function DayOutfitModal({
           style={{
             padding: '18px 24px',
             background: isDark
-              ? 'linear-gradient(135deg, rgba(124,58,237,0.24), rgba(236,72,153,0.14))'
-              : 'linear-gradient(135deg, rgba(124,58,237,0.09), rgba(236,72,153,0.06))',
+              ? 'rgba(200, 122, 134, 0.12), rgba(183, 102, 115,0.14))'
+              : 'rgba(200, 122, 134, 0.12), rgba(183, 102, 115,0.06))',
             borderBottom: `1px solid ${borderColor}`,
             display: 'flex',
             alignItems: 'center',
@@ -139,8 +139,8 @@ export default function DayOutfitModal({
                   style={{
                     padding: '3px 9px',
                     borderRadius: 999,
-                    background: isDark ? 'rgba(124,58,237,0.28)' : 'rgba(124,58,237,0.12)',
-                    color: isDark ? '#DDD6FE' : '#6D28D9',
+                    background: isDark ? 'rgba(200, 122, 134,0.28)' : 'rgba(200, 122, 134,0.12)',
+                    color: isDark ? '#EADCE0' : '#A95C69',
                     fontSize: 11.5,
                     fontWeight: 700,
                   }}
@@ -215,7 +215,7 @@ export default function DayOutfitModal({
                     fontWeight: 800,
                     textTransform: 'uppercase',
                     letterSpacing: 0.7,
-                    color: '#7C3AED',
+                    color: '#C87A86',
                     marginBottom: 10,
                   }}
                 >
@@ -269,9 +269,9 @@ export default function DayOutfitModal({
                   padding: 14,
                   borderRadius: 16,
                   background: isDark
-                    ? 'linear-gradient(135deg, rgba(99,102,241,0.16), rgba(139,92,246,0.1))'
-                    : 'linear-gradient(135deg, rgba(99,102,241,0.08), rgba(236,72,153,0.05))',
-                  border: `1px solid ${isDark ? 'rgba(139,92,246,0.28)' : 'rgba(124,58,237,0.16)'}`,
+                    ? 'rgba(200, 122, 134, 0.12), rgba(200, 122, 134,0.1))'
+                    : 'rgba(200, 122, 134, 0.12), rgba(183, 102, 115,0.05))',
+                  border: `1px solid ${isDark ? 'rgba(200, 122, 134,0.28)' : 'rgba(200, 122, 134,0.16)'}`,
                 }}
               >
                 {loadingWeather ? (
@@ -321,7 +321,7 @@ export default function DayOutfitModal({
                             border: `1px solid ${borderColor}`,
                             fontSize: 11.5,
                             fontWeight: 700,
-                            color: '#7C3AED',
+                            color: '#C87A86',
                           }}
                         >
                           Стиль:{' '}
@@ -379,7 +379,7 @@ export default function DayOutfitModal({
                       fontWeight: 800,
                       textTransform: 'uppercase',
                       letterSpacing: 0.7,
-                      color: '#7C3AED',
+                      color: '#C87A86',
                     }}
                   >
                     Тип мероприятия
@@ -417,10 +417,10 @@ export default function DayOutfitModal({
                             padding: '5px 10px',
                             borderRadius: 999,
                             border: isSelected
-                              ? '1.5px solid #7C3AED'
+                              ? '1.5px solid #C87A86'
                               : `1px solid ${borderColor}`,
                             background: isSelected
-                              ? 'linear-gradient(135deg, #7C3AED, #A855F7)'
+                              ? '#C87A86'
                               : sectionBg,
                             color: isSelected ? '#FFFFFF' : textColor,
                             fontSize: 12,
@@ -447,7 +447,7 @@ export default function DayOutfitModal({
                       fontWeight: 800,
                       textTransform: 'uppercase',
                       letterSpacing: 0.7,
-                      color: '#7C3AED',
+                      color: '#C87A86',
                     }}
                   >
                     Образ из избранного{' '}
@@ -474,12 +474,12 @@ export default function DayOutfitModal({
                               padding: 12,
                               borderRadius: 14,
                               border: isPicked
-                                ? '2px solid #7C3AED'
+                                ? '2px solid #C87A86'
                                 : `1px solid ${borderColor}`,
                               background: isPicked
                                 ? isDark
-                                  ? 'rgba(124,58,237,0.2)'
-                                  : 'rgba(124,58,237,0.07)'
+                                  ? 'rgba(200, 122, 134,0.2)'
+                                  : 'rgba(200, 122, 134,0.07)'
                                 : sectionBg,
                               cursor: 'pointer',
                               position: 'relative',
@@ -495,7 +495,7 @@ export default function DayOutfitModal({
                                   width: 22,
                                   height: 22,
                                   borderRadius: '50%',
-                                  background: '#7C3AED',
+                                  background: '#C87A86',
                                   color: '#FFFFFF',
                                   fontSize: 12,
                                   fontWeight: 800,
@@ -650,7 +650,7 @@ export default function DayOutfitModal({
                             width: 44,
                             height: 44,
                             borderRadius: 12,
-                            background: isDark ? 'rgba(124,58,237,0.22)' : 'rgba(124,58,237,0.1)',
+                            background: isDark ? 'rgba(200, 122, 134,0.22)' : 'rgba(200, 122, 134,0.1)',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
@@ -679,8 +679,8 @@ export default function DayOutfitModal({
                           padding: '8px 13px',
                           borderRadius: 10,
                           border: `1px solid ${borderColor}`,
-                          background: isDark ? 'rgba(124,58,237,0.25)' : '#FFFFFF',
-                          color: isDark ? '#DDD6FE' : '#6D28D9',
+                          background: isDark ? 'rgba(200, 122, 134,0.25)' : '#FFFFFF',
+                          color: isDark ? '#EADCE0' : '#A95C69',
                           fontSize: 12.5,
                           fontWeight: 700,
                           cursor: 'pointer',
@@ -754,7 +754,7 @@ export default function DayOutfitModal({
                   type="submit"
                   disabled={!eventType}
                   style={{
-                    background: 'linear-gradient(135deg, #7C3AED, #A855F7)',
+                    background: '#C87A86',
                     border: 'none',
                     color: '#FFFFFF',
                     fontWeight: 700,

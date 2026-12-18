@@ -74,7 +74,7 @@ export default function OAuthCallback() {
             alignItems: 'center',
             justifyContent: 'center',
             minHeight: '100vh',
-            background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)'
+            background: '#C87A86'
         }}>
             <div style={{
                 textAlign: 'center',

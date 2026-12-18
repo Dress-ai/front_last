@@ -46,7 +46,7 @@ export default function CategoryTabs({
           padding: 5,
           borderRadius: 16,
           background: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(255,255,255,0.85)',
-          border: `1px solid ${isDark ? 'rgba(255,255,255,0.1)' : 'rgba(121,69,255,0.16)'}`,
+          border: `1px solid ${isDark ? 'rgba(255,255,255,0.1)' : 'rgba(200, 122, 134,0.16)'}`,
           boxShadow: isDark ? 'none' : '0 4px 14px rgba(78,59,123,0.06)',
           gap: 6,
         }}
@@ -69,14 +69,14 @@ export default function CategoryTabs({
                 alignItems: 'center',
                 gap: 8,
                 background: active
-                  ? 'linear-gradient(135deg, #7945ff 0%, #9333ea 100%)'
+                  ? '#C87A86'
                   : 'transparent',
                 color: active
                   ? '#ffffff'
                   : isDark
                     ? 'rgba(255,255,255,0.75)'
                     : '#4b4566',
-                boxShadow: active ? '0 6px 16px rgba(121,69,255,0.28)' : 'none',
+                boxShadow: active ? '0 6px 16px rgba(200, 122, 134,0.28)' : 'none',
                 transition: 'all 0.18s ease',
               }}
             >
@@ -92,8 +92,8 @@ export default function CategoryTabs({
                     ? 'rgba(255,255,255,0.22)'
                     : isDark
                       ? 'rgba(255,255,255,0.1)'
-                      : 'rgba(121,69,255,0.1)',
-                  color: active ? '#fff' : isDark ? '#e2e8f0' : '#7945ff',
+                      : 'rgba(200, 122, 134,0.1)',
+                  color: active ? '#fff' : isDark ? '#e2e8f0' : '#C87A86',
                 }}
               >
                 {tab.count}

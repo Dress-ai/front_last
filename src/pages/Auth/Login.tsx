@@ -30,8 +30,13 @@ export default function Login() {
 
   const telegramBotName = import.meta.env.VITE_TELEGRAM_BOT_NAME || "dressairubot"
 
-  // Новые состояния для верификации
-  const [step, setStep] = useState<'login' | 'verify'>('login')
+  // Новые состояния для верификации и сброса пароля
+  const [step, setStep] = useState<'login' | 'verify' | 'forgot'>('login')
+  const [resetStage, setResetStage] = useState<'email' | 'confirm'>('email')
+  const [resetEmail, setResetEmail] = useState('')
+  const [resetCode, setResetCode] = useState('')
+  const [resetNewPass, setResetNewPass] = useState('')
+  const [resetNewPassConfirm, setResetNewPassConfirm] = useState('')
   const [emailForVerification, setEmailForVerification] = useState('')
   const [verificationCode, setVerificationCode] = useState('')
   const [resendTimer, setResendTimer] = useState(0)
@@ -256,6 +261,138 @@ export default function Login() {
     )
   }
 
+  if (step === 'forgot') {
+    const handleRequestReset = async (e: React.FormEvent) => {
+      e.preventDefault()
+      setLoading(true)
+      try {
+        const res = await fetch(`${API_URL}/api/auth/password-reset/request/`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: resetEmail.trim() }),
+        })
+        const data = await res.json()
+        if (!res.ok) {
+          setSnackbar({ open: true, message: data.error || 'Ошибка запроса', type: 'error' })
+        } else {
+          setResetStage('confirm')
+          setSnackbar({ open: true, message: data.message || 'Код отправлен на email', type: 'success' })
+        }
+      } catch {
+        setSnackbar({ open: true, message: 'Ошибка соединения с сервером', type: 'error' })
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    const handleConfirmReset = async (e: React.FormEvent) => {
+      e.preventDefault()
+      setLoading(true)
+      try {
+        const res = await fetch(`${API_URL}/api/auth/password-reset/confirm/`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: resetEmail.trim(),
+            code: resetCode.trim(),
+            new_password: resetNewPass,
+            new_password_confirm: resetNewPassConfirm,
+          }),
+        })
+        const data = await res.json()
+        if (!res.ok) {
+          setSnackbar({ open: true, message: data.error || 'Не удалось обновить пароль', type: 'error' })
+        } else {
+          setSnackbar({ open: true, message: data.message || 'Пароль обновлён! Войдите снова.', type: 'success' })
+          setStep('login')
+          setResetStage('email')
+          setResetCode('')
+          setResetNewPass('')
+          setResetNewPassConfirm('')
+        }
+      } catch {
+        setSnackbar({ open: true, message: 'Ошибка соединения с сервером', type: 'error' })
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    return (
+      <section style={{ maxWidth: 520, margin: '0 auto' }}>
+        <SectionHeader
+          title="Восстановление пароля"
+          subtitle={
+            resetStage === 'email'
+              ? 'Введите email от вашего аккаунта — мы отправим 6-значный код.'
+              : `Введите 6-значный код, отправленный на ${resetEmail}, и придумайте новый пароль.`
+          }
+        />
+        <Card>
+          <div style={{ padding: 24 }}>
+            {resetStage === 'email' ? (
+              <form onSubmit={handleRequestReset} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                <input
+                  type="email"
+                  required
+                  placeholder="example@mail.ru"
+                  value={resetEmail}
+                  onChange={(e) => setResetEmail(e.target.value)}
+                  style={{ padding: '14px 16px', borderRadius: 14, border: '1px solid var(--color-border)', background: 'var(--color-surface)', fontSize: 15 }}
+                />
+                <Button type="submit" size="lg" disabled={loading || !resetEmail.trim()}>
+                  {loading ? 'Отправляем...' : 'Отправить код'}
+                </Button>
+              </form>
+            ) : (
+              <form onSubmit={handleConfirmReset} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                <input
+                  type="text"
+                  required
+                  maxLength={6}
+                  placeholder="6-значный код из письма"
+                  value={resetCode}
+                  onChange={(e) => setResetCode(e.target.value)}
+                  style={{ padding: '14px 16px', borderRadius: 14, border: '1px solid var(--color-border)', background: 'var(--color-surface)', fontSize: 15 }}
+                />
+                <input
+                  type="password"
+                  required
+                  minLength={8}
+                  placeholder="Новый пароль (минимум 8 символов)"
+                  value={resetNewPass}
+                  onChange={(e) => setResetNewPass(e.target.value)}
+                  style={{ padding: '14px 16px', borderRadius: 14, border: '1px solid var(--color-border)', background: 'var(--color-surface)', fontSize: 15 }}
+                />
+                <input
+                  type="password"
+                  required
+                  minLength={8}
+                  placeholder="Повторите новый пароль"
+                  value={resetNewPassConfirm}
+                  onChange={(e) => setResetNewPassConfirm(e.target.value)}
+                  style={{ padding: '14px 16px', borderRadius: 14, border: '1px solid var(--color-border)', background: 'var(--color-surface)', fontSize: 15 }}
+                />
+                <Button type="submit" size="lg" disabled={loading}>
+                  {loading ? 'Сохраняем...' : 'Сменить пароль и выйти везде'}
+                </Button>
+              </form>
+            )}
+            <div style={{ textAlign: 'center', marginTop: 14 }}>
+              <button
+                type="button"
+                onClick={() => { setStep('login'); setResetStage('email') }}
+                style={{ background: 'none', border: 'none', color: 'var(--color-text-muted)', fontSize: 14, cursor: 'pointer' }}
+              >
+                ← Вернуться ко входу
+              </button>
+            </div>
+          </div>
+          <Snackbar open={snackbar.open} message={snackbar.message} type={snackbar.type} onClose={() => setSnackbar(s => ({ ...s, open: false }))} />
+        </Card>
+      </section>
+    )
+  }
+
   return (
     <section style={{ maxWidth: 640, margin: '0 auto' }}>
       <SectionHeader title="Вход" subtitle="Введите email или имя пользователя и пароль, чтобы продолжить." />
@@ -437,7 +574,13 @@ export default function Login() {
               <input type="checkbox" style={{ width: 18, height: 18, cursor: 'pointer' }} />
               <span style={{ fontSize: 15 }}>Запомнить меня</span>
             </label>
-            <a href="#" style={{ color: 'var(--color-accent)', fontSize: 15 }}>Забыли пароль?</a>
+            <button
+              type="button"
+              onClick={() => { setStep('forgot'); setResetStage('email') }}
+              style={{ background: 'none', border: 'none', padding: 0, color: 'var(--color-accent)', fontSize: 15, fontWeight: 600, cursor: 'pointer' }}
+            >
+              Забыли пароль?
+            </button>
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: 8, borderTop: '1px solid var(--color-border)' }}>
             <Button variant="ghost" onClick={() => navigate('/register')} disabled={loading}>

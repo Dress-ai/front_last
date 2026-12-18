@@ -108,7 +108,7 @@ export default function NotificationsBell() {
   }
 
   const surfaceBg = isDark ? '#1e2130' : '#ffffff'
-  const borderCol = isDark ? 'rgba(255,255,255,0.14)' : 'rgba(121,69,255,0.18)'
+  const borderCol = isDark ? 'rgba(255,255,255,0.14)' : 'rgba(200, 122, 134,0.18)'
   const textMain = isDark ? '#f8fafc' : '#1e1b4b'
   const textMuted = isDark ? '#cbd5e1' : '#5b5675'
 
@@ -124,11 +124,11 @@ export default function NotificationsBell() {
           width: 40,
           height: 40,
           borderRadius: 12,
-          border: `1px solid ${open ? '#7945ff' : 'var(--color-border)'}`,
+          border: `1px solid ${open ? '#C87A86' : 'var(--color-border)'}`,
           background: open
             ? isDark
-              ? 'rgba(121,69,255,0.2)'
-              : 'rgba(121,69,255,0.1)'
+              ? 'rgba(200, 122, 134,0.2)'
+              : 'rgba(200, 122, 134,0.1)'
             : isDark
               ? 'var(--color-surface)'
               : 'transparent',
@@ -154,14 +154,14 @@ export default function NotificationsBell() {
               height: 18,
               padding: '0 5px',
               borderRadius: 999,
-              background: 'linear-gradient(135deg, #ec4899, #ef4444)',
+              background: '#C87A86',
               color: '#fff',
               fontSize: 10.5,
               fontWeight: 800,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              boxShadow: '0 2px 6px rgba(236,72,153,0.45)',
+              boxShadow: '0 2px 6px rgba(183, 102, 115,0.45)',
             }}
           >
             {unreadCount > 99 ? '99+' : unreadCount}
@@ -204,7 +204,7 @@ export default function NotificationsBell() {
                 style={{
                   border: 'none',
                   background: 'transparent',
-                  color: '#7945ff',
+                  color: '#C87A86',
                   fontSize: 12,
                   fontWeight: 700,
                   cursor: 'pointer',
@@ -237,8 +237,8 @@ export default function NotificationsBell() {
                     background: n.is_read
                       ? 'transparent'
                       : isDark
-                        ? 'rgba(121,69,255,0.14)'
-                        : 'rgba(121,69,255,0.06)',
+                        ? 'rgba(200, 122, 134,0.14)'
+                        : 'rgba(200, 122, 134,0.06)',
                     color: textMain,
                     cursor: 'pointer',
                     display: 'flex',
@@ -249,7 +249,7 @@ export default function NotificationsBell() {
                   <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'center' }}>
                     <span style={{ fontWeight: 800, fontSize: 13 }}>{n.title}</span>
                     {!n.is_read && (
-                      <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#7945ff', flexShrink: 0 }} />
+                      <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#C87A86', flexShrink: 0 }} />
                     )}
                   </div>
                   <div style={{ fontSize: 12.5, color: textMuted, lineHeight: 1.35 }}>{n.message}</div>

@@ -17,7 +17,7 @@ function LegalLayout({
   const isDark = theme === 'dark'
 
   const surfaceBg = isDark ? 'rgba(30, 32, 46, 0.94)' : '#FFFFFF'
-  const borderColor = isDark ? 'rgba(255,255,255,0.1)' : 'rgba(124,58,237,0.14)'
+  const borderColor = isDark ? 'rgba(255,255,255,0.1)' : 'rgba(200, 122, 134,0.14)'
   const textColor = isDark ? '#F3F1FF' : '#1E1B2E'
   const mutedColor = isDark ? 'rgba(243,241,255,0.68)' : 'rgba(30,27,46,0.65)'
 
@@ -36,8 +36,8 @@ function LegalLayout({
           padding: '24px 28px',
           borderRadius: 22,
           background: isDark
-            ? 'linear-gradient(135deg, #2D1F5E 0%, #4C2A85 52%, #6B2158 100%)'
-            : 'linear-gradient(135deg, #6366F1 0%, #8B5CF6 48%, #EC4899 100%)',
+            ? '#2B1B20'
+            : '#C87A86',
           color: '#FFFFFF',
         }}
       >
@@ -92,10 +92,10 @@ function LegalLayout({
             color: mutedColor,
           }}
         >
-          <Link to="/terms" style={{ color: '#7C3AED', fontWeight: 600 }}>Условия использования</Link>
-          <Link to="/privacy" style={{ color: '#7C3AED', fontWeight: 600 }}>Политика обработки ПДн</Link>
-          <Link to="/recommendations" style={{ color: '#7C3AED', fontWeight: 600 }}>Правила рекомендаций</Link>
-          <Link to="/contacts" style={{ color: '#7C3AED', fontWeight: 600 }}>Контакты</Link>
+          <Link to="/terms" style={{ color: '#C87A86', fontWeight: 600 }}>Условия использования</Link>
+          <Link to="/privacy" style={{ color: '#C87A86', fontWeight: 600 }}>Политика обработки ПДн</Link>
+          <Link to="/recommendations" style={{ color: '#C87A86', fontWeight: 600 }}>Правила рекомендаций</Link>
+          <Link to="/contacts" style={{ color: '#C87A86', fontWeight: 600 }}>Контакты</Link>
         </div>
       </div>
     </section>
@@ -153,7 +153,7 @@ export function TermsPage() {
         <p style={{ margin: 0 }}>
           Рекомендации нейросети носят справочный характер. Пользователь вправе в любой момент
           прекратить использование сервиса и удалить учётную запись в разделе «Профиль → Конфиденциальность и согласия»
-          либо направив запрос по контактам на странице <Link to="/contacts" style={{ color: '#7C3AED' }}>«Контакты»</Link>.
+          либо направив запрос по контактам на странице <Link to="/contacts" style={{ color: '#C87A86' }}>«Контакты»</Link>.
         </p>
       </div>
     </LegalLayout>
@@ -171,7 +171,7 @@ export function PrivacyPage() {
         <p style={{ margin: 0 }}>
           Оператор: <code>[ЗАПОЛНИТЬ ДО ПУБЛИКАЦИИ: наименование юрлица / ФИО ИП, ИНН, ОГРН/ОГРНИП, юридический адрес]</code>.<br />
           Контакт для обращений субъектов ПДн: <strong>support@dress-ai.ru</strong> (и адрес, указанный на странице{' '}
-          <Link to="/contacts" style={{ color: '#7C3AED' }}>«Контакты»</Link>).<br />
+          <Link to="/contacts" style={{ color: '#C87A86' }}>«Контакты»</Link>).<br />
           Страна размещения основных баз данных: <code>[ЗАПОЛНИТЬ ДО ПУБЛИКАЦИИ И ПОДТВЕРДИТЬ ЛОКАЛИЗАЦИЮ В РФ]</code>.
         </p>
       </div>
@@ -272,7 +272,7 @@ export function ContactsPage() {
           <li><strong>Почтовый адрес для обращений:</strong> <code>[ЗАПОЛНИТЬ ДО ПУБЛИКАЦИИ]</code></li>
           <li><strong>Веб-сайт:</strong> https://dress-ai.ru</li>
           <li><strong>Электронная почта поддержки и обращений по ПДн:</strong>{' '}
-            <a href="mailto:support@dress-ai.ru" style={{ color: '#7C3AED', fontWeight: 700 }}>support@dress-ai.ru</a>
+            <a href="mailto:support@dress-ai.ru" style={{ color: '#C87A86', fontWeight: 700 }}>support@dress-ai.ru</a>
           </li>
         </ul>
       </div>

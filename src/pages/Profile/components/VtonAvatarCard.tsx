@@ -114,8 +114,8 @@ export default function VtonAvatarCard({ isDark }: VtonAvatarCardProps) {
               borderRadius: 12,
               overflow: 'hidden',
               flexShrink: 0,
-              border: `2px solid ${isDark ? 'rgba(168,85,247,0.45)' : 'rgba(121,69,255,0.35)'}`,
-              background: isDark ? 'rgba(255,255,255,0.06)' : '#f5f3ff',
+              border: `2px solid ${isDark ? 'rgba(217, 141, 153,0.45)' : 'rgba(200, 122, 134,0.35)'}`,
+              background: isDark ? 'rgba(255,255,255,0.06)' : '#FAF6F7',
             }}
           >
             <img
@@ -145,13 +145,13 @@ export default function VtonAvatarCard({ isDark }: VtonAvatarCardProps) {
                     cursor: 'pointer',
                     border:
                       mode === p.id
-                        ? '1.5px solid #7945ff'
+                        ? '1.5px solid #C87A86'
                         : `1px solid ${isDark ? 'rgba(255,255,255,0.16)' : 'rgba(0,0,0,0.14)'}`,
                     background:
                       mode === p.id
                         ? isDark
-                          ? 'rgba(121,69,255,0.28)'
-                          : 'rgba(121,69,255,0.12)'
+                          ? 'rgba(200, 122, 134,0.28)'
+                          : 'rgba(200, 122, 134,0.12)'
                         : 'transparent',
                     color: 'inherit',
                   }}

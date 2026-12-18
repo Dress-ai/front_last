@@ -203,8 +203,8 @@ export default function FavoriteOutfitsCard({
               padding: '28px 18px',
               textAlign: 'center',
               borderRadius: 14,
-              background: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(121,69,255,0.04)',
-              border: `1px dashed ${isDark ? 'rgba(255,255,255,0.14)' : 'rgba(121,69,255,0.22)'}`,
+              background: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(200, 122, 134,0.04)',
+              border: `1px dashed ${isDark ? 'rgba(255,255,255,0.14)' : 'rgba(200, 122, 134,0.22)'}`,
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
@@ -219,7 +219,7 @@ export default function FavoriteOutfitsCard({
             <Button
               onClick={() => navigate('/create')}
               style={{
-                background: 'linear-gradient(135deg, #7945ff 0%, #a855f7 100%)',
+                background: '#C87A86',
                 color: '#fff',
                 fontSize: 13,
                 fontWeight: 700,

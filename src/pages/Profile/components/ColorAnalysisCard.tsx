@@ -132,7 +132,7 @@ export default function ColorAnalysisCard({ isDark }: ColorAnalysisCardProps) {
               onClick={() => inputRef.current?.click()}
               disabled={loading}
               style={{
-                background: 'linear-gradient(135deg, #7945ff 0%, #ec4899 100%)',
+                background: '#C87A86',
                 color: '#fff',
                 fontSize: 13,
                 fontWeight: 700,
@@ -176,7 +176,7 @@ export default function ColorAnalysisCard({ isDark }: ColorAnalysisCardProps) {
               borderRadius: 14,
               padding: 16,
               background: isDark ? 'rgba(255,255,255,0.04)' : '#faf8ff',
-              border: `1px solid ${isDark ? 'rgba(255,255,255,0.1)' : 'rgba(121,69,255,0.16)'}`,
+              border: `1px solid ${isDark ? 'rgba(255,255,255,0.1)' : 'rgba(200, 122, 134,0.16)'}`,
               display: 'flex',
               flexDirection: 'column',
               gap: 12,
@@ -204,8 +204,8 @@ export default function ColorAnalysisCard({ isDark }: ColorAnalysisCardProps) {
                   borderRadius: 999,
                   fontSize: 11.5,
                   fontWeight: 600,
-                  background: isDark ? 'rgba(121,69,255,0.25)' : 'rgba(121,69,255,0.12)',
-                  color: isDark ? '#c4b5fd' : '#6d28d9',
+                  background: isDark ? 'rgba(200, 122, 134,0.25)' : 'rgba(200, 122, 134,0.12)',
+                  color: isDark ? '#c4b5fd' : '#A95C69',
                 }}
               >
                 Подтон: {colorProfile.undertone}

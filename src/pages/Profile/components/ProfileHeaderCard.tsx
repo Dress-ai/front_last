@@ -81,8 +81,8 @@ export default function ProfileHeaderCard({
     borderRadius: 999,
     fontSize: 12.5,
     fontWeight: 600,
-    background: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(121,69,255,0.08)',
-    border: `1px solid ${isDark ? 'rgba(255,255,255,0.12)' : 'rgba(121,69,255,0.16)'}`,
+    background: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(200, 122, 134,0.08)',
+    border: `1px solid ${isDark ? 'rgba(255,255,255,0.12)' : 'rgba(200, 122, 134,0.16)'}`,
     color: isDark ? 'var(--color-text-on-surface)' : 'var(--color-text)',
   }
 
@@ -90,7 +90,7 @@ export default function ProfileHeaderCard({
     padding: '12px 14px',
     borderRadius: 14,
     background: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(245, 242, 255, 0.85)',
-    border: `1px solid ${isDark ? 'rgba(255,255,255,0.08)' : 'rgba(121,69,255,0.12)'}`,
+    border: `1px solid ${isDark ? 'rgba(255,255,255,0.08)' : 'rgba(200, 122, 134,0.12)'}`,
     display: 'flex',
     flexDirection: 'column',
     gap: 2,
@@ -103,8 +103,8 @@ export default function ProfileHeaderCard({
         style={{
           height: 112,
           background: isDark
-            ? 'linear-gradient(125deg, #3b1d7a 0%, #6d28d9 48%, #9d174d 100%)'
-            : 'linear-gradient(125deg, #7945ff 0%, #a855f7 52%, #ec4899 100%)',
+            ? '#C87A86'
+            : '#C87A86',
           position: 'relative',
           padding: '16px 24px',
           display: 'flex',
@@ -172,9 +172,9 @@ export default function ProfileHeaderCard({
               borderRadius: '50%',
               overflow: 'hidden',
               border: `4px solid ${isDark ? '#1e1c2e' : '#ffffff'}`,
-              boxShadow: '0 10px 28px rgba(121,69,255,0.28)',
+              boxShadow: '0 10px 28px rgba(200, 122, 134,0.28)',
               flexShrink: 0,
-              background: isDark ? '#4c1d95' : '#ddd6fe',
+              background: isDark ? '#4c1d95' : '#EADCE0',
             }}
           >
             {hasAvatar ? (
@@ -195,7 +195,7 @@ export default function ProfileHeaderCard({
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  background: 'linear-gradient(135deg, #7945ff 0%, #a855f7 100%)',
+                  background: '#C87A86',
                   color: '#fff',
                   fontSize: 40,
                   fontWeight: 800,
@@ -264,8 +264,8 @@ export default function ProfileHeaderCard({
           style={{
             padding: '12px 14px',
             borderRadius: 14,
-            background: isDark ? 'rgba(121,69,255,0.1)' : 'rgba(121,69,255,0.06)',
-            border: `1px solid ${isDark ? 'rgba(121,69,255,0.25)' : 'rgba(121,69,255,0.15)'}`,
+            background: isDark ? 'rgba(200, 122, 134,0.1)' : 'rgba(200, 122, 134,0.06)',
+            border: `1px solid ${isDark ? 'rgba(200, 122, 134,0.25)' : 'rgba(200, 122, 134,0.15)'}`,
             display: 'flex',
             flexDirection: 'column',
             gap: 8,
@@ -273,7 +273,7 @@ export default function ProfileHeaderCard({
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 12.5 }}>
             <span style={{ fontWeight: 700 }}>🧬 Готовность AI-профиля стиля</span>
-            <span style={{ fontWeight: 800, color: readinessPct === 100 ? '#10B981' : '#7945ff' }}>
+            <span style={{ fontWeight: 800, color: readinessPct === 100 ? '#10B981' : '#C87A86' }}>
               {readinessPct}%
             </span>
           </div>
@@ -281,7 +281,7 @@ export default function ProfileHeaderCard({
             style={{
               height: 7,
               borderRadius: 999,
-              background: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(121,69,255,0.14)',
+              background: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(200, 122, 134,0.14)',
               overflow: 'hidden',
             }}
           >
@@ -292,8 +292,8 @@ export default function ProfileHeaderCard({
                 borderRadius: 999,
                 background:
                   readinessPct === 100
-                    ? 'linear-gradient(90deg, #10B981, #34D399)'
-                    : 'linear-gradient(90deg, #7945ff, #ec4899)',
+                    ? '#C87A86'
+                    : '#C87A86',
                 transition: 'width 0.35s ease',
               }}
             />
@@ -325,7 +325,7 @@ export default function ProfileHeaderCard({
             title="Открыть вишлист в гардеробе"
           >
             <span style={{ fontSize: 11.5, opacity: 0.7 }}>❤️ В вишлисте</span>
-            <span style={{ fontSize: 22, fontWeight: 800, color: '#ec4899' }}>{stats?.wishlistCount ?? 0}</span>
+            <span style={{ fontSize: 22, fontWeight: 800, color: '#B76673' }}>{stats?.wishlistCount ?? 0}</span>
           </div>
           <div style={kpiTileStyle}>
             <span style={{ fontSize: 11.5, opacity: 0.7 }}>

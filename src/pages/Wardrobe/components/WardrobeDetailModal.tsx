@@ -83,7 +83,7 @@ export default function WardrobeDetailModal({
       : item.category || ''
 
   const surfaceBg = isDark ? '#1e2130' : '#ffffff'
-  const borderCol = isDark ? 'rgba(255,255,255,0.12)' : 'rgba(121,69,255,0.16)'
+  const borderCol = isDark ? 'rgba(255,255,255,0.12)' : 'rgba(200, 122, 134,0.16)'
   const textMain = isDark ? '#f8fafc' : '#1e1b4b'
   const textMuted = isDark ? '#cbd5e1' : '#645c82'
 
@@ -125,8 +125,8 @@ export default function WardrobeDetailModal({
           style={{
             padding: '20px 24px 18px',
             background: isDark
-              ? 'linear-gradient(135deg, rgba(121,69,255,0.18) 0%, rgba(236,72,153,0.08) 100%)'
-              : 'linear-gradient(135deg, rgba(121,69,255,0.08) 0%, rgba(236,72,153,0.04) 100%)',
+              ? 'rgba(200, 122, 134, 0.12) 0%, rgba(183, 102, 115,0.08) 100%)'
+              : 'rgba(200, 122, 134, 0.12) 0%, rgba(183, 102, 115,0.04) 100%)',
             borderBottom: `1px solid ${borderCol}`,
             display: 'flex',
             alignItems: 'center',
@@ -135,7 +135,7 @@ export default function WardrobeDetailModal({
           }}
         >
           <div style={{ minWidth: 0 }}>
-            <div style={{ fontSize: 11.5, fontWeight: 800, textTransform: 'uppercase', letterSpacing: 0.7, color: '#7945ff' }}>
+            <div style={{ fontSize: 11.5, fontWeight: 800, textTransform: 'uppercase', letterSpacing: 0.7, color: '#C87A86' }}>
               Карточка вещи
             </div>
             <h2
@@ -185,8 +185,8 @@ export default function WardrobeDetailModal({
               alignItems: 'center',
               justifyContent: 'center',
               background: isDark
-                ? 'radial-gradient(circle at 50% 45%, rgba(121,69,255,0.16) 0%, rgba(255,255,255,0.03) 72%)'
-                : 'radial-gradient(circle at 50% 45%, rgba(121,69,255,0.08) 0%, #f8f7fc 72%)',
+                ? 'radial-gradient(circle at 50% 45%, rgba(200, 122, 134,0.16) 0%, rgba(255,255,255,0.03) 72%)'
+                : 'radial-gradient(circle at 50% 45%, rgba(200, 122, 134,0.08) 0%, #f8f7fc 72%)',
               border: `1px solid ${borderCol}`,
               borderRadius: 18,
               padding: 18,
@@ -242,8 +242,8 @@ export default function WardrobeDetailModal({
               style={{
                 padding: 16,
                 borderRadius: 18,
-                background: isDark ? 'rgba(121,69,255,0.09)' : 'rgba(121,69,255,0.04)',
-                border: `1px solid ${isDark ? 'rgba(121,69,255,0.28)' : 'rgba(121,69,255,0.18)'}`,
+                background: isDark ? 'rgba(200, 122, 134,0.09)' : 'rgba(200, 122, 134,0.04)',
+                border: `1px solid ${isDark ? 'rgba(200, 122, 134,0.28)' : 'rgba(200, 122, 134,0.18)'}`,
                 display: 'flex',
                 flexDirection: 'column',
                 gap: 12,
@@ -264,7 +264,7 @@ export default function WardrobeDetailModal({
                       width: 30,
                       height: 30,
                       borderRadius: 10,
-                      background: 'linear-gradient(135deg, #7945ff, #a855f7)',
+                      background: '#C87A86',
                       color: '#fff',
                       display: 'inline-flex',
                       alignItems: 'center',
@@ -325,7 +325,7 @@ export default function WardrobeDetailModal({
                             style={{
                               fontSize: 10.5,
                               fontWeight: 700,
-                              color: '#7945ff',
+                              color: '#C87A86',
                               textTransform: 'uppercase',
                               letterSpacing: 0.4,
                               marginBottom: 2,
@@ -363,7 +363,7 @@ export default function WardrobeDetailModal({
           {/* Характеристики (нажмите на любое поле, чтобы изменить) */}
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-              <span style={{ fontSize: 12, fontWeight: 800, textTransform: 'uppercase', letterSpacing: 0.6, color: '#7945ff' }}>
+              <span style={{ fontSize: 12, fontWeight: 800, textTransform: 'uppercase', letterSpacing: 0.6, color: '#C87A86' }}>
                 Характеристики
               </span>
               <span style={{ fontSize: 11.5, color: textMuted }}>
@@ -509,7 +509,7 @@ export default function WardrobeDetailModal({
                 fontSize: 14,
                 padding: '9px 24px',
                 fontWeight: 700,
-                background: 'linear-gradient(135deg, #7945ff 0%, #9333ea 100%)',
+                background: '#C87A86',
               }}
             >
               Готово

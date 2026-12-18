@@ -78,7 +78,7 @@ export default function RecreateLookModal({ post, isDark, onClose }: RecreateLoo
 
   const surfaceBg = isDark ? '#1e2130' : '#ffffff'
   const cardBg = isDark ? 'rgba(255,255,255,0.04)' : '#f8f7fc'
-  const borderCol = isDark ? 'rgba(255,255,255,0.12)' : 'rgba(121,69,255,0.18)'
+  const borderCol = isDark ? 'rgba(255,255,255,0.12)' : 'rgba(200, 122, 134,0.18)'
   const textMain = isDark ? '#f8fafc' : '#1e1b4b'
   const textMuted = isDark ? '#cbd5e1' : '#5b5675'
 
@@ -172,8 +172,8 @@ export default function RecreateLookModal({ post, isDark, onClose }: RecreateLoo
               style={{
                 padding: 16,
                 borderRadius: 16,
-                background: isDark ? 'rgba(121,69,255,0.14)' : 'rgba(121,69,255,0.08)',
-                border: '1.5px solid rgba(121,69,255,0.38)',
+                background: isDark ? 'rgba(200, 122, 134,0.14)' : 'rgba(200, 122, 134,0.08)',
+                border: '1.5px solid rgba(200, 122, 134,0.38)',
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
@@ -189,8 +189,8 @@ export default function RecreateLookModal({ post, isDark, onClose }: RecreateLoo
                       marginBottom: 6,
                       padding: '3px 10px',
                       borderRadius: 999,
-                      background: 'rgba(121,69,255,0.18)',
-                      color: isDark ? '#e9d5ff' : '#5b21b6',
+                      background: 'rgba(200, 122, 134,0.18)',
+                      color: isDark ? '#e9d5ff' : '#A95C69',
                       fontSize: 11.5,
                       fontWeight: 800,
                     }}
@@ -207,7 +207,7 @@ export default function RecreateLookModal({ post, isDark, onClose }: RecreateLoo
                 style={{
                   padding: '8px 14px',
                   borderRadius: 14,
-                  background: 'linear-gradient(135deg, #7945ff, #ec4899)',
+                  background: '#C87A86',
                   color: '#fff',
                   fontWeight: 800,
                   fontSize: 15,

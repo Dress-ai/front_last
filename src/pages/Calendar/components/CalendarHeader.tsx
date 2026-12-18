@@ -31,7 +31,7 @@ export default function CalendarHeader({
 }: CalendarHeaderProps) {
   const surfaceBg = isDark ? 'rgba(30, 32, 46, 0.92)' : '#FFFFFF'
   const tileBg = isDark ? 'rgba(255, 255, 255, 0.04)' : '#F8F7FC'
-  const borderColor = isDark ? 'rgba(255, 255, 255, 0.09)' : 'rgba(124, 58, 237, 0.12)'
+  const borderColor = isDark ? 'rgba(255, 255, 255, 0.09)' : 'rgba(200, 122, 134, 0.12)'
   const textColor = isDark ? '#F3F1FF' : '#1E1B2E'
   const mutedColor = isDark ? 'rgba(243, 241, 255, 0.62)' : 'rgba(30, 27, 46, 0.58)'
 
@@ -45,7 +45,7 @@ export default function CalendarHeader({
         border: `1px solid ${borderColor}`,
         boxShadow: isDark
           ? '0 12px 32px rgba(0, 0, 0, 0.35)'
-          : '0 12px 32px rgba(124, 58, 237, 0.08)',
+          : '0 12px 32px rgba(200, 122, 134, 0.08)',
       }}
     >
       {/* Gradient Banner */}
@@ -53,8 +53,8 @@ export default function CalendarHeader({
         style={{
           padding: '22px 26px',
           background: isDark
-            ? 'linear-gradient(135deg, #2D1F5E 0%, #4C2A85 52%, #6B2158 100%)'
-            : 'linear-gradient(135deg, #6366F1 0%, #8B5CF6 48%, #EC4899 100%)',
+            ? '#2B1B20'
+            : '#C87A86',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
@@ -212,7 +212,7 @@ export default function CalendarHeader({
               borderRadius: 12,
               border: 'none',
               background: '#FFFFFF',
-              color: '#6D28D9',
+              color: '#A95C69',
               fontSize: 13,
               fontWeight: 800,
               cursor: 'pointer',
@@ -260,7 +260,7 @@ export default function CalendarHeader({
           <div style={{ fontSize: 11.5, fontWeight: 600, color: mutedColor }}>
             🗓️ Всего событий
           </div>
-          <div style={{ fontSize: 22, fontWeight: 800, color: '#7C3AED', marginTop: 2 }}>
+          <div style={{ fontSize: 22, fontWeight: 800, color: '#C87A86', marginTop: 2 }}>
             {totalEvents}
           </div>
         </div>
@@ -296,7 +296,7 @@ export default function CalendarHeader({
             style={{
               fontSize: 14,
               fontWeight: 700,
-              color: nextEventLabel ? '#EC4899' : mutedColor,
+              color: nextEventLabel ? '#B76673' : mutedColor,
               marginTop: 6,
               whiteSpace: 'nowrap',
               overflow: 'hidden',

@@ -67,11 +67,11 @@ export default function EditableField({
 
   const boxBg = isDark ? 'rgba(255,255,255,0.04)' : '#f8f7fc'
   const borderCol = isEditing
-    ? '#7945ff'
+    ? '#C87A86'
     : isDark
       ? 'rgba(255,255,255,0.1)'
-      : 'rgba(121,69,255,0.15)'
-  const labelColor = isDark ? '#a78bfa' : '#7945ff'
+      : 'rgba(200, 122, 134,0.15)'
+  const labelColor = isDark ? '#DF9AA5' : '#C87A86'
   const textColor = isDark ? '#f8fafc' : '#1e1b4b'
   const mutedColor = isDark ? 'rgba(203,213,225,0.55)' : 'rgba(100,92,130,0.65)'
 
@@ -123,7 +123,7 @@ export default function EditableField({
               fontWeight: 600,
               color: textColor,
               background: isDark ? '#1e2130' : '#ffffff',
-              border: '1px solid #7945ff',
+              border: '1px solid #C87A86',
               borderRadius: 8,
               outline: 'none',
               cursor: 'pointer'
@@ -166,7 +166,7 @@ export default function EditableField({
             fontWeight: 600,
             color: textColor,
             background: isDark ? '#1e2130' : '#ffffff',
-            border: '1px solid #7945ff',
+            border: '1px solid #C87A86',
             borderRadius: 8,
             outline: 'none',
             boxSizing: 'border-box',

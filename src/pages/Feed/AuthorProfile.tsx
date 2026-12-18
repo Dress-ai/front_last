@@ -229,7 +229,7 @@ export default function AuthorProfile() {
 
   const surfaceBg = isDark ? 'rgba(30,33,48,0.94)' : '#ffffff'
   const cardBg = isDark ? 'rgba(255,255,255,0.05)' : '#f8f7fc'
-  const borderCol = isDark ? 'rgba(255,255,255,0.12)' : 'rgba(121,69,255,0.16)'
+  const borderCol = isDark ? 'rgba(255,255,255,0.12)' : 'rgba(200, 122, 134,0.16)'
   const textMain = isDark ? '#f8fafc' : '#1e1b4b'
   const textMuted = isDark ? '#cbd5e1' : '#5b5675'
 
@@ -284,7 +284,7 @@ export default function AuthorProfile() {
                 width: 78,
                 height: 78,
                 borderRadius: '50%',
-                background: 'linear-gradient(135deg, #7945ff, #ec4899)',
+                background: '#C87A86',
                 color: '#fff',
                 fontWeight: 800,
                 fontSize: 30,
@@ -351,16 +351,16 @@ export default function AuthorProfile() {
               transition: 'all 0.18s ease',
               background: data.is_following
                 ? isDark
-                  ? 'rgba(121,69,255,0.18)'
+                  ? 'rgba(200, 122, 134,0.18)'
                   : '#f3f0ff'
-                : 'linear-gradient(135deg, #7945ff 0%, #ec4899 100%)',
+                : '#C87A86',
               color: data.is_following
                 ? isDark
                   ? '#e9d5ff'
                   : '#4c1d95'
                 : '#ffffff',
-              border: data.is_following ? '1.5px solid #7945ff' : 'none',
-              boxShadow: data.is_following ? 'none' : '0 8px 20px rgba(121,69,255,0.3)',
+              border: data.is_following ? '1.5px solid #C87A86' : 'none',
+              boxShadow: data.is_following ? 'none' : '0 8px 20px rgba(200, 122, 134,0.3)',
             }}
           >
             {data.is_following ? '✓ Вы подписаны' : '+ Подписаться'}
@@ -428,7 +428,7 @@ export default function AuthorProfile() {
                   position: 'absolute',
                   inset: 'auto 0 0 0',
                   padding: '22px 10px 8px',
-                  background: 'linear-gradient(180deg, transparent 0%, rgba(15,17,30,0.68) 100%)',
+                  background: '#C87A86 100%)',
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',
@@ -502,8 +502,8 @@ export default function AuthorProfile() {
                   <div style={{ width: '100%', padding: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
                       {[
-                        { side: 'A' as const, url: normalizeMediaUrl(selectedPost.image_url), accent: '#7945ff', pct: pctA },
-                        { side: 'B' as const, url: normalizeMediaUrl(selectedPost.image_b_url), accent: '#ec4899', pct: pctB },
+                        { side: 'A' as const, url: normalizeMediaUrl(selectedPost.image_url), accent: '#C87A86', pct: pctA },
+                        { side: 'B' as const, url: normalizeMediaUrl(selectedPost.image_b_url), accent: '#B76673', pct: pctB },
                       ].map((opt) => {
                         const voted = selectedPost.user_battle_vote === opt.side
                         return (
@@ -567,8 +567,8 @@ export default function AuthorProfile() {
                               boxSizing: 'border-box',
                               borderRadius: '50%',
                               border: '2.5px solid #fff',
-                              background: isHov ? '#7945ff' : 'rgba(121,69,255,0.85)',
-                              boxShadow: '0 0 0 4px rgba(121,69,255,0.28), 0 4px 12px rgba(0,0,0,0.35)',
+                              background: isHov ? '#C87A86' : 'rgba(200, 122, 134,0.85)',
+                              boxShadow: '0 0 0 4px rgba(200, 122, 134,0.28), 0 4px 12px rgba(0,0,0,0.35)',
                               color: '#fff',
                               cursor: 'pointer',
                               display: 'flex',
@@ -638,7 +638,7 @@ export default function AuthorProfile() {
                     {avatarUrl ? (
                       <img src={avatarUrl} alt={data.author.username} style={{ width: 38, height: 38, borderRadius: '50%', objectFit: 'cover' }} />
                     ) : (
-                      <div style={{ width: 38, height: 38, borderRadius: '50%', background: 'linear-gradient(135deg, #7945ff, #ec4899)', color: '#fff', fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                      <div style={{ width: 38, height: 38, borderRadius: '50%', background: '#C87A86', color: '#fff', fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                         {initials}
                       </div>
                     )}
@@ -704,9 +704,9 @@ export default function AuthorProfile() {
                         style={{
                           padding: '7px 14px',
                           borderRadius: 999,
-                          border: `1px solid ${liked ? '#ec4899' : borderCol}`,
-                          background: liked ? 'rgba(236,72,153,0.14)' : cardBg,
-                          color: liked ? '#ec4899' : textMain,
+                          border: `1px solid ${liked ? '#B76673' : borderCol}`,
+                          background: liked ? 'rgba(183, 102, 115,0.14)' : cardBg,
+                          color: liked ? '#B76673' : textMain,
                           fontSize: 13.5,
                           fontWeight: 700,
                           cursor: 'pointer',
@@ -762,7 +762,7 @@ export default function AuthorProfile() {
                     }}
                     style={{
                       flex: 1,
-                      background: 'linear-gradient(135deg, #7945ff 0%, #9333ea 100%)',
+                      background: '#C87A86',
                       fontSize: 13,
                       fontWeight: 700,
                     }}
@@ -843,7 +843,7 @@ export default function AuthorProfile() {
                       cursor: 'pointer',
                       fontWeight: 700,
                       fontSize: 13,
-                      background: followModalKind === t.id ? '#7945ff' : cardBg,
+                      background: followModalKind === t.id ? '#C87A86' : cardBg,
                       color: followModalKind === t.id ? '#fff' : textMain,
                     }}
                   >
@@ -929,7 +929,7 @@ export default function AuthorProfile() {
                               width: 40,
                               height: 40,
                               borderRadius: '50%',
-                              background: 'linear-gradient(135deg, #7945ff, #ec4899)',
+                              background: '#C87A86',
                               color: '#fff',
                               fontWeight: 800,
                               display: 'flex',
@@ -959,11 +959,11 @@ export default function AuthorProfile() {
                             flexShrink: 0,
                             background: u.is_following
                               ? isDark
-                                ? 'rgba(121,69,255,0.18)'
+                                ? 'rgba(200, 122, 134,0.18)'
                                 : '#f3f0ff'
-                              : 'linear-gradient(135deg, #7945ff, #ec4899)',
+                              : '#C87A86',
                             color: u.is_following ? (isDark ? '#e9d5ff' : '#4c1d95') : '#fff',
-                            border: u.is_following ? '1px solid #7945ff' : 'none',
+                            border: u.is_following ? '1px solid #C87A86' : 'none',
                           }}
                         >
                           {u.is_following ? '✓ Подписка' : '+ Подписаться'}

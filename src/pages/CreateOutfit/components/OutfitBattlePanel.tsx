@@ -100,7 +100,7 @@ export default function OutfitBattlePanel({ isDark, wardrobeItems }: OutfitBattl
   }, [])
 
   const cardBg = isDark ? 'rgba(255,255,255,0.04)' : '#f8f7fc'
-  const borderCol = isDark ? 'rgba(255,255,255,0.12)' : 'rgba(121,69,255,0.18)'
+  const borderCol = isDark ? 'rgba(255,255,255,0.12)' : 'rgba(200, 122, 134,0.18)'
   const textMain = isDark ? '#f8fafc' : '#1e1b4b'
   const textMuted = isDark ? '#cbd5e1' : '#5b5675'
 
@@ -276,7 +276,7 @@ export default function OutfitBattlePanel({ isDark, wardrobeItems }: OutfitBattl
                   cursor: 'pointer',
                   fontWeight: 700,
                   fontSize: 13.5,
-                  background: mode === 'wardrobe' ? '#7945ff' : 'transparent',
+                  background: mode === 'wardrobe' ? '#C87A86' : 'transparent',
                   color: mode === 'wardrobe' ? '#fff' : textMain,
                 }}
               >
@@ -296,7 +296,7 @@ export default function OutfitBattlePanel({ isDark, wardrobeItems }: OutfitBattl
                   cursor: 'pointer',
                   fontWeight: 700,
                   fontSize: 13.5,
-                  background: mode === 'photos' ? '#7945ff' : 'transparent',
+                  background: mode === 'photos' ? '#C87A86' : 'transparent',
                   color: mode === 'photos' ? '#fff' : textMain,
                 }}
               >
@@ -313,8 +313,8 @@ export default function OutfitBattlePanel({ isDark, wardrobeItems }: OutfitBattl
                   style={{
                     padding: '6px 12px',
                     borderRadius: 999,
-                    border: `1px solid ${occasion === occ.id ? '#7945ff' : borderCol}`,
-                    background: occasion === occ.id ? 'rgba(121,69,255,0.16)' : cardBg,
+                    border: `1px solid ${occasion === occ.id ? '#C87A86' : borderCol}`,
+                    background: occasion === occ.id ? 'rgba(200, 122, 134,0.16)' : cardBg,
                     color: textMain,
                     fontSize: 12.5,
                     fontWeight: 700,
@@ -341,7 +341,7 @@ export default function OutfitBattlePanel({ isDark, wardrobeItems }: OutfitBattl
                       padding: 16,
                       borderRadius: 16,
                       background: cardBg,
-                      border: `1.5px solid ${side === 'A' ? 'rgba(121,69,255,0.45)' : 'rgba(236,72,153,0.45)'}`,
+                      border: `1.5px solid ${side === 'A' ? 'rgba(200, 122, 134,0.45)' : 'rgba(183, 102, 115,0.45)'}`,
                       display: 'flex',
                       flexDirection: 'column',
                       gap: 10,
@@ -409,7 +409,7 @@ export default function OutfitBattlePanel({ isDark, wardrobeItems }: OutfitBattl
                   const ids = side === 'A' ? itemsA : itemsB
                   const nm = side === 'A' ? nameA : nameB
                   const setNm = side === 'A' ? setNameA : setNameB
-                  const accent = side === 'A' ? '#7945ff' : '#ec4899'
+                  const accent = side === 'A' ? '#C87A86' : '#B76673'
                   return (
                     <div
                       key={side}
@@ -492,7 +492,7 @@ export default function OutfitBattlePanel({ isDark, wardrobeItems }: OutfitBattl
               <div>
                 <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 8 }}>
                   Нажмите на вещи, чтобы добавить их в{' '}
-                  <span style={{ color: activeSide === 'A' ? '#7945ff' : '#ec4899' }}>
+                  <span style={{ color: activeSide === 'A' ? '#C87A86' : '#B76673' }}>
                     {activeSide === 'A' ? nameA : nameB}
                   </span>{' '}
                   (от 2 до 8 вещей):
@@ -525,7 +525,7 @@ export default function OutfitBattlePanel({ isDark, wardrobeItems }: OutfitBattl
                           padding: 6,
                           borderRadius: 12,
                           border: selectedForActive
-                            ? `2px solid ${activeSide === 'A' ? '#7945ff' : '#ec4899'}`
+                            ? `2px solid ${activeSide === 'A' ? '#C87A86' : '#B76673'}`
                             : `1px solid ${borderCol}`,
                           background: isDark ? '#1e2130' : '#fff',
                           cursor: 'pointer',
@@ -538,12 +538,12 @@ export default function OutfitBattlePanel({ isDark, wardrobeItems }: OutfitBattl
                         {(inA || inB) && (
                           <div style={{ position: 'absolute', top: 4, right: 4, display: 'flex', gap: 2 }}>
                             {inA && (
-                              <span style={{ background: '#7945ff', color: '#fff', fontSize: 10, fontWeight: 800, padding: '1px 5px', borderRadius: 6 }}>
+                              <span style={{ background: '#C87A86', color: '#fff', fontSize: 10, fontWeight: 800, padding: '1px 5px', borderRadius: 6 }}>
                                 A
                               </span>
                             )}
                             {inB && (
-                              <span style={{ background: '#ec4899', color: '#fff', fontSize: 10, fontWeight: 800, padding: '1px 5px', borderRadius: 6 }}>
+                              <span style={{ background: '#B76673', color: '#fff', fontSize: 10, fontWeight: 800, padding: '1px 5px', borderRadius: 6 }}>
                                 B
                               </span>
                             )}
@@ -612,9 +612,9 @@ export default function OutfitBattlePanel({ isDark, wardrobeItems }: OutfitBattl
                 padding: 18,
                 borderRadius: 18,
                 background: isDark
-                  ? 'linear-gradient(135deg, rgba(121,69,255,0.22), rgba(236,72,153,0.16))'
-                  : 'linear-gradient(135deg, rgba(121,69,255,0.10), rgba(236,72,153,0.08))',
-                border: `1.5px solid ${result.winner === 'A' ? '#7945ff' : '#ec4899'}`,
+                  ? 'rgba(200, 122, 134, 0.12), rgba(183, 102, 115,0.16))'
+                  : 'rgba(200, 122, 134, 0.12), rgba(183, 102, 115,0.08))',
+                border: `1.5px solid ${result.winner === 'A' ? '#C87A86' : '#B76673'}`,
                 display: 'flex',
                 flexDirection: 'column',
                 gap: 10,
@@ -622,7 +622,7 @@ export default function OutfitBattlePanel({ isDark, wardrobeItems }: OutfitBattl
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
                 <div>
-                  <div style={{ fontSize: 12.5, fontWeight: 800, textTransform: 'uppercase', letterSpacing: 0.6, color: result.winner === 'A' ? '#7945ff' : '#ec4899' }}>
+                  <div style={{ fontSize: 12.5, fontWeight: 800, textTransform: 'uppercase', letterSpacing: 0.6, color: result.winner === 'A' ? '#C87A86' : '#B76673' }}>
                     🏆 Победитель баттла
                   </div>
                   <div style={{ fontSize: '1.35rem', fontWeight: 800, marginTop: 2 }}>
@@ -634,7 +634,7 @@ export default function OutfitBattlePanel({ isDark, wardrobeItems }: OutfitBattl
                     style={{
                       padding: '8px 14px',
                       borderRadius: 14,
-                      background: result.winner === 'A' ? '#7945ff' : cardBg,
+                      background: result.winner === 'A' ? '#C87A86' : cardBg,
                       color: result.winner === 'A' ? '#fff' : textMain,
                       fontWeight: 800,
                       textAlign: 'center',
@@ -648,7 +648,7 @@ export default function OutfitBattlePanel({ isDark, wardrobeItems }: OutfitBattl
                     style={{
                       padding: '8px 14px',
                       borderRadius: 14,
-                      background: result.winner === 'B' ? '#ec4899' : cardBg,
+                      background: result.winner === 'B' ? '#B76673' : cardBg,
                       color: result.winner === 'B' ? '#fff' : textMain,
                       fontWeight: 800,
                       textAlign: 'center',
@@ -672,19 +672,19 @@ export default function OutfitBattlePanel({ isDark, wardrobeItems }: OutfitBattl
                   <div key={key} style={{ padding: 14, borderRadius: 14, background: cardBg, border: `1px solid ${borderCol}` }}>
                     <div style={{ fontSize: 12.5, fontWeight: 700, marginBottom: 8 }}>{label}</div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, marginBottom: 4 }}>
-                      <span style={{ fontWeight: aLeads ? 800 : 500, color: aLeads ? '#7945ff' : textMuted }}>
+                      <span style={{ fontWeight: aLeads ? 800 : 500, color: aLeads ? '#C87A86' : textMuted }}>
                         A: {m.a.toFixed(1)}
                       </span>
-                      <span style={{ fontWeight: !aLeads ? 800 : 500, color: !aLeads ? '#ec4899' : textMuted }}>
+                      <span style={{ fontWeight: !aLeads ? 800 : 500, color: !aLeads ? '#B76673' : textMuted }}>
                         B: {m.b.toFixed(1)}
                       </span>
                     </div>
                     <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
                       <div style={{ flex: 1, height: 6, borderRadius: 99, background: borderCol, overflow: 'hidden' }}>
-                        <div style={{ width: `${m.a * 10}%`, height: '100%', background: '#7945ff' }} />
+                        <div style={{ width: `${m.a * 10}%`, height: '100%', background: '#C87A86' }} />
                       </div>
                       <div style={{ flex: 1, height: 6, borderRadius: 99, background: borderCol, overflow: 'hidden' }}>
-                        <div style={{ width: `${m.b * 10}%`, height: '100%', background: '#ec4899' }} />
+                        <div style={{ width: `${m.b * 10}%`, height: '100%', background: '#B76673' }} />
                       </div>
                     </div>
                   </div>

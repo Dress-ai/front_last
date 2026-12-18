@@ -19,9 +19,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme)
     window.localStorage.setItem('theme', theme)
-    // Обновляем meta theme-color под текущую тему
-    const lightColor = '#F0EBFF'
-    const darkColor = '#1E232E'
+    // Обновляем meta theme-color под текущую тему (Rose Chrome)
+    const lightColor = '#FAF6F7'
+    const darkColor = '#0E0D10'
     let meta = document.querySelector('meta[name="theme-color"]') as HTMLMetaElement | null
     if (!meta) {
       meta = document.createElement('meta')

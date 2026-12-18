@@ -53,14 +53,14 @@ const WEATHER_ICONS: Record<string, string> = {
 const COLOR_SWATCHES: Record<string, { bg: string; border?: string }> = {
   Белый: { bg: '#ffffff', border: 'rgba(148,163,184,0.75)' },
   Чёрный: { bg: '#18181b', border: 'rgba(255,255,255,0.28)' },
-  Сиреневый: { bg: '#a855f7' },
+  Сиреневый: { bg: '#DF9AA5' },
   Синий: { bg: '#3b82f6' },
   Бежевый: { bg: '#d6bfa3', border: 'rgba(120,90,60,0.35)' },
   Зелёный: { bg: '#22c55e' },
   Серый: { bg: '#94a3b8' },
   Красный: { bg: '#ef4444' },
   Коричневый: { bg: '#8b5e3c' },
-  Розовый: { bg: '#ec4899' },
+  Розовый: { bg: '#B76673' },
 }
 
 function ToggleSwitch({
@@ -91,15 +91,15 @@ function ToggleSwitch({
         borderRadius: 14,
         border: `1px solid ${
           checked
-            ? 'rgba(121,69,255,0.45)'
+            ? 'rgba(200, 122, 134,0.45)'
             : isDark
               ? 'rgba(255,255,255,0.1)'
-              : 'rgba(121,69,255,0.14)'
+              : 'rgba(200, 122, 134,0.14)'
         }`,
         background: checked
           ? isDark
-            ? 'rgba(121,69,255,0.14)'
-            : 'rgba(121,69,255,0.06)'
+            ? 'rgba(200, 122, 134,0.14)'
+            : 'rgba(200, 122, 134,0.06)'
           : isDark
             ? 'rgba(255,255,255,0.03)'
             : 'rgba(248,247,252,0.8)',
@@ -120,7 +120,7 @@ function ToggleSwitch({
           height: 24,
           borderRadius: 999,
           background: checked
-            ? 'linear-gradient(135deg, #7945ff, #a855f7)'
+            ? '#C87A86'
             : isDark
               ? 'rgba(255,255,255,0.18)'
               : 'rgba(78,59,123,0.22)',
@@ -182,7 +182,7 @@ export default function OutfitGenerationForm({
     padding: 16,
     borderRadius: 16,
     background: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(248,247,252,0.85)',
-    border: `1px solid ${isDark ? 'rgba(255,255,255,0.08)' : 'rgba(121,69,255,0.12)'}`,
+    border: `1px solid ${isDark ? 'rgba(255,255,255,0.08)' : 'rgba(200, 122, 134,0.12)'}`,
     display: 'flex',
     flexDirection: 'column',
     gap: 10,
@@ -202,10 +202,10 @@ export default function OutfitGenerationForm({
     padding: '7px 13px',
     borderRadius: 999,
     border: active
-      ? '1.5px solid #7945ff'
+      ? '1.5px solid #C87A86'
       : `1px solid ${isDark ? 'rgba(255,255,255,0.14)' : 'rgba(78,59,123,0.18)'}`,
     background: active
-      ? 'linear-gradient(135deg, #7945ff 0%, #9333ea 100%)'
+      ? '#C87A86'
       : isDark
         ? 'rgba(255,255,255,0.05)'
         : '#ffffff',
@@ -216,7 +216,7 @@ export default function OutfitGenerationForm({
     display: 'inline-flex',
     alignItems: 'center',
     gap: 6,
-    boxShadow: active ? '0 4px 12px rgba(121,69,255,0.28)' : 'none',
+    boxShadow: active ? '0 4px 12px rgba(200, 122, 134,0.28)' : 'none',
     transition: 'all 0.16s ease',
   })
 
@@ -237,7 +237,7 @@ export default function OutfitGenerationForm({
               <label style={labelStyle}>
                 <span>🎯 Повод</span>
                 {occasion.length > 0 && (
-                  <span style={{ fontSize: 11.5, color: '#7945ff', fontWeight: 700 }}>
+                  <span style={{ fontSize: 11.5, color: '#C87A86', fontWeight: 700 }}>
                     выбрано: {occasion.length}
                   </span>
                 )}
@@ -265,7 +265,7 @@ export default function OutfitGenerationForm({
               <label style={labelStyle}>
                 <span>🧥 Стиль</span>
                 {style && (
-                  <span style={{ fontSize: 11.5, color: '#7945ff', fontWeight: 700 }}>
+                  <span style={{ fontSize: 11.5, color: '#C87A86', fontWeight: 700 }}>
                     {style}
                   </span>
                 )}
@@ -294,7 +294,7 @@ export default function OutfitGenerationForm({
               <label style={labelStyle}>
                 <span>🌡 Погода</span>
                 {weather && (
-                  <span style={{ fontSize: 11.5, color: '#7945ff', fontWeight: 700 }}>
+                  <span style={{ fontSize: 11.5, color: '#C87A86', fontWeight: 700 }}>
                     {WEATHER_ICONS[weather] ? `${WEATHER_ICONS[weather]} ` : ''}
                     {weather}
                   </span>
@@ -323,7 +323,7 @@ export default function OutfitGenerationForm({
               <label style={labelStyle}>
                 <span>🎨 Предпочитаемые цвета</span>
                 {colors.length > 0 && (
-                  <span style={{ fontSize: 11.5, color: '#7945ff', fontWeight: 700 }}>
+                  <span style={{ fontSize: 11.5, color: '#C87A86', fontWeight: 700 }}>
                     выбрано: {colors.length}
                   </span>
                 )}
@@ -374,7 +374,7 @@ export default function OutfitGenerationForm({
               width: '100%',
               padding: '11px 14px',
               borderRadius: 14,
-              border: `1px solid ${isDark ? 'rgba(255,255,255,0.14)' : 'rgba(121,69,255,0.2)'}`,
+              border: `1px solid ${isDark ? 'rgba(255,255,255,0.14)' : 'rgba(200, 122, 134,0.2)'}`,
               background: isDark ? 'rgba(255,255,255,0.03)' : '#ffffff',
               color: 'inherit',
               boxSizing: 'border-box',
@@ -419,8 +419,8 @@ export default function OutfitGenerationForm({
             style={{
               minWidth: 250,
               fontWeight: 800,
-              background: 'linear-gradient(135deg, #7945ff 0%, #9333ea 55%, #ec4899 100%)',
-              boxShadow: '0 10px 24px rgba(121,69,255,0.3)',
+              background: '#C87A86',
+              boxShadow: '0 10px 24px rgba(200, 122, 134,0.3)',
             }}
           >
             {loading

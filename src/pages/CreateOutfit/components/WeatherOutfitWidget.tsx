@@ -84,12 +84,12 @@ export default function WeatherOutfitWidget({
         borderRadius: 18,
         padding: '14px 18px',
         background: isDark
-          ? 'linear-gradient(135deg, rgba(121,69,255,0.16) 0%, rgba(59,130,246,0.12) 100%)'
-          : 'linear-gradient(135deg, rgba(255,255,255,0.92) 0%, rgba(238,242,255,0.92) 100%)',
-        border: `1px solid ${isDark ? 'rgba(121,69,255,0.32)' : 'rgba(121,69,255,0.2)'}`,
+          ? 'rgba(200, 122, 134, 0.12) 0%, rgba(59,130,246,0.12) 100%)'
+          : '#C87A86 0%, rgba(238,242,255,0.92) 100%)',
+        border: `1px solid ${isDark ? 'rgba(200, 122, 134,0.32)' : 'rgba(200, 122, 134,0.2)'}`,
         boxShadow: isDark
           ? '0 6px 20px rgba(0,0,0,0.2)'
-          : '0 6px 20px rgba(121,69,255,0.08)',
+          : '0 6px 20px rgba(200, 122, 134,0.08)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
@@ -104,8 +104,8 @@ export default function WeatherOutfitWidget({
             height: 44,
             borderRadius: 14,
             background: isDark
-              ? 'rgba(121,69,255,0.22)'
-              : 'linear-gradient(135deg, rgba(121,69,255,0.14), rgba(59,130,246,0.14))',
+              ? 'rgba(200, 122, 134,0.22)'
+              : 'rgba(200, 122, 134, 0.12), rgba(59,130,246,0.14))',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -130,7 +130,7 @@ export default function WeatherOutfitWidget({
                   style={{
                     padding: '4px 10px',
                     borderRadius: 8,
-                    border: `1px solid ${isDark ? 'rgba(255,255,255,0.25)' : 'rgba(121,69,255,0.35)'}`,
+                    border: `1px solid ${isDark ? 'rgba(255,255,255,0.25)' : 'rgba(200, 122, 134,0.35)'}`,
                     background: isDark ? 'rgba(0,0,0,0.25)' : '#fff',
                     color: 'inherit',
                     fontSize: 13,
@@ -143,7 +143,7 @@ export default function WeatherOutfitWidget({
                     padding: '4px 10px',
                     borderRadius: 8,
                     border: 'none',
-                    background: '#7945ff',
+                    background: '#C87A86',
                     color: '#fff',
                     fontSize: 12,
                     fontWeight: 700,
@@ -197,11 +197,11 @@ export default function WeatherOutfitWidget({
           onClick={() => onApplyWeatherAndGenerate(weather.weather_tag, weather.stylist_hint)}
           disabled={loadingGeneration}
           style={{
-            background: 'linear-gradient(135deg, #6366f1 0%, #7945ff 100%)',
+            background: '#C87A86',
             color: '#fff',
             fontSize: 13,
             fontWeight: 700,
-            boxShadow: '0 6px 16px rgba(121,69,255,0.26)',
+            boxShadow: '0 6px 16px rgba(200, 122, 134,0.26)',
           }}
         >
           {loadingGeneration ? '⏳ Подбираем...' : '✨ Подобрать образ на сегодня'}

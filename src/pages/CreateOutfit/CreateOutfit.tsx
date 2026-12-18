@@ -89,16 +89,16 @@ export default function CreateOutfit() {
       icon: '✨',
       title: 'AI-стилист',
       hint: 'Соберёт образы за вас',
-      accent: '#7945ff',
-      badgeBg: 'linear-gradient(135deg, rgba(121,69,255,0.22), rgba(168,85,247,0.14))',
+      accent: '#C87A86',
+      badgeBg: 'rgba(200, 122, 134, 0.12), rgba(217, 141, 153,0.14))',
     },
     {
       id: 'constructor',
       icon: '🎨',
       title: 'Конструктор',
       hint: 'Сборка вручную + примерка',
-      accent: '#ec4899',
-      badgeBg: 'linear-gradient(135deg, rgba(236,72,153,0.22), rgba(244,114,182,0.14))',
+      accent: '#B76673',
+      badgeBg: 'rgba(200, 122, 134, 0.12), rgba(244,114,182,0.14))',
     },
     {
       id: 'mirror',
@@ -106,7 +106,7 @@ export default function CreateOutfit() {
       title: 'Оценить фото',
       hint: 'Честный разбор лука',
       accent: '#f59e0b',
-      badgeBg: 'linear-gradient(135deg, rgba(245,158,11,0.22), rgba(251,191,36,0.14))',
+      badgeBg: 'rgba(200, 122, 134, 0.12), rgba(251,191,36,0.14))',
     },
     {
       id: 'battle',
@@ -114,7 +114,7 @@ export default function CreateOutfit() {
       title: 'Баттл луков',
       hint: 'Выбор A vs B перед выходом',
       accent: '#3b82f6',
-      badgeBg: 'linear-gradient(135deg, rgba(59,130,246,0.22), rgba(99,102,241,0.14))',
+      badgeBg: 'rgba(200, 122, 134, 0.12), rgba(200, 122, 134,0.14))',
     },
     {
       id: 'packing',
@@ -122,7 +122,7 @@ export default function CreateOutfit() {
       title: 'Чемодан',
       hint: 'Капсула в поездку',
       accent: '#10b981',
-      badgeBg: 'linear-gradient(135deg, rgba(16,185,129,0.22), rgba(52,211,153,0.14))',
+      badgeBg: 'rgba(200, 122, 134, 0.12), rgba(52,211,153,0.14))',
     },
   ]
 
@@ -181,14 +181,14 @@ export default function CreateOutfit() {
                   gap: 12,
                   background: active
                     ? isDark
-                      ? `linear-gradient(135deg, ${m.accent}2e 0%, rgba(30,33,48,0.95) 100%)`
-                      : `linear-gradient(135deg, ${m.accent}1a 0%, #ffffff 100%)`
+                      ? `#2B1B20 100%)`
+                      : `#C87A86`
                     : isDark
                       ? 'rgba(255,255,255,0.04)'
                       : 'rgba(255,255,255,0.82)',
                   border: active
                     ? `1.5px solid ${m.accent}`
-                    : `1px solid ${isDark ? 'rgba(255,255,255,0.1)' : 'rgba(121,69,255,0.14)'}`,
+                    : `1px solid ${isDark ? 'rgba(255,255,255,0.1)' : 'rgba(200, 122, 134,0.14)'}`,
                   boxShadow: active
                     ? `0 10px 26px ${m.accent}26`
                     : isDark
@@ -209,7 +209,7 @@ export default function CreateOutfit() {
                     e.currentTarget.style.transform = 'none'
                     e.currentTarget.style.borderColor = isDark
                       ? 'rgba(255,255,255,0.1)'
-                      : 'rgba(121,69,255,0.14)'
+                      : 'rgba(200, 122, 134,0.14)'
                   }
                 }}
               >

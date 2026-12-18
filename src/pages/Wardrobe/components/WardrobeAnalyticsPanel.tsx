@@ -88,7 +88,7 @@ export default function WardrobeAnalyticsPanel({ isDark }: WardrobeAnalyticsPane
     padding: 14,
     borderRadius: 14,
     background: isDark ? 'rgba(255,255,255,0.05)' : '#ffffff',
-    border: `1px solid ${isDark ? 'rgba(255,255,255,0.08)' : 'rgba(121,69,255,0.14)'}`,
+    border: `1px solid ${isDark ? 'rgba(255,255,255,0.08)' : 'rgba(200, 122, 134,0.14)'}`,
   }
 
   return (
@@ -96,8 +96,8 @@ export default function WardrobeAnalyticsPanel({ isDark }: WardrobeAnalyticsPane
       style={{
         borderRadius: 18,
         padding: 18,
-        background: isDark ? 'rgba(121,69,255,0.08)' : 'rgba(121,69,255,0.04)',
-        border: `1px solid ${isDark ? 'rgba(121,69,255,0.25)' : 'rgba(121,69,255,0.18)'}`,
+        background: isDark ? 'rgba(200, 122, 134,0.08)' : 'rgba(200, 122, 134,0.04)',
+        border: `1px solid ${isDark ? 'rgba(200, 122, 134,0.25)' : 'rgba(200, 122, 134,0.18)'}`,
         display: 'flex',
         flexDirection: 'column',
         gap: 16,
@@ -142,7 +142,7 @@ export default function WardrobeAnalyticsPanel({ isDark }: WardrobeAnalyticsPane
                     style={{
                       width: `${Math.max(8, (c.count / Math.max(1, data.total_items)) * 100)}%`,
                       height: '100%',
-                      background: '#7945ff',
+                      background: '#C87A86',
                     }}
                   />
                 </div>
@@ -166,7 +166,7 @@ export default function WardrobeAnalyticsPanel({ isDark }: WardrobeAnalyticsPane
                     borderRadius: 999,
                     fontSize: 12,
                     fontWeight: 600,
-                    background: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(121,69,255,0.08)',
+                    background: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(200, 122, 134,0.08)',
                   }}
                 >
                   {c.name} · {c.count}

@@ -109,12 +109,12 @@ export default function PackingListPanel({ isDark }: PackingListPanelProps) {
     fontWeight: 600,
     cursor: 'pointer',
     border: active
-      ? '1.5px solid #7945ff'
-      : `1px solid ${isDark ? 'rgba(255,255,255,0.16)' : 'rgba(121,69,255,0.2)'}`,
+      ? '1.5px solid #C87A86'
+      : `1px solid ${isDark ? 'rgba(255,255,255,0.16)' : 'rgba(200, 122, 134,0.2)'}`,
     background: active
       ? isDark
-        ? 'rgba(121,69,255,0.28)'
-        : 'rgba(121,69,255,0.12)'
+        ? 'rgba(200, 122, 134,0.28)'
+        : 'rgba(200, 122, 134,0.12)'
       : 'transparent',
     color: 'inherit',
   })
@@ -126,7 +126,7 @@ export default function PackingListPanel({ isDark }: PackingListPanelProps) {
         padding: 24,
         borderRadius: 20,
         background: isDark ? 'rgba(30, 28, 46, 0.85)' : '#ffffff',
-        border: `1px solid ${isDark ? 'rgba(255,255,255,0.1)' : 'rgba(121,69,255,0.14)'}`,
+        border: `1px solid ${isDark ? 'rgba(255,255,255,0.1)' : 'rgba(200, 122, 134,0.14)'}`,
         display: 'flex',
         flexDirection: 'column',
         gap: 18,
@@ -151,7 +151,7 @@ export default function PackingListPanel({ isDark }: PackingListPanelProps) {
             style={{
               padding: '9px 12px',
               borderRadius: 10,
-              border: `1px solid ${isDark ? 'rgba(255,255,255,0.2)' : 'rgba(121,69,255,0.25)'}`,
+              border: `1px solid ${isDark ? 'rgba(255,255,255,0.2)' : 'rgba(200, 122, 134,0.25)'}`,
               background: isDark ? 'rgba(0,0,0,0.25)' : '#faf9ff',
               color: 'inherit',
               fontSize: 14,
@@ -170,7 +170,7 @@ export default function PackingListPanel({ isDark }: PackingListPanelProps) {
             style={{
               padding: '9px 12px',
               borderRadius: 10,
-              border: `1px solid ${isDark ? 'rgba(255,255,255,0.2)' : 'rgba(121,69,255,0.25)'}`,
+              border: `1px solid ${isDark ? 'rgba(255,255,255,0.2)' : 'rgba(200, 122, 134,0.25)'}`,
               background: isDark ? 'rgba(0,0,0,0.25)' : '#faf9ff',
               color: 'inherit',
               fontSize: 14,
@@ -182,7 +182,7 @@ export default function PackingListPanel({ isDark }: PackingListPanelProps) {
           onClick={handleBuild}
           disabled={loading || !city.trim()}
           style={{
-            background: 'linear-gradient(135deg, #7945ff 0%, #3b82f6 100%)',
+            background: '#C87A86',
             color: '#fff',
             padding: '10px 22px',
             fontSize: 14,
@@ -340,7 +340,7 @@ export default function PackingListPanel({ isDark }: PackingListPanelProps) {
                       padding: 14,
                       borderRadius: 14,
                       background: isDark ? 'rgba(255,255,255,0.04)' : '#faf8ff',
-                      border: `1px solid ${isDark ? 'rgba(255,255,255,0.08)' : 'rgba(121,69,255,0.14)'}`,
+                      border: `1px solid ${isDark ? 'rgba(255,255,255,0.08)' : 'rgba(200, 122, 134,0.14)'}`,
                       display: 'flex',
                       flexDirection: 'column',
                       gap: 8,
@@ -412,7 +412,7 @@ export default function PackingListPanel({ isDark }: PackingListPanelProps) {
                         style={{
                           padding: '5px 10px',
                           borderRadius: 8,
-                          background: 'rgba(203,17,171,0.14)',
+                          background: 'rgba(200, 122, 134,0.14)',
                           color: isDark ? '#f0abfc' : '#a21caf',
                           fontSize: 12,
                           fontWeight: 700,

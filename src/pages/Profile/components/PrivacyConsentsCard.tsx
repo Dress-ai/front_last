@@ -99,7 +99,7 @@ export default function PrivacyConsentsCard({ isDark, onLogoutLocal }: PrivacyCo
 
   const surfaceBg = isDark ? 'rgba(30, 32, 46, 0.92)' : '#FFFFFF'
   const tileBg = isDark ? 'rgba(255, 255, 255, 0.04)' : '#F8F7FC'
-  const borderColor = isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(124, 58, 237, 0.14)'
+  const borderColor = isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(200, 122, 134, 0.14)'
   const textColor = isDark ? '#F3F1FF' : '#1E1B2E'
   const mutedColor = isDark ? 'rgba(243, 241, 255, 0.62)' : 'rgba(30, 27, 46, 0.58)'
 
@@ -138,9 +138,9 @@ export default function PrivacyConsentsCard({ isDark, onLogoutLocal }: PrivacyCo
           </div>
         </div>
         <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', fontSize: 12.5 }}>
-          <Link to="/privacy" style={{ color: '#7C3AED', fontWeight: 700 }}>Политика ПДн</Link>
-          <Link to="/terms" style={{ color: '#7C3AED', fontWeight: 700 }}>Условия</Link>
-          <Link to="/contacts" style={{ color: '#7C3AED', fontWeight: 700 }}>Контакты</Link>
+          <Link to="/privacy" style={{ color: '#C87A86', fontWeight: 700 }}>Политика ПДн</Link>
+          <Link to="/terms" style={{ color: '#C87A86', fontWeight: 700 }}>Условия</Link>
+          <Link to="/contacts" style={{ color: '#C87A86', fontWeight: 700 }}>Контакты</Link>
         </div>
       </div>
 
@@ -202,7 +202,7 @@ export default function PrivacyConsentsCard({ isDark, onLogoutLocal }: PrivacyCo
                   border: isGranted ? '1px solid rgba(239,68,68,0.35)' : 'none',
                   background: isGranted
                     ? 'rgba(239,68,68,0.1)'
-                    : 'linear-gradient(135deg, #7C3AED, #A855F7)',
+                    : '#C87A86',
                   color: isGranted ? '#EF4444' : '#FFFFFF',
                   fontSize: 12.5,
                   fontWeight: 700,
@@ -245,6 +245,54 @@ export default function PrivacyConsentsCard({ isDark, onLogoutLocal }: PrivacyCo
           </div>
         </details>
       )}
+
+      {/* Logout All Devices */}
+      <div
+        style={{
+          paddingTop: 14,
+          borderTop: `1px solid ${borderColor}`,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: 12,
+        }}
+      >
+        <div>
+          <div style={{ fontSize: 13.5, fontWeight: 700, color: textColor }}>
+            Безопасность сессий
+          </div>
+          <div style={{ fontSize: 12, color: mutedColor }}>
+            Завершить все активные сессии на всех устройствах (Web и iOS).
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={async () => {
+            if (!window.confirm('Завершить все активные сессии на всех устройствах? Вам потребуется войти снова.')) return
+            try {
+              const res = await apiRequest(AUTH_ENDPOINTS.logoutAll, { method: 'POST' })
+              if (res.ok) {
+                await onAccountDeleted()
+              }
+            } catch {
+              // ignore
+            }
+          }}
+          style={{
+            padding: '8px 14px',
+            borderRadius: 999,
+            border: `1px solid ${borderColor}`,
+            background: tileBg,
+            color: textColor,
+            fontSize: 12.5,
+            fontWeight: 700,
+            cursor: 'pointer',
+          }}
+        >
+          Выйти со всех устройств
+        </button>
+      </div>
 
       {/* Account Deletion */}
       <div

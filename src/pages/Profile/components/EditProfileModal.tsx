@@ -94,7 +94,7 @@ export default function EditProfileModal({
   const mutedColor = isDark ? 'rgba(243,241,255,0.62)' : 'rgba(30,27,46,0.58)'
   const surfaceBg = isDark ? '#1F2333' : '#FFFFFF'
   const sectionBg = isDark ? 'rgba(255,255,255,0.035)' : '#F8F7FC'
-  const borderColor = isDark ? 'rgba(255,255,255,0.1)' : 'rgba(124,58,237,0.14)'
+  const borderColor = isDark ? 'rgba(255,255,255,0.1)' : 'rgba(200, 122, 134,0.14)'
 
   const inputStyle: CSSProperties = {
     width: '100%',
@@ -157,8 +157,8 @@ export default function EditProfileModal({
           style={{
             padding: '18px 24px',
             background: isDark
-              ? 'linear-gradient(135deg, rgba(124,58,237,0.22), rgba(236,72,153,0.12))'
-              : 'linear-gradient(135deg, rgba(124,58,237,0.08), rgba(236,72,153,0.06))',
+              ? 'rgba(200, 122, 134, 0.12), rgba(183, 102, 115,0.12))'
+              : 'rgba(200, 122, 134, 0.12), rgba(183, 102, 115,0.06))',
             borderBottom: `1px solid ${borderColor}`,
             display: 'flex',
             alignItems: 'center',
@@ -235,8 +235,8 @@ export default function EditProfileModal({
                   borderRadius: '50%',
                   overflow: 'hidden',
                   flexShrink: 0,
-                  border: '3px solid #7C3AED',
-                  boxShadow: '0 6px 16px rgba(124,58,237,0.2)',
+                  border: '3px solid #C87A86',
+                  boxShadow: '0 6px 16px rgba(200, 122, 134,0.2)',
                 }}
               >
                 {resolvedAvatar ? (
@@ -253,7 +253,7 @@ export default function EditProfileModal({
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      background: 'linear-gradient(135deg, #7C3AED, #A855F7)',
+                      background: '#C87A86',
                       color: '#fff',
                       fontSize: 30,
                       fontWeight: 800,
@@ -276,8 +276,8 @@ export default function EditProfileModal({
                     style={{
                       padding: '6px 13px',
                       borderRadius: 9,
-                      background: isDark ? 'rgba(124,58,237,0.28)' : 'rgba(124,58,237,0.12)',
-                      color: isDark ? '#DDD6FE' : '#6D28D9',
+                      background: isDark ? 'rgba(200, 122, 134,0.28)' : 'rgba(200, 122, 134,0.12)',
+                      color: isDark ? '#EADCE0' : '#A95C69',
                       cursor: 'pointer',
                       fontSize: 12.5,
                       fontWeight: 700,
@@ -327,7 +327,7 @@ export default function EditProfileModal({
 
             {/* Section 1: Basic Info */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              <div style={{ fontSize: 12, fontWeight: 800, textTransform: 'uppercase', letterSpacing: 0.7, color: '#7C3AED' }}>
+              <div style={{ fontSize: 12, fontWeight: 800, textTransform: 'uppercase', letterSpacing: 0.7, color: '#C87A86' }}>
                 Основные данные
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 12 }}>
@@ -367,7 +367,7 @@ export default function EditProfileModal({
                 gap: 14,
               }}
             >
-              <div style={{ fontSize: 12, fontWeight: 800, textTransform: 'uppercase', letterSpacing: 0.7, color: '#7C3AED' }}>
+              <div style={{ fontSize: 12, fontWeight: 800, textTransform: 'uppercase', letterSpacing: 0.7, color: '#C87A86' }}>
                 Параметры и размеры
               </div>
 
@@ -393,9 +393,9 @@ export default function EditProfileModal({
                           justifyContent: 'center',
                           padding: '9px 0',
                           borderRadius: 10,
-                          border: active ? '1.5px solid #7C3AED' : `1px solid ${borderColor}`,
+                          border: active ? '1.5px solid #C87A86' : `1px solid ${borderColor}`,
                           background: active
-                            ? 'linear-gradient(135deg, #7C3AED, #A855F7)'
+                            ? '#C87A86'
                             : isDark
                               ? 'rgba(15,18,28,0.45)'
                               : '#FFFFFF',
@@ -431,10 +431,10 @@ export default function EditProfileModal({
                           padding: '8px 0',
                           borderRadius: 10,
                           border: active
-                            ? '1.5px solid #7C3AED'
+                            ? '1.5px solid #C87A86'
                             : `1px solid ${borderColor}`,
                           background: active
-                            ? 'linear-gradient(135deg, #7C3AED, #A855F7)'
+                            ? '#C87A86'
                             : isDark
                               ? 'rgba(15,18,28,0.45)'
                               : '#FFFFFF',
@@ -487,7 +487,7 @@ export default function EditProfileModal({
 
             {/* Section 3: Context (Optional) */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              <div style={{ fontSize: 12, fontWeight: 800, textTransform: 'uppercase', letterSpacing: 0.7, color: '#7C3AED' }}>
+              <div style={{ fontSize: 12, fontWeight: 800, textTransform: 'uppercase', letterSpacing: 0.7, color: '#C87A86' }}>
                 Контекст стиля <span style={{ fontWeight: 500, opacity: 0.65, textTransform: 'none' }}>(необязательно)</span>
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 12 }}>
@@ -652,7 +652,7 @@ export default function EditProfileModal({
               type="submit"
               disabled={loading}
               style={{
-                background: 'linear-gradient(135deg, #7C3AED, #A855F7)',
+                background: '#C87A86',
                 border: 'none',
                 color: '#fff',
                 fontWeight: 700,

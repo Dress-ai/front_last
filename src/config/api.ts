@@ -26,6 +26,9 @@ export const AUTH_ENDPOINTS = {
   verifyEmail: `${API_URL}/api/verify-email/`,
   verifyEmailCode: `${API_URL}/api/auth/verify-email-code/`,
   resendCode: `${API_URL}/api/auth/resend-code/`,
+  logoutAll: `${API_URL}/api/auth/logout-all/`,
+  passwordResetRequest: `${API_URL}/api/auth/password-reset/request/`,
+  passwordResetConfirm: `${API_URL}/api/auth/password-reset/confirm/`,
   userCheck: `${API_URL}/api/users/me/`,
 }
 
@@ -130,6 +133,14 @@ export const FEED_ENDPOINTS = {
   authorProfile: (authorId: string) => `${API_URL}/api/feed/posts/author-profile/?author_id=${encodeURIComponent(authorId)}`,
   followList: (authorId: string, kind: 'followers' | 'following') =>
     `${API_URL}/api/feed/posts/follow-list/?author_id=${encodeURIComponent(authorId)}&kind=${kind}`,
+}
+
+// Subscriptions & Quotas endpoints (Free / STYLE / PRO + VTON Top-up)
+export const SUBSCRIPTION_ENDPOINTS = {
+  plans: `${API_URL}/api/subscriptions/plans/`,
+  me: `${API_URL}/api/subscriptions/me/`,
+  checkout: `${API_URL}/api/subscriptions/checkout/`,
+  cancel: `${API_URL}/api/subscriptions/cancel/`,
 }
 
 // Вспомогательная функция для получения CSRF токена

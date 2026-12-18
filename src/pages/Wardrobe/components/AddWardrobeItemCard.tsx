@@ -96,7 +96,7 @@ export default function AddWardrobeItemCard({
         isDark
           ? {
               background:
-                'linear-gradient(180deg, rgba(121,69,255,0.24) 0%, rgba(58,65,82,0.98) 100%)'
+                'rgba(200, 122, 134, 0.12) 0%, rgba(58,65,82,0.98) 100%)'
             }
           : undefined
       }
@@ -118,8 +118,8 @@ export default function AddWardrobeItemCard({
             display: 'inline-flex',
             padding: 4,
             borderRadius: 12,
-            background: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(121,69,255,0.08)',
-            border: `1px solid ${isDark ? 'rgba(255,255,255,0.1)' : 'rgba(121,69,255,0.14)'}`,
+            background: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(200, 122, 134,0.08)',
+            border: `1px solid ${isDark ? 'rgba(255,255,255,0.1)' : 'rgba(200, 122, 134,0.14)'}`,
             gap: 4,
           }}
         >
@@ -135,10 +135,10 @@ export default function AddWardrobeItemCard({
               fontWeight: 700,
               background:
                 uploadTab === 'photo'
-                  ? 'linear-gradient(135deg, #7945ff 0%, #9333ea 100%)'
+                  ? '#C87A86'
                   : 'transparent',
               color: uploadTab === 'photo' ? '#fff' : isDark ? '#fff' : 'inherit',
-              boxShadow: uploadTab === 'photo' ? '0 4px 12px rgba(121,69,255,0.28)' : 'none',
+              boxShadow: uploadTab === 'photo' ? '0 4px 12px rgba(200, 122, 134,0.28)' : 'none',
               transition: 'all 0.16s ease',
             }}
           >
@@ -156,10 +156,10 @@ export default function AddWardrobeItemCard({
               fontWeight: 700,
               background:
                 uploadTab === 'wb'
-                  ? 'linear-gradient(135deg, #cb11ab 0%, #9333ea 100%)'
+                  ? '#C87A86'
                   : 'transparent',
               color: uploadTab === 'wb' ? '#fff' : isDark ? '#fff' : 'inherit',
-              boxShadow: uploadTab === 'wb' ? '0 4px 12px rgba(203,17,171,0.28)' : 'none',
+              boxShadow: uploadTab === 'wb' ? '0 4px 12px rgba(200, 122, 134,0.28)' : 'none',
               transition: 'all 0.16s ease',
             }}
           >
@@ -184,7 +184,7 @@ export default function AddWardrobeItemCard({
                 flex: '1 1 260px',
                 padding: '10px 12px',
                 borderRadius: 10,
-                border: `1px solid ${isDark ? 'rgba(255,255,255,0.2)' : 'rgba(121,69,255,0.28)'}`,
+                border: `1px solid ${isDark ? 'rgba(255,255,255,0.2)' : 'rgba(200, 122, 134,0.28)'}`,
                 background: isDark ? 'rgba(0,0,0,0.25)' : '#fff',
                 color: isDark ? '#fff' : 'inherit',
                 fontSize: 13,
@@ -193,7 +193,7 @@ export default function AddWardrobeItemCard({
             <Button
               type="submit"
               disabled={wbPreviewLoading || wbLoading || !wbInput.trim()}
-              style={{ background: '#cb11ab', color: '#fff', fontSize: 13, fontWeight: 700 }}
+              style={{ background: '#C87A86', color: '#fff', fontSize: 13, fontWeight: 700 }}
             >
               {wbPreviewLoading ? '⏳ Ищем фото...' : '🔍 Выбрать фото'}
             </Button>
@@ -205,7 +205,7 @@ export default function AddWardrobeItemCard({
                 borderRadius: 12,
                 padding: 12,
                 background: isDark ? 'rgba(255,255,255,0.06)' : '#faf8ff',
-                border: `1px solid ${isDark ? 'rgba(255,255,255,0.12)' : 'rgba(121,69,255,0.18)'}`,
+                border: `1px solid ${isDark ? 'rgba(255,255,255,0.12)' : 'rgba(200, 122, 134,0.18)'}`,
                 display: 'flex',
                 flexDirection: 'column',
                 gap: 10,
@@ -237,9 +237,9 @@ export default function AddWardrobeItemCard({
                         borderRadius: 10,
                         cursor: 'pointer',
                         border: active
-                          ? '2.5px solid #cb11ab'
+                          ? '2.5px solid #C87A86'
                           : `1px solid ${isDark ? 'rgba(255,255,255,0.16)' : 'rgba(0,0,0,0.12)'}`,
-                        background: active ? 'rgba(203,17,171,0.14)' : 'transparent',
+                        background: active ? 'rgba(200, 122, 134,0.14)' : 'transparent',
                         overflow: 'hidden',
                         aspectRatio: '3 / 4',
                       }}
@@ -279,7 +279,7 @@ export default function AddWardrobeItemCard({
                   onClick={handleImportWb}
                   disabled={wbLoading}
                   style={{
-                    background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+                    background: '#C87A86',
                     color: '#fff',
                     fontSize: 13,
                     fontWeight: 700,
@@ -353,8 +353,8 @@ export default function AddWardrobeItemCard({
               style={{
                 padding: '18px 16px',
                 borderRadius: 14,
-                border: `1.5px dashed ${isDark ? 'rgba(255,255,255,0.18)' : 'rgba(121,69,255,0.3)'}`,
-                background: isDark ? 'rgba(255,255,255,0.04)' : 'rgba(121,69,255,0.03)',
+                border: `1.5px dashed ${isDark ? 'rgba(255,255,255,0.18)' : 'rgba(200, 122, 134,0.3)'}`,
+                background: isDark ? 'rgba(255,255,255,0.04)' : 'rgba(200, 122, 134,0.03)',
                 textAlign: 'center',
                 cursor: 'pointer',
                 transition: 'all 0.2s',

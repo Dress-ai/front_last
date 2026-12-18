@@ -86,7 +86,7 @@ export default function PurchaseCheckModal({
 
   const surfaceBg = isDark ? '#1e2130' : '#ffffff'
   const cardBg = isDark ? 'rgba(255,255,255,0.05)' : '#f8f7fc'
-  const borderCol = isDark ? 'rgba(255,255,255,0.12)' : 'rgba(121,69,255,0.16)'
+  const borderCol = isDark ? 'rgba(255,255,255,0.12)' : 'rgba(200, 122, 134,0.16)'
   const textMain = isDark ? '#f8fafc' : '#1e1b4b'
   const textMuted = isDark ? '#cbd5e1' : '#5b5675'
 
@@ -333,7 +333,7 @@ export default function PurchaseCheckModal({
               cursor: 'pointer',
               fontWeight: 700,
               fontSize: 13.5,
-              background: inputMode === 'wb' ? '#7945ff' : 'transparent',
+              background: inputMode === 'wb' ? '#C87A86' : 'transparent',
               color: inputMode === 'wb' ? '#fff' : textMain,
             }}
           >
@@ -353,7 +353,7 @@ export default function PurchaseCheckModal({
               cursor: 'pointer',
               fontWeight: 700,
               fontSize: 13.5,
-              background: inputMode === 'screenshot' ? '#7945ff' : 'transparent',
+              background: inputMode === 'screenshot' ? '#C87A86' : 'transparent',
               color: inputMode === 'screenshot' ? '#fff' : textMain,
             }}
           >
@@ -416,7 +416,7 @@ export default function PurchaseCheckModal({
                         style={{
                           padding: 2,
                           borderRadius: 10,
-                          border: active ? '2px solid #7945ff' : `1px solid ${borderCol}`,
+                          border: active ? '2px solid #C87A86' : `1px solid ${borderCol}`,
                           background: 'transparent',
                           cursor: 'pointer',
                           flexShrink: 0,
@@ -586,13 +586,13 @@ export default function PurchaseCheckModal({
               {/* Color type & Gap/Duplicate */}
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 12 }}>
                 <div style={{ padding: 14, borderRadius: 14, background: cardBg, border: `1px solid ${borderCol}` }}>
-                  <div style={{ fontSize: 12.5, fontWeight: 700, color: '#7945ff', marginBottom: 4 }}>
+                  <div style={{ fontSize: 12.5, fontWeight: 700, color: '#C87A86', marginBottom: 4 }}>
                     🎨 Цветотип и палитра · {result.color_type_match.score.toFixed(1)}/10
                   </div>
                   <div style={{ fontSize: 13.5, lineHeight: 1.45 }}>{result.color_type_match.comment}</div>
                 </div>
                 <div style={{ padding: 14, borderRadius: 14, background: cardBg, border: `1px solid ${borderCol}` }}>
-                  <div style={{ fontSize: 12.5, fontWeight: 700, color: '#7945ff', marginBottom: 4 }}>
+                  <div style={{ fontSize: 12.5, fontWeight: 700, color: '#C87A86', marginBottom: 4 }}>
                     🧩 Пробел или дубль в шкафу
                   </div>
                   <div style={{ fontSize: 13.5, lineHeight: 1.45 }}>
@@ -706,8 +706,8 @@ export default function PurchaseCheckModal({
                   style={{
                     padding: 14,
                     borderRadius: 14,
-                    background: isDark ? 'rgba(121, 69, 255, 0.14)' : 'rgba(121, 69, 255, 0.08)',
-                    border: '1px solid rgba(121, 69, 255, 0.3)',
+                    background: isDark ? 'rgba(200, 122, 134, 0.14)' : 'rgba(200, 122, 134, 0.08)',
+                    border: '1px solid rgba(200, 122, 134, 0.3)',
                     fontSize: 13.5,
                     lineHeight: 1.45,
                   }}

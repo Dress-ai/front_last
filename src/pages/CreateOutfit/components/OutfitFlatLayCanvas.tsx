@@ -163,9 +163,9 @@ export default function OutfitFlatLayCanvas({ items, isDark, compact = false }: 
         borderRadius: compact ? 14 : 20,
         padding: compact ? '12px 10px' : '22px 20px',
         background: isDark
-          ? 'radial-gradient(circle at 50% 25%, rgba(121, 69, 255, 0.22) 0%, rgba(28, 28, 40, 0.96) 78%)'
+          ? 'radial-gradient(circle at 50% 25%, rgba(200, 122, 134, 0.22) 0%, rgba(28, 28, 40, 0.96) 78%)'
           : 'radial-gradient(circle at 50% 20%, #FFFFFF 0%, #F3EEFF 65%, #EAE1FF 100%)',
-        border: `1px solid ${isDark ? 'rgba(167, 139, 250, 0.2)' : 'rgba(121, 69, 255, 0.14)'}`,
+        border: `1px solid ${isDark ? 'rgba(167, 139, 250, 0.2)' : 'rgba(200, 122, 134, 0.14)'}`,
         display: 'grid',
         gridTemplateColumns: hasAccessories ? '1fr auto' : '1fr',
         gap: compact ? 8 : 16,
@@ -283,7 +283,7 @@ export default function OutfitFlatLayCanvas({ items, isDark, compact = false }: 
             justifyContent: 'center',
             gap: compact ? 6 : 10,
             paddingLeft: compact ? 6 : 12,
-            borderLeft: `1px dashed ${isDark ? 'rgba(255,255,255,0.12)' : 'rgba(121,69,255,0.18)'}`,
+            borderLeft: `1px dashed ${isDark ? 'rgba(255,255,255,0.12)' : 'rgba(200, 122, 134,0.18)'}`,
           }}
         >
           {(compact ? accItems.slice(0, 3) : accItems).map((item, i) =>

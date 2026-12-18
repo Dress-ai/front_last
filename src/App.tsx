@@ -6,6 +6,7 @@ import { AuthProvider } from './context/AuthContext'
 import Home from './pages/Home/Home'
 import Footer from './components/layout/Footer'
 import NotificationsBell from './components/layout/NotificationsBell'
+import SubscriptionHeaderPill from './components/layout/SubscriptionHeaderPill'
 
 const Wardrobe = lazy(() => import('./pages/Wardrobe/Wardrobe'))
 const CreateOutfit = lazy(() => import('./pages/CreateOutfit/CreateOutfit'))
@@ -13,6 +14,7 @@ const Feed = lazy(() => import('./pages/Feed/Feed'))
 const AuthorProfile = lazy(() => import('./pages/Feed/AuthorProfile'))
 const Calendar = lazy(() => import('./pages/Calendar/Calendar'))
 const Profile = lazy(() => import('./pages/Profile/Profile'))
+const PricingPage = lazy(() => import('./pages/Subscription/PricingPage'))
 const Register = lazy(() => import('./pages/Auth/Register'))
 const Login = lazy(() => import('./pages/Auth/Login'))
 const OAuthCallback = lazy(() => import('./pages/OAuthCallback'))
@@ -79,6 +81,7 @@ function Header() {
           </nav>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <SubscriptionHeaderPill />
           <NotificationsBell />
           <button
             onClick={toggleTheme}
@@ -157,6 +160,13 @@ function Header() {
             </NavLink>
             <NavLink
               className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
+              to="/pricing"
+              onClick={() => setIsMobileMenuOpen(false)}
+            >
+              Тарифы
+            </NavLink>
+            <NavLink
+              className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
               to="/profile"
               onClick={() => setIsMobileMenuOpen(false)}
             >
@@ -179,6 +189,7 @@ function AppRoutes() {
         <Route path="/feed" element={<Feed />} />
         <Route path="/u/:authorId" element={<AuthorProfile />} />
         <Route path="/calendar" element={<Calendar />} />
+        <Route path="/pricing" element={<PricingPage />} />
         <Route path="/profile" element={<Profile />} />
         <Route path="/register" element={<Register />} />
         <Route path="/login" element={<Login />} />

@@ -10,6 +10,7 @@ import { useWishlist } from '../../hooks/useWishlist'
 import { USER_ENDPOINTS, WARDROBE_ENDPOINTS, apiRequest } from '../../config/api'
 import { useProfile } from './hooks/useProfile'
 import ProfileHeaderCard, { type ProfileStats } from './components/ProfileHeaderCard'
+import SubscriptionBannerCard from './components/SubscriptionBannerCard'
 import PreferencesCard from './components/PreferencesCard'
 import ColorAnalysisCard from './components/ColorAnalysisCard'
 import VtonAvatarCard from './components/VtonAvatarCard'
@@ -172,6 +173,9 @@ export default function Profile() {
         onEditClick={() => setIsEditModalOpen(true)}
         onLogout={logout}
       />
+
+      {/* Subscription & VTON Credits Banner */}
+      <SubscriptionBannerCard />
 
       {/* 2-Column Responsive Bento Grid */}
       <div

@@ -108,7 +108,7 @@ export default function PostCommentsSection({
     }
   }
 
-  const borderCol = isDark ? 'rgba(255,255,255,0.1)' : 'rgba(121,69,255,0.14)'
+  const borderCol = isDark ? 'rgba(255,255,255,0.1)' : 'rgba(200, 122, 134,0.14)'
   const cardBg = isDark ? 'rgba(255,255,255,0.04)' : '#f8f7fc'
   const textMain = isDark ? '#f8fafc' : '#1e1b4b'
   const textMuted = isDark ? '#cbd5e1' : '#5b5675'
@@ -163,7 +163,7 @@ export default function PostCommentsSection({
                           width: 28,
                           height: 28,
                           borderRadius: '50%',
-                          background: 'linear-gradient(135deg, #7945ff, #ec4899)',
+                          background: '#C87A86',
                           color: '#fff',
                           fontSize: 12,
                           fontWeight: 800,
@@ -257,7 +257,7 @@ export default function PostCommentsSection({
             padding: '8px 14px',
             borderRadius: 12,
             border: 'none',
-            background: text.trim() ? 'linear-gradient(135deg, #7945ff, #9333ea)' : cardBg,
+            background: text.trim() ? '#C87A86' : cardBg,
             color: text.trim() ? '#fff' : textMuted,
             fontWeight: 700,
             fontSize: 12.5,

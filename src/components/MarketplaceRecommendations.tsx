@@ -203,7 +203,7 @@ export default function MarketplaceRecommendations({
           flexWrap: 'wrap',
           padding: '8px 10px',
           borderRadius: 10,
-          background: isDark ? 'rgba(121,69,255,0.08)' : 'rgba(121,69,255,0.05)',
+          background: isDark ? 'rgba(200, 122, 134,0.08)' : 'rgba(200, 122, 134,0.05)',
         }}
       >
         <span style={{ fontSize: 11.5, fontWeight: 600, opacity: 0.78 }}>
@@ -221,7 +221,7 @@ export default function MarketplaceRecommendations({
                 padding: '3px 8px 3px 3px',
                 borderRadius: 999,
                 background: isDark ? 'rgba(255,255,255,0.07)' : '#ffffff',
-                border: `1px solid ${isDark ? 'rgba(255,255,255,0.12)' : 'rgba(121,69,255,0.16)'}`,
+                border: `1px solid ${isDark ? 'rgba(255,255,255,0.12)' : 'rgba(200, 122, 134,0.16)'}`,
               }}
             >
               {m.image_url ? (
@@ -233,7 +233,7 @@ export default function MarketplaceRecommendations({
                     height: 28,
                     borderRadius: '50%',
                     objectFit: 'contain',
-                    background: isDark ? 'rgba(0,0,0,0.25)' : '#f5f3ff',
+                    background: isDark ? 'rgba(0,0,0,0.25)' : '#FAF6F7',
                   }}
                 />
               ) : (
@@ -267,12 +267,12 @@ export default function MarketplaceRecommendations({
         style={{
           padding: '6px 12px',
           borderRadius: 9,
-          background: 'rgba(203, 17, 171, 0.12)',
+          background: 'rgba(200, 122, 134, 0.12)',
           color: isDark ? '#f0abfc' : '#a21caf',
           fontSize: 12,
           fontWeight: 700,
           textDecoration: 'none',
-          border: '1px solid rgba(203, 17, 171, 0.25)',
+          border: '1px solid rgba(200, 122, 134, 0.25)',
         }}
       >
         🟣 Wildberries ↗
@@ -355,7 +355,7 @@ export default function MarketplaceRecommendations({
               fontWeight: 700,
               background:
                 activeTab === 'advisor'
-                  ? 'linear-gradient(135deg, #10b981 0%, #059669 100%)'
+                  ? '#C87A86'
                   : isDark
                     ? 'rgba(255,255,255,0.06)'
                     : 'rgba(255,255,255,0.75)',
@@ -376,7 +376,7 @@ export default function MarketplaceRecommendations({
               fontWeight: 700,
               background:
                 activeTab === 'wishlist'
-                  ? 'linear-gradient(135deg, #ec4899 0%, #db2777 100%)'
+                  ? '#C87A86'
                   : isDark
                     ? 'rgba(255,255,255,0.06)'
                     : 'rgba(255,255,255,0.75)',
@@ -426,8 +426,8 @@ export default function MarketplaceRecommendations({
                         fontSize: 11,
                         padding: '2px 8px',
                         borderRadius: 999,
-                        background: isDark ? 'rgba(121,69,255,0.22)' : 'rgba(121,69,255,0.1)',
-                        color: isDark ? '#c4b5fd' : '#6d28d9',
+                        background: isDark ? 'rgba(200, 122, 134,0.22)' : 'rgba(200, 122, 134,0.1)',
+                        color: isDark ? '#c4b5fd' : '#A95C69',
                         fontWeight: 600,
                       }}
                     >
@@ -510,7 +510,7 @@ export default function MarketplaceRecommendations({
               onClick={handleAnalyze}
               disabled={loading}
               style={{
-                background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+                background: '#C87A86',
                 color: '#fff',
                 fontSize: 13,
               }}
@@ -680,8 +680,8 @@ export default function MarketplaceRecommendations({
                               fontSize: 11,
                               padding: '2px 8px',
                               borderRadius: 999,
-                              background: isDark ? 'rgba(121,69,255,0.22)' : 'rgba(121,69,255,0.1)',
-                              color: isDark ? '#c4b5fd' : '#6d28d9',
+                              background: isDark ? 'rgba(200, 122, 134,0.22)' : 'rgba(200, 122, 134,0.1)',
+                              color: isDark ? '#c4b5fd' : '#A95C69',
                               fontWeight: 600,
                             }}
                           >
@@ -712,10 +712,10 @@ export default function MarketplaceRecommendations({
                             fontWeight: 700,
                             cursor: 'pointer',
                             border: saved
-                              ? '1.5px solid #ec4899'
+                              ? '1.5px solid #B76673'
                               : `1px solid ${isDark ? 'rgba(255,255,255,0.18)' : 'rgba(0,0,0,0.14)'}`,
                             background: saved
-                              ? 'rgba(236, 72, 153, 0.16)'
+                              ? 'rgba(183, 102, 115, 0.16)'
                               : 'transparent',
                             color: saved ? (isDark ? '#f472b6' : '#be185d') : 'inherit',
                           }}
@@ -748,7 +748,7 @@ export default function MarketplaceRecommendations({
                                 borderRadius: 12,
                                 padding: 8,
                                 background: isDark ? 'rgba(0,0,0,0.22)' : '#faf9ff',
-                                border: `1px solid ${isDark ? 'rgba(255,255,255,0.08)' : 'rgba(121,69,255,0.15)'}`,
+                                border: `1px solid ${isDark ? 'rgba(255,255,255,0.08)' : 'rgba(200, 122, 134,0.15)'}`,
                                 display: 'flex',
                                 flexDirection: 'column',
                                 gap: 6,
@@ -787,7 +787,7 @@ export default function MarketplaceRecommendations({
                                 {prod.name}
                               </div>
                               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 'auto' }}>
-                                <span style={{ fontSize: 13, fontWeight: 800, color: '#9333ea' }}>
+                                <span style={{ fontSize: 13, fontWeight: 800, color: '#B76673' }}>
                                   {prod.price_rub ? `${prod.price_rub.toLocaleString('ru-RU')} ₽` : 'Цена на WB'}
                                 </span>
                                 {prod.rating > 0 && (
@@ -804,7 +804,7 @@ export default function MarketplaceRecommendations({
                                     textAlign: 'center',
                                     padding: '5px 8px',
                                     borderRadius: 8,
-                                    background: '#cb11ab',
+                                    background: '#C87A86',
                                     color: '#fff',
                                     fontSize: 11,
                                     fontWeight: 700,
@@ -823,7 +823,7 @@ export default function MarketplaceRecommendations({
                                       padding: '5px 8px',
                                       borderRadius: 8,
                                       border: 'none',
-                                      background: 'linear-gradient(135deg, #7945ff 0%, #a855f7 100%)',
+                                      background: '#C87A86',
                                       color: '#fff',
                                       fontSize: 11,
                                       fontWeight: 700,

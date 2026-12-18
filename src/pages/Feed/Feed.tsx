@@ -263,7 +263,7 @@ export default function Feed() {
 
   const surfaceBg = isDark ? 'rgba(30,33,48,0.92)' : '#ffffff'
   const cardBg = isDark ? 'rgba(255,255,255,0.04)' : '#f8f7fc'
-  const borderCol = isDark ? 'rgba(255,255,255,0.1)' : 'rgba(121,69,255,0.14)'
+  const borderCol = isDark ? 'rgba(255,255,255,0.1)' : 'rgba(200, 122, 134,0.14)'
   const textMain = isDark ? '#f8fafc' : '#1e1b4b'
   const textMuted = isDark ? '#cbd5e1' : '#5b5675'
 
@@ -280,9 +280,9 @@ export default function Feed() {
             if (requireAuth()) setShowCreateModal(true)
           }}
           style={{
-            background: 'linear-gradient(135deg, #7945ff 0%, #ec4899 100%)',
+            background: '#C87A86',
             fontWeight: 800,
-            boxShadow: '0 8px 22px rgba(121,69,255,0.3)',
+            boxShadow: '0 8px 22px rgba(200, 122, 134,0.3)',
           }}
         >
           + Опубликовать лук
@@ -319,7 +319,7 @@ export default function Feed() {
                 cursor: 'pointer',
                 fontWeight: 700,
                 fontSize: 13.5,
-                background: tab === t.id ? 'linear-gradient(135deg, #7945ff, #9333ea)' : cardBg,
+                background: tab === t.id ? '#C87A86' : cardBg,
                 color: tab === t.id ? '#fff' : textMain,
               }}
             >
@@ -337,8 +337,8 @@ export default function Feed() {
               style={{
                 padding: '5px 11px',
                 borderRadius: 999,
-                border: `1px solid ${styleFilter === s ? '#7945ff' : borderCol}`,
-                background: styleFilter === s ? 'rgba(121,69,255,0.16)' : 'transparent',
+                border: `1px solid ${styleFilter === s ? '#C87A86' : borderCol}`,
+                background: styleFilter === s ? 'rgba(200, 122, 134,0.16)' : 'transparent',
                 color: textMain,
                 fontSize: 12,
                 fontWeight: 600,
@@ -383,8 +383,8 @@ export default function Feed() {
               style={{
                 padding: '5px 11px',
                 borderRadius: 999,
-                border: `1px solid ${genderFilter === g.id ? '#ec4899' : borderCol}`,
-                background: genderFilter === g.id ? 'rgba(236,72,153,0.16)' : 'transparent',
+                border: `1px solid ${genderFilter === g.id ? '#B76673' : borderCol}`,
+                background: genderFilter === g.id ? 'rgba(183, 102, 115,0.16)' : 'transparent',
                 color: textMain,
                 fontSize: 12,
                 fontWeight: 600,
@@ -433,7 +433,7 @@ export default function Feed() {
             onClick={() => {
               if (requireAuth()) setShowCreateModal(true)
             }}
-            style={{ background: 'linear-gradient(135deg, #7945ff, #ec4899)', fontWeight: 800 }}
+            style={{ background: '#C87A86', fontWeight: 800 }}
           >
             + Опубликовать первый лук
           </Button>
@@ -484,7 +484,7 @@ export default function Feed() {
                             width: 40,
                             height: 40,
                             borderRadius: '50%',
-                            background: 'linear-gradient(135deg, #7945ff, #ec4899)',
+                            background: '#C87A86',
                             color: '#fff',
                             fontWeight: 800,
                             display: 'flex',
@@ -515,9 +515,9 @@ export default function Feed() {
                         style={{
                           padding: '4px 10px',
                           borderRadius: 999,
-                          border: `1px solid ${post.is_following_author ? borderCol : '#7945ff'}`,
-                          background: post.is_following_author ? cardBg : 'rgba(121,69,255,0.12)',
-                          color: post.is_following_author ? textMuted : '#7945ff',
+                          border: `1px solid ${post.is_following_author ? borderCol : '#C87A86'}`,
+                          background: post.is_following_author ? cardBg : 'rgba(200, 122, 134,0.12)',
+                          color: post.is_following_author ? textMuted : '#C87A86',
                           fontSize: 11.5,
                           fontWeight: 700,
                           cursor: 'pointer',
@@ -647,8 +647,8 @@ export default function Feed() {
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: '0 18px' }}>
                       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
                         {[
-                          { side: 'A' as const, url: photoUrl, accent: '#7945ff', pct: pctA },
-                          { side: 'B' as const, url: photoBUrl, accent: '#ec4899', pct: pctB },
+                          { side: 'A' as const, url: photoUrl, accent: '#C87A86', pct: pctA },
+                          { side: 'B' as const, url: photoBUrl, accent: '#B76673', pct: pctB },
                         ].map((opt) => {
                           const voted = post.user_battle_vote === opt.side
                           return (
@@ -689,13 +689,13 @@ export default function Feed() {
                       </div>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, fontWeight: 700, color: textMuted }}>
-                          <span style={{ color: '#7945ff' }}>⚔️ Образ A: {pctA}% ({va})</span>
+                          <span style={{ color: '#C87A86' }}>⚔️ Образ A: {pctA}% ({va})</span>
                           <span>Всего голосов: {totalVotes}</span>
-                          <span style={{ color: '#ec4899' }}>Образ B: {pctB}% ({vb})</span>
+                          <span style={{ color: '#B76673' }}>Образ B: {pctB}% ({vb})</span>
                         </div>
                         <div style={{ height: 8, borderRadius: 99, overflow: 'hidden', display: 'flex', background: borderCol }}>
-                          <div style={{ width: `${pctA}%`, background: '#7945ff', transition: 'width 0.25s ease' }} />
-                          <div style={{ width: `${pctB}%`, background: '#ec4899', transition: 'width 0.25s ease' }} />
+                          <div style={{ width: `${pctA}%`, background: '#C87A86', transition: 'width 0.25s ease' }} />
+                          <div style={{ width: `${pctB}%`, background: '#B76673', transition: 'width 0.25s ease' }} />
                         </div>
                       </div>
                     </div>
@@ -746,8 +746,8 @@ export default function Feed() {
                                 boxSizing: 'border-box',
                                 borderRadius: '50%',
                                 border: '2.5px solid #ffffff',
-                                background: isHovered ? '#7945ff' : 'rgba(121,69,255,0.85)',
-                                boxShadow: '0 0 0 4px rgba(121,69,255,0.28), 0 4px 12px rgba(0,0,0,0.35)',
+                                background: isHovered ? '#C87A86' : 'rgba(200, 122, 134,0.85)',
+                                boxShadow: '0 0 0 4px rgba(200, 122, 134,0.28), 0 4px 12px rgba(0,0,0,0.35)',
                                 cursor: 'pointer',
                                 display: 'flex',
                                 alignItems: 'center',
@@ -841,9 +841,9 @@ export default function Feed() {
                           style={{
                             padding: '7px 13px',
                             borderRadius: 999,
-                            border: `1px solid ${liked ? '#ec4899' : borderCol}`,
-                            background: liked ? 'rgba(236,72,153,0.14)' : cardBg,
-                            color: liked ? '#ec4899' : textMain,
+                            border: `1px solid ${liked ? '#B76673' : borderCol}`,
+                            background: liked ? 'rgba(183, 102, 115,0.14)' : cardBg,
+                            color: liked ? '#B76673' : textMain,
                             fontSize: 13.5,
                             fontWeight: 700,
                             cursor: 'pointer',
@@ -870,9 +870,9 @@ export default function Feed() {
                       style={{
                         padding: '7px 14px',
                         borderRadius: 999,
-                        border: `1px solid ${openComments[post.id] ? '#7945ff' : borderCol}`,
-                        background: openComments[post.id] ? 'rgba(121,69,255,0.14)' : cardBg,
-                        color: openComments[post.id] ? '#7945ff' : textMain,
+                        border: `1px solid ${openComments[post.id] ? '#C87A86' : borderCol}`,
+                        background: openComments[post.id] ? 'rgba(200, 122, 134,0.14)' : cardBg,
+                        color: openComments[post.id] ? '#C87A86' : textMain,
                         fontSize: 13,
                         fontWeight: 700,
                         cursor: 'pointer',
@@ -925,7 +925,7 @@ export default function Feed() {
                         fontSize: 13,
                         fontWeight: 700,
                         padding: '8px 13px',
-                        borderColor: 'rgba(121,69,255,0.35)',
+                        borderColor: 'rgba(200, 122, 134,0.35)',
                       }}
                     >
                       ✨ Из моего шкафа
@@ -935,7 +935,7 @@ export default function Feed() {
                         if (requireAuth()) setShopTarget({ postId: post.id, slot: null })
                       }}
                       style={{
-                        background: 'linear-gradient(135deg, #7945ff 0%, #9333ea 100%)',
+                        background: '#C87A86',
                         fontSize: 13,
                         fontWeight: 700,
                         padding: '8px 16px',

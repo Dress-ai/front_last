@@ -15,17 +15,17 @@ export function getEventPillTheme(eventType: string, isDark: boolean) {
   if (lower.includes('работ') || lower.includes('офис') || lower.includes('встреч') || lower.includes('делов')) {
     return {
       icon: '💼',
-      bg: isDark ? 'rgba(99, 102, 241, 0.25)' : 'rgba(99, 102, 241, 0.12)',
+      bg: isDark ? 'rgba(200, 122, 134, 0.25)' : 'rgba(200, 122, 134, 0.12)',
       color: isDark ? '#C7D2FE' : '#4338CA',
-      border: isDark ? 'rgba(99, 102, 241, 0.4)' : 'rgba(99, 102, 241, 0.25)',
+      border: isDark ? 'rgba(200, 122, 134, 0.4)' : 'rgba(200, 122, 134, 0.25)',
     }
   }
   if (lower.includes('свидан') || lower.includes('вечерин') || lower.includes('праздн') || lower.includes('ужин') || lower.includes('ресторан')) {
     return {
       icon: '✨',
-      bg: isDark ? 'rgba(236, 72, 153, 0.24)' : 'rgba(236, 72, 153, 0.12)',
+      bg: isDark ? 'rgba(183, 102, 115, 0.24)' : 'rgba(183, 102, 115, 0.12)',
       color: isDark ? '#FBCFE8' : '#BE185D',
-      border: isDark ? 'rgba(236, 72, 153, 0.4)' : 'rgba(236, 72, 153, 0.24)',
+      border: isDark ? 'rgba(183, 102, 115, 0.4)' : 'rgba(183, 102, 115, 0.24)',
     }
   }
   if (lower.includes('спорт') || lower.includes('трен') || lower.includes('зал') || lower.includes('бег')) {
@@ -46,9 +46,9 @@ export function getEventPillTheme(eventType: string, isDark: boolean) {
   }
   return {
     icon: '👗',
-    bg: isDark ? 'rgba(139, 92, 246, 0.26)' : 'rgba(124, 58, 237, 0.11)',
-    color: isDark ? '#DDD6FE' : '#6D28D9',
-    border: isDark ? 'rgba(139, 92, 246, 0.42)' : 'rgba(124, 58, 237, 0.24)',
+    bg: isDark ? 'rgba(200, 122, 134, 0.26)' : 'rgba(200, 122, 134, 0.11)',
+    color: isDark ? '#EADCE0' : '#A95C69',
+    border: isDark ? 'rgba(200, 122, 134, 0.42)' : 'rgba(200, 122, 134, 0.24)',
   }
 }
 
@@ -63,10 +63,10 @@ export default function CalendarGrid({
 
   const surfaceBg = isDark ? 'rgba(30, 32, 46, 0.92)' : '#FFFFFF'
   const headerBg = isDark ? 'rgba(255, 255, 255, 0.035)' : '#FAF9FE'
-  const gridLine = isDark ? 'rgba(255, 255, 255, 0.07)' : 'rgba(124, 58, 237, 0.09)'
+  const gridLine = isDark ? 'rgba(255, 255, 255, 0.07)' : 'rgba(200, 122, 134, 0.09)'
   const textColor = isDark ? '#F3F1FF' : '#1E1B2E'
   const mutedDayColor = isDark ? 'rgba(243, 241, 255, 0.24)' : 'rgba(30, 27, 46, 0.25)'
-  const weekendColor = isDark ? '#F472B6' : '#DB2777'
+  const weekendColor = isDark ? '#F472B6' : '#A35562'
 
   return (
     <div
@@ -74,10 +74,10 @@ export default function CalendarGrid({
         width: '100%',
         borderRadius: 22,
         background: surfaceBg,
-        border: `1px solid ${isDark ? 'rgba(255,255,255,0.09)' : 'rgba(124,58,237,0.12)'}`,
+        border: `1px solid ${isDark ? 'rgba(255,255,255,0.09)' : 'rgba(200, 122, 134,0.12)'}`,
         boxShadow: isDark
           ? '0 10px 30px rgba(0, 0, 0, 0.3)'
-          : '0 10px 30px rgba(124, 58, 237, 0.07)',
+          : '0 10px 30px rgba(200, 122, 134, 0.07)',
         overflow: 'hidden',
       }}
     >
@@ -122,8 +122,8 @@ export default function CalendarGrid({
 
           const cellBg = item.isToday
             ? isDark
-              ? 'rgba(124, 58, 237, 0.18)'
-              : 'rgba(124, 58, 237, 0.06)'
+              ? 'rgba(200, 122, 134, 0.18)'
+              : 'rgba(200, 122, 134, 0.06)'
             : isHovered
               ? isDark
                 ? 'rgba(255, 255, 255, 0.045)'
@@ -148,7 +148,7 @@ export default function CalendarGrid({
                 borderBottom: idx < 35 ? `1px solid ${gridLine}` : 'none',
                 borderRight: col < 6 ? `1px solid ${gridLine}` : 'none',
                 boxShadow: item.isToday
-                  ? `inset 0 0 0 2px ${isDark ? '#8B5CF6' : '#7C3AED'}`
+                  ? `inset 0 0 0 2px ${isDark ? '#D48894' : '#C87A86'}`
                   : 'none',
                 display: 'flex',
                 flexDirection: 'column',
@@ -179,7 +179,7 @@ export default function CalendarGrid({
                     fontSize: 13.5,
                     fontWeight: item.isToday ? 800 : item.isCurrentMonth ? 700 : 500,
                     background: item.isToday
-                      ? 'linear-gradient(135deg, #7C3AED, #EC4899)'
+                      ? '#C87A86'
                       : 'transparent',
                     color: item.isToday
                       ? '#FFFFFF'
@@ -199,8 +199,8 @@ export default function CalendarGrid({
                       width: 22,
                       height: 22,
                       borderRadius: '50%',
-                      background: isDark ? 'rgba(124,58,237,0.35)' : 'rgba(124,58,237,0.12)',
-                      color: isDark ? '#DDD6FE' : '#7C3AED',
+                      background: isDark ? 'rgba(200, 122, 134,0.35)' : 'rgba(200, 122, 134,0.12)',
+                      color: isDark ? '#EADCE0' : '#C87A86',
                       fontSize: 14,
                       fontWeight: 800,
                       display: 'flex',
@@ -267,7 +267,7 @@ export default function CalendarGrid({
                       style={{
                         fontSize: 10.5,
                         fontWeight: 700,
-                        color: isDark ? '#C4B5FD' : '#7C3AED',
+                        color: isDark ? '#C4B5FD' : '#C87A86',
                         paddingLeft: 4,
                       }}
                     >
