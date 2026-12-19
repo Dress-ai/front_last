@@ -19,9 +19,12 @@ export interface WardrobeItem {
   user_id: string
   category: string | Category
   category_name: string
+  category_slug?: string
+  subcategory?: string
   name: string
   description?: string
   image?: string
+  back_image?: string | null
   color?: string
   season?: string
   style?: string

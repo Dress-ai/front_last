@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Check, RefreshCw, Shirt, Sparkles, Tag, Trash2 } from 'lucide-react'
+import { useRef, useState } from 'react'
+import { Camera, Check, RefreshCw, RotateCcw, Shirt, Sparkles, Tag, Trash2 } from 'lucide-react'
 import Button from '../../../components/ui/Button'
 import EditableField from './EditableField'
 import InfoField from './InfoField'
@@ -18,10 +18,17 @@ interface WardrobeDetailModalProps {
   onRemove: (id: string) => void
   onRetryAnalysis: () => void
   onUpdateField: (fieldName: string, value: string, fieldLabel: string) => void
+  onItemUpdated?: (item: WardrobeItem) => void
 }
 
 const ANALYSIS_KEY_ICONS: Record<string, string> = {
+  'КАТЕГОРИЯ': '🏷',
+  'ПОДКАТЕГОРИЯ': '📌',
+  'ВИД СЗАДИ': '🔄',
   'ТИП ОДЕЖДЫ': '👕',
+  'ТИП АКСЕССУАРА': '👜',
+  'БРЕНД': '🏷',
+  'БРЕНД И МОДЕЛЬ': '🏷',
   'ЦВЕТ': '🎨',
   'МАТЕРИАЛ': '🧵',
   'ДЛЯ КАКОЙ ПОГОДЫ': '🌤',
@@ -58,8 +65,15 @@ export default function WardrobeDetailModal({
   onClose,
   onRemove,
   onRetryAnalysis,
-  onUpdateField
+  onUpdateField,
+  onItemUpdated
 }: WardrobeDetailModalProps) {
+  const [activeSide, setActiveSide] = useState<'front' | 'back'>('front')
+  const [uploadingBack, setUploadingBack] = useState(false)
+  const [backError, setBackError] = useState<string | null>(null)
+  const [backSuccess, setBackSuccess] = useState<string | null>(null)
+  const backInputRef = useRef<HTMLInputElement>(null)
+
   const [priceDraft, setPriceDraft] = useState<string>(() =>
     (item as any).price != null ? String(Math.round(Number((item as any).price))) : ''
   )
@@ -67,6 +81,66 @@ export default function WardrobeDetailModal({
   const [wornLoading, setWornLoading] = useState(false)
   const [wornMarked, setWornMarked] = useState(false)
   const [priceSaved, setPriceSaved] = useState(false)
+
+  const handleBackFileSelected = async (file?: File) => {
+    if (!file || uploadingBack) return
+    setBackError(null)
+    setBackSuccess(null)
+    setUploadingBack(true)
+    try {
+      const formData = new FormData()
+      formData.append('back_image', file)
+      const res = await apiRequest(`${WARDROBE_ENDPOINTS.itemDetail(item.id)}upload_back_image/`, {
+        method: 'POST',
+        body: formData,
+      })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        setBackError(data.error || 'Фото не прошло AI-модерацию')
+        return
+      }
+      if (data.item && onItemUpdated) {
+        onItemUpdated(data.item)
+      }
+      setActiveSide('back')
+      setBackSuccess('Вид сзади прошёл AI-модерацию и сохранён!')
+      // Refresh item after 3s to show cutout without background
+      setTimeout(async () => {
+        try {
+          const r = await apiRequest(WARDROBE_ENDPOINTS.itemDetail(item.id), { method: 'GET' })
+          if (r.ok && onItemUpdated) {
+            onItemUpdated(await r.json())
+          }
+        } catch {
+          // ignore
+        }
+      }, 3000)
+    } catch {
+      setBackError('Ошибка сети при загрузке фото спины')
+    } finally {
+      setUploadingBack(false)
+      if (backInputRef.current) backInputRef.current.value = ''
+    }
+  }
+
+  const handleRemoveBackImage = async () => {
+    if (uploadingBack) return
+    setBackError(null)
+    setBackSuccess(null)
+    setUploadingBack(true)
+    try {
+      const res = await apiRequest(`${WARDROBE_ENDPOINTS.itemDetail(item.id)}remove_back_image/`, {
+        method: 'DELETE',
+      })
+      const data = await res.json().catch(() => ({}))
+      if (res.ok && data.item && onItemUpdated) {
+        onItemUpdated(data.item)
+        setActiveSide('front')
+      }
+    } finally {
+      setUploadingBack(false)
+    }
+  }
 
   const handleSavePrice = async () => {
     const num = Number(priceDraft.replace(/[^\d.]/g, ''))
@@ -118,12 +192,30 @@ export default function WardrobeDetailModal({
   const hasAnalysis = Boolean(detailedAnalysis && !isError)
   const parsedAnalysis = hasAnalysis && detailedAnalysis ? parseAnalysisLines(detailedAnalysis) : []
 
-  const categoryOptions = categories
-    .filter((cat) => ['Верх', 'Низ', 'Обувь', 'Верхняя одежда'].includes(cat.name))
-    .map((cat) => ({
-      value: cat.id,
-      label: cat.name
-    }))
+  const CANONICAL_SLUGS = [
+    'top',
+    'bottom',
+    'dresses',
+    'outerwear',
+    'formal',
+    'underwear',
+    'homewear',
+    'sport',
+    'beachwear',
+    'shoes',
+    'headwear',
+    'bags',
+    'accessories',
+    'jewelry',
+    'traditional',
+  ]
+  const canonicalCategories = CANONICAL_SLUGS
+    .map((slug) => categories.find((c) => c.slug === slug))
+    .filter((c): c is Category => Boolean(c))
+  const categoryOptions = (canonicalCategories.length > 0 ? canonicalCategories : categories).map((cat) => ({
+    value: cat.id,
+    label: cat.name
+  }))
 
   const categoryValue =
     typeof item.category === 'object' && item.category !== null
@@ -255,16 +347,126 @@ export default function WardrobeDetailModal({
                   fontSize: 12,
                   fontWeight: 700,
                   color: textMain,
+                  zIndex: 2,
                 }}
               >
                 {item.category_name}
               </span>
             )}
 
-            {item.image ? (
+            {/* Front / Back toggle pill when back_image exists */}
+            {item.back_image && (
+              <div
+                style={{
+                  position: 'absolute',
+                  top: 12,
+                  right: 12,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 4,
+                  padding: 3,
+                  borderRadius: 999,
+                  background: isDark ? 'rgba(30,33,48,0.88)' : 'rgba(255,255,255,0.94)',
+                  border: `1px solid ${borderCol}`,
+                  zIndex: 2,
+                }}
+              >
+                {(['front', 'back'] as const).map((side) => {
+                  const isAct = activeSide === side
+                  return (
+                    <button
+                      key={side}
+                      type="button"
+                      onClick={() => setActiveSide(side)}
+                      style={{
+                        padding: '4px 11px',
+                        borderRadius: 999,
+                        border: 'none',
+                        background: isAct ? '#C87A86' : 'transparent',
+                        color: isAct ? '#FFFFFF' : textMain,
+                        fontSize: 12,
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {side === 'front' ? 'Перед' : 'Спина'}
+                    </button>
+                  )
+                })}
+                <button
+                  type="button"
+                  title="Удалить вид сзади"
+                  disabled={uploadingBack}
+                  onClick={handleRemoveBackImage}
+                  style={{
+                    width: 24,
+                    height: 24,
+                    borderRadius: '50%',
+                    border: 'none',
+                    background: 'transparent',
+                    color: textMuted,
+                    cursor: 'pointer',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <Trash2 size={13} />
+                </button>
+              </div>
+            )}
+
+            {/* Hidden file input for back_image upload */}
+            <input
+              ref={backInputRef}
+              type="file"
+              accept="image/*"
+              style={{ display: 'none' }}
+              onChange={(e) => handleBackFileSelected(e.target.files?.[0])}
+            />
+
+            {/* Upload / Replace back image button */}
+            {item.image && (
+              <button
+                type="button"
+                disabled={uploadingBack}
+                onClick={() => backInputRef.current?.click()}
+                style={{
+                  position: 'absolute',
+                  bottom: 12,
+                  right: 12,
+                  padding: '6px 12px',
+                  borderRadius: 999,
+                  border: `1px solid ${isDark ? 'rgba(255,255,255,0.16)' : 'rgba(200,122,134,0.3)'}`,
+                  background: isDark ? 'rgba(30,33,48,0.9)' : 'rgba(255,255,255,0.95)',
+                  color: '#C87A86',
+                  fontSize: 12,
+                  fontWeight: 700,
+                  cursor: uploadingBack ? 'wait' : 'pointer',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  zIndex: 2,
+                }}
+              >
+                {uploadingBack ? (
+                  <>
+                    <RotateCcw size={13} />
+                    AI проверяет совпадение...
+                  </>
+                ) : (
+                  <>
+                    <Camera size={13} />
+                    {item.back_image ? 'Заменить спину' : '+ Вид сзади'}
+                  </>
+                )}
+              </button>
+            )}
+
+            {(activeSide === 'back' && item.back_image ? item.back_image : item.image) ? (
               <img
-                src={item.image}
-                alt={item.name}
+                src={activeSide === 'back' && item.back_image ? item.back_image : item.image}
+                alt={activeSide === 'back' ? `${item.name} (спина)` : item.name}
                 onError={(e) => {
                   const target = e.target as HTMLImageElement
                   target.style.display = 'none'
@@ -283,6 +485,39 @@ export default function WardrobeDetailModal({
               </div>
             )}
           </div>
+
+          {/* AI Moderation feedback banner for back_image */}
+          {backError && (
+            <div
+              style={{
+                padding: '10px 14px',
+                borderRadius: 12,
+                background: isDark ? 'rgba(239,68,68,0.16)' : '#FEF2F2',
+                border: '1px solid rgba(239,68,68,0.35)',
+                color: isDark ? '#FCA5A5' : '#B91C1C',
+                fontSize: 13,
+                fontWeight: 600,
+                lineHeight: 1.4,
+              }}
+            >
+              Модерация отклонила фото: {backError}
+            </div>
+          )}
+          {backSuccess && !backError && (
+            <div
+              style={{
+                padding: '10px 14px',
+                borderRadius: 12,
+                background: isDark ? 'rgba(16,185,129,0.16)' : '#ECFDF5',
+                border: '1px solid rgba(16,185,129,0.35)',
+                color: isDark ? '#6EE7B7' : '#047857',
+                fontSize: 13,
+                fontWeight: 600,
+              }}
+            >
+              {backSuccess}
+            </div>
+          )}
 
           {/* AI-паспорт вещи */}
           {item.image && (
@@ -435,13 +670,20 @@ export default function WardrobeDetailModal({
               }}
             >
               <EditableField
-                label="Тип одежды"
+                label="Категория"
                 value={categoryValue}
                 isDark={isDark}
-                onChange={(value) => onUpdateField('category', value, 'Тип одежды')}
+                onChange={(value) => onUpdateField('category', value, 'Категория')}
                 type="select"
                 options={categoryOptions}
-                placeholder="Не указан"
+                placeholder="Не указана"
+              />
+              <EditableField
+                label="Подкатегория"
+                value={item.subcategory || ''}
+                isDark={isDark}
+                onChange={(value) => onUpdateField('subcategory', value, 'Подкатегория')}
+                placeholder="Напр. Шапка-бини, Шарф"
               />
               <EditableField
                 label="Цвет"

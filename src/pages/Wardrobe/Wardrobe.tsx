@@ -27,6 +27,7 @@ export default function Wardrobe() {
   const [showShoppingAdvisor, setShowShoppingAdvisor] = useState(false)
   const [showAnalytics, setShowAnalytics] = useState(false)
   const [showPurchaseCheck, setShowPurchaseCheck] = useState(false)
+  const [selectedCategoryFilter, setSelectedCategoryFilter] = useState<string>('all')
   const { wishlist } = useWishlist()
   const uploadCardRef = useRef<HTMLDivElement>(null)
 
@@ -56,6 +57,7 @@ export default function Wardrobe() {
     addBulkItems,
     removeItem,
     updateItemField,
+    syncUpdatedItem,
     retryAnalysis,
     loadFavoriteOutfits,
     removeFavoriteOutfit,
@@ -102,8 +104,8 @@ export default function Wardrobe() {
     return null
   }
 
-  // Filter items for display
-  const filteredItems = items.filter((item: WardrobeItem) => {
+  // Filter items by active tab (clothing / accessories)
+  const tabItems = items.filter((item: WardrobeItem) => {
     if (item.item_type) {
       return activeTab === 'accessories'
         ? item.item_type === 'accessory'
@@ -112,15 +114,41 @@ export default function Wardrobe() {
     const categoryName = (item.category_name || '').toLowerCase()
     const isAcc =
       categoryName.includes('аксессуар') ||
-      categoryName.includes('сумка') ||
+      categoryName.includes('сумк') ||
+      categoryName.includes('головн') ||
+      categoryName.includes('украшен') ||
       categoryName.includes('рюкзак') ||
-      categoryName.includes('шапка') ||
+      categoryName.includes('шапк') ||
       categoryName.includes('шарф') ||
-      categoryName.includes('очки') ||
-      categoryName.includes('ремень') ||
-      categoryName.includes('часы')
+      categoryName.includes('очк') ||
+      categoryName.includes('ремен') ||
+      categoryName.includes('час')
     return activeTab === 'accessories' ? isAcc : !isAcc
   })
+
+  // Variant A: build category filter chips ONLY for categories that have >= 1 item
+  const populatedCategories = (() => {
+    const counts = new Map<string, number>()
+    for (const it of tabItems) {
+      const catName = (it.category_name || '').trim()
+      if (catName) {
+        counts.set(catName, (counts.get(catName) || 0) + 1)
+      }
+    }
+    return Array.from(counts.entries())
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => b.count - a.count)
+  })()
+
+  const activeCategoryFilter =
+    selectedCategoryFilter === 'all' || populatedCategories.some((c) => c.name === selectedCategoryFilter)
+      ? selectedCategoryFilter
+      : 'all'
+
+  const filteredItems =
+    activeCategoryFilter === 'all'
+      ? tabItems
+      : tabItems.filter((item: WardrobeItem) => (item.category_name || '').trim() === activeCategoryFilter)
 
   return (
     <section
@@ -373,8 +401,68 @@ export default function Wardrobe() {
             activeTab={activeTab}
             allItems={allItems}
             isDark={isDark}
-            onTabChange={setActiveTab}
+            onTabChange={(tab) => {
+              setActiveTab(tab)
+              setSelectedCategoryFilter('all')
+            }}
           />
+
+          {/* Variant A: Dynamic category filter chips (only categories that have items) */}
+          {populatedCategories.length > 1 && (
+            <div
+              style={{
+                display: 'flex',
+                gap: 8,
+                overflowX: 'auto',
+                paddingBottom: 4,
+                justifyContent: 'center',
+                flexWrap: 'wrap',
+              }}
+            >
+              <button
+                type="button"
+                onClick={() => setSelectedCategoryFilter('all')}
+                style={{
+                  padding: '6px 14px',
+                  borderRadius: 999,
+                  border: `1px solid ${activeCategoryFilter === 'all' ? '#C87A86' : isDark ? 'rgba(255,255,255,0.14)' : 'rgba(200,122,134,0.22)'}`,
+                  background: activeCategoryFilter === 'all' ? '#C87A86' : isDark ? 'rgba(255,255,255,0.05)' : '#FFFFFF',
+                  color: activeCategoryFilter === 'all' ? '#FFFFFF' : isDark ? '#E2E8F0' : '#4B4566',
+                  fontSize: 13,
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  whiteSpace: 'nowrap',
+                  transition: 'all 0.16s ease',
+                }}
+              >
+                Все ({tabItems.length})
+              </button>
+              {populatedCategories.map((cat) => {
+                const isSelected = activeCategoryFilter === cat.name
+                return (
+                  <button
+                    key={cat.name}
+                    type="button"
+                    onClick={() => setSelectedCategoryFilter(cat.name)}
+                    style={{
+                      padding: '6px 14px',
+                      borderRadius: 999,
+                      border: `1px solid ${isSelected ? '#C87A86' : isDark ? 'rgba(255,255,255,0.14)' : 'rgba(200,122,134,0.22)'}`,
+                      background: isSelected ? '#C87A86' : isDark ? 'rgba(255,255,255,0.05)' : '#FFFFFF',
+                      color: isSelected ? '#FFFFFF' : isDark ? '#E2E8F0' : '#4B4566',
+                      fontSize: 13,
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                      whiteSpace: 'nowrap',
+                      transition: 'all 0.16s ease',
+                    }}
+                  >
+                    {cat.name} ({cat.count})
+                  </button>
+                )
+              })}
+            </div>
+          )}
 
           {/* Items grid or empty state */}
           {filteredItems.length === 0 ? (
@@ -464,6 +552,7 @@ export default function Wardrobe() {
           onRemove={removeItem}
           onRetryAnalysis={retryAnalysis}
           onUpdateField={updateItemField}
+          onItemUpdated={syncUpdatedItem}
         />
       )}
 

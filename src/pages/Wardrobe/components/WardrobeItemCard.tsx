@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import Card from '../../../components/ui/Card'
 import Button from '../../../components/ui/Button'
 import type { WardrobeItem } from '../../../types/wardrobe'
@@ -17,6 +18,9 @@ export default function WardrobeItemCard({
   onSelect,
   onRemove
 }: WardrobeItemCardProps) {
+  const [showBack, setShowBack] = useState(false)
+  const displayedImage = showBack && item.back_image ? item.back_image : item.image
+
   return (
     <Card
       style={{ cursor: 'pointer', transition: 'transform 0.2s, box-shadow 0.2s', minWidth: 0, overflow: 'hidden', width: '100%' }}
@@ -42,13 +46,39 @@ export default function WardrobeItemCard({
           justifyContent: 'center',
           background: isDark ? 'rgba(93,93,114,0.2)' : 'rgba(200,179,253,0.1)',
           borderRadius: 12,
-          overflow: 'hidden'
+          overflow: 'hidden',
+          position: 'relative',
         }}
       >
-        {item.image ? (
+        {item.back_image && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation()
+              setShowBack((v) => !v)
+            }}
+            style={{
+              position: 'absolute',
+              top: 8,
+              right: 8,
+              padding: '3px 9px',
+              borderRadius: 999,
+              border: '1px solid rgba(200,122,134,0.3)',
+              background: showBack ? '#C87A86' : isDark ? 'rgba(30,33,48,0.86)' : 'rgba(255,255,255,0.92)',
+              color: showBack ? '#FFFFFF' : isDark ? '#F8FAFC' : '#1D1A1C',
+              fontSize: 11,
+              fontWeight: 700,
+              cursor: 'pointer',
+              zIndex: 2,
+            }}
+          >
+            {showBack ? 'Спина' : 'Перед'}
+          </button>
+        )}
+        {displayedImage ? (
           <img
             className="media"
-            src={item.image}
+            src={displayedImage}
             alt={item.name}
             style={{ width: '100%', height: '100%', objectFit: 'contain' }}
           />

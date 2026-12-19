@@ -282,17 +282,21 @@ export function useWardrobe({ userId, isAuthenticated }: UseWardrobeProps) {
         })
 
         const itemTypeText = activeTab === 'accessories' ? 'аксессуаров' : 'вещей'
+        const hasImmediateAnalysis = newItems.some((it: any) => Boolean(it?.detailed_analysis))
+        const baseMsg = hasImmediateAnalysis
+          ? `Добавлено ${result.created} ${itemTypeText}. AI распознал категории!`
+          : `Добавлено ${result.created} ${itemTypeText}. Анализ выполняется в фоне.`
         setSnackbar({
           open: true,
-          message: `Добавлено ${result.created} ${itemTypeText}. Анализ выполняется в фоне.`,
-          type: 'success'
+          message: result.warning ? `${baseMsg} ${result.warning}` : baseMsg,
+          type: result.warning ? 'info' : 'success'
         })
 
         loadAllItemsForCounters()
         setTimeout(() => {
           loadItems(true)
           loadAllItemsForCounters()
-        }, 20000)
+        }, hasImmediateAnalysis ? 5000 : 20000)
       } else {
         const data = await response.json()
         setSnackbar({
@@ -308,6 +312,15 @@ export function useWardrobe({ userId, isAuthenticated }: UseWardrobeProps) {
       setLoading(false)
     }
   }
+
+  const syncUpdatedItem = useCallback((updatedItem: WardrobeItem) => {
+    setSelectedItem(updatedItem)
+    if (updatedItem.detailed_analysis !== undefined) {
+      setDetailedAnalysis(updatedItem.detailed_analysis || null)
+    }
+    setItems((prev) => prev.map((it) => (it.id === updatedItem.id ? updatedItem : it)))
+    setAllItems((prev) => prev.map((it) => (it.id === updatedItem.id ? updatedItem : it)))
+  }, [])
 
   // Remove single item
   const removeItem = async (id: string) => {
@@ -428,6 +441,22 @@ export function useWardrobe({ userId, isAuthenticated }: UseWardrobeProps) {
       })
 
       if (response.ok) {
+        const resData = await response.json().catch(() => ({}))
+        if (resData?.status === 'completed' && resData?.item) {
+          const itemData = resData.item
+          setDetailedAnalysis(itemData.detailed_analysis || null)
+          setSelectedItem(itemData)
+          setItems((prev) => prev.map((it) => (it.id === selectedItem.id ? itemData : it)))
+          setAllItems((prev) => prev.map((it) => (it.id === selectedItem.id ? itemData : it)))
+          setLoadingAnalysis(false)
+          setSnackbar({
+            open: true,
+            message: 'Детальный анализ готов! Категория и характеристики обновлены.',
+            type: 'success'
+          })
+          return
+        }
+
         setSnackbar({
           open: true,
           message: 'Детальный анализ запущен. Ожидайте...',
@@ -598,6 +627,7 @@ export function useWardrobe({ userId, isAuthenticated }: UseWardrobeProps) {
     addBulkItems,
     removeItem,
     updateItemField,
+    syncUpdatedItem,
     retryAnalysis,
     loadFavoriteOutfits,
     removeFavoriteOutfit,
