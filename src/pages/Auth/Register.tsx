@@ -31,6 +31,7 @@ export default function Register() {
   const [registrationSuccess, setRegistrationSuccess] = useState(false)
   const [termsAccepted, setTermsAccepted] = useState(false)
   const [privacyAcknowledged, setPrivacyAcknowledged] = useState(false)
+  const [ageConfirmed, setAgeConfirmed] = useState(false)
   const [marketingConsent, setMarketingConsent] = useState(false)
   const [termsError, setTermsError] = useState(false)
 
@@ -148,12 +149,12 @@ export default function Register() {
 
     console.log('Form submitted, termsAccepted:', termsAccepted)
 
-    // Проверка раздельных обязательных подтверждений (условия использования и политика ПДн)
-    if (!termsAccepted || !privacyAcknowledged) {
+    // Проверка раздельных обязательных подтверждений (условия, политика ПДн, возраст 16+)
+    if (!termsAccepted || !privacyAcknowledged || !ageConfirmed) {
       setTermsError(true)
       setSnackbar({
         open: true,
-        message: 'Для создания аккаунта примите Условия использования и подтвердите ознакомление с Политикой обработки ПДн',
+        message: 'Подтвердите возраст (16+), Условия использования и ознакомление с Политикой обработки ПДн',
         type: 'error'
       })
       return
@@ -540,7 +541,7 @@ export default function Register() {
                   checked={termsAccepted}
                   onChange={(e) => {
                     setTermsAccepted(e.target.checked)
-                    if (e.target.checked && privacyAcknowledged) setTermsError(false)
+                    if (e.target.checked && privacyAcknowledged && ageConfirmed) setTermsError(false)
                   }}
                   style={{ width: 18, height: 18, cursor: 'pointer', marginTop: 2, flexShrink: 0, accentColor: 'var(--color-accent)' }}
                 />
@@ -559,16 +560,32 @@ export default function Register() {
                   checked={privacyAcknowledged}
                   onChange={(e) => {
                     setPrivacyAcknowledged(e.target.checked)
-                    if (termsAccepted && e.target.checked) setTermsError(false)
+                    if (termsAccepted && e.target.checked && ageConfirmed) setTermsError(false)
                   }}
                   style={{ width: 18, height: 18, cursor: 'pointer', marginTop: 2, flexShrink: 0, accentColor: 'var(--color-accent)' }}
                 />
                 <span style={{ fontSize: 13.5, lineHeight: '1.45', color: isDark ? 'var(--color-text-on-surface)' : 'var(--color-text)' }}>
                   Я ознакомился(лась) с{' '}
-                  <Link to="/privacy" target="_blank" style={{ color: 'var(--color-accent)', textDecoration: 'underline' }}>
+                  <Link to="/privacy" target="_blank" style={{ color: 'var(--color-accent-deep)', textDecoration: 'underline' }}>
                     Политикой обработки персональных данных (152-ФЗ)
                   </Link>
-                  {' '}<span style={{ opacity: 0.6 }}>(обязательно)</span>
+                  {' '}<span style={{ color: 'var(--color-text-muted)' }}>(обязательно)</span>
+                </span>
+              </label>
+
+              <label style={{ display: 'flex', alignItems: 'flex-start', gap: 10, cursor: 'pointer' }}>
+                <input
+                  type="checkbox"
+                  checked={ageConfirmed}
+                  onChange={(e) => {
+                    setAgeConfirmed(e.target.checked)
+                    if (termsAccepted && privacyAcknowledged && e.target.checked) setTermsError(false)
+                  }}
+                  style={{ width: 18, height: 18, cursor: 'pointer', marginTop: 2, flexShrink: 0, accentColor: 'var(--color-accent)' }}
+                />
+                <span style={{ fontSize: 13.5, lineHeight: '1.45', color: isDark ? 'var(--color-text-on-surface)' : 'var(--color-text)' }}>
+                  Подтверждаю, что мне исполнилось <strong>16 лет</strong> (или имеется согласие законного представителя){' '}
+                  <span style={{ color: 'var(--color-text-muted)' }}>(обязательно)</span>
                 </span>
               </label>
 
@@ -594,7 +611,7 @@ export default function Register() {
                 paddingLeft: 4,
                 fontWeight: 600
               }}>
-                Отметьте принятие Условий использования и ознакомление с Политикой обработки ПДн
+                Отметьте подтверждение возраста (16+), принятие Условий использования и ознакомление с Политикой обработки ПДн
               </div>
             )}
           </div>

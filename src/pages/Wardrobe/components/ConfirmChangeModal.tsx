@@ -1,5 +1,6 @@
 import Card from '../../../components/ui/Card'
 import Button from '../../../components/ui/Button'
+import { useEscapeKey } from '../../../hooks/useEscapeKey'
 
 interface ConfirmChangeModalProps {
   open: boolean
@@ -20,10 +21,14 @@ export default function ConfirmChangeModal({
   onConfirm,
   onCancel
 }: ConfirmChangeModalProps) {
+  useEscapeKey(open, onCancel)
   if (!open) return null
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Подтверждение изменения: ${fieldLabel}`}
       style={{
         position: 'fixed',
         top: 0,

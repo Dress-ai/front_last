@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { USER_ENDPOINTS, apiRequest } from '../config/api'
+import { useEscapeKey } from '../hooks/useEscapeKey'
 
 const STYLES = ['Casual', 'Street', 'Minimal', 'Smart', 'Classic', 'Sport']
 
@@ -14,6 +15,7 @@ export default function OnboardingModal() {
   const [city, setCity] = useState('Москва')
   const [styles, setStyles] = useState<string[]>(['Casual'])
   const [saving, setSaving] = useState(false)
+  useEscapeKey(open, () => setOpen(false))
 
   useEffect(() => {
     if (!isAuthenticated || !user?.id) {

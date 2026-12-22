@@ -289,3 +289,116 @@ export function ContactsPage() {
     </LegalLayout>
   )
 }
+
+export function RefundPolicyPage() {
+  return (
+    <LegalLayout
+      title="Политика возврата"
+      subtitle="Условия отмены подписок STYLE / PRO и возврата денежных средств за цифровые услуги DressAI"
+    >
+      <div>
+        <h2 style={{ margin: '0 0 8px', fontSize: 18 }}>1. Отмена подписки</h2>
+        <p style={{ margin: 0 }}>
+          Вы можете отменить подписку (<code>STYLE</code> или <code>PRO</code>) в любой момент в разделе{' '}
+          <strong>«Профиль → Тариф и подписка»</strong> (для оплат на сайте) либо в настройках подписок Apple ID
+          (для покупок через App Store). Доступ ко всем оплаченным функциям сохраняется до окончания уже
+          оплаченного расчётного периода; повторных списаний после отмены не происходит.
+        </p>
+      </div>
+
+      <div>
+        <h2 style={{ margin: '0 0 8px', fontSize: 18 }}>2. Возврат за подписки, оформленные на сайте</h2>
+        <ul style={{ margin: 0, paddingLeft: 20 }}>
+          <li>
+            <strong>Полный возврат в течение 14 календарных дней</strong> возможен, если после оплаты вы не
+            использовали платные лимиты подписки (AI-примерки VTON, генерации стилиста, расширенные отчёты).
+          </li>
+          <li>
+            <strong>Пропорциональный возврат</strong> производится при отказе от услуги в соответствии со ст. 32
+            Закона РФ «О защите прав потребителей» за вычетом фактически оказанных и использованных услуг
+            (потреблённых VTON-кредитов и оплаченного периода).
+          </li>
+          <li>
+            <strong>Технический сбой:</strong> если оплаченный функционал оказался недоступен по вине сервиса
+            более 24 часов подряд или списание произошло ошибочно (дубль платежа), возврат осуществляется в полном
+            объёме.
+          </li>
+        </ul>
+      </div>
+
+      <div>
+        <h2 style={{ margin: '0 0 8px', fontSize: 18 }}>3. Пакеты VTON-кредитов</h2>
+        <p style={{ margin: 0 }}>
+          Неиспользованные пакеты VTON-кредитов можно вернуть в течение 14 дней с момента покупки. Если
+          часть кредитов из пакета уже была потрачена на виртуальные примерки, возврат осуществляется за
+          неизрасходованный остаток.
+        </p>
+      </div>
+
+      <div>
+        <h2 style={{ margin: '0 0 8px', fontSize: 18 }}>4. Покупки через App Store (iOS)</h2>
+        <p style={{ margin: 0 }}>
+          Для подписок и покупок, оформленных через встроенные покупки Apple (In-App Purchase), возврат
+          осуществляется напрямую через службу поддержки Apple на странице{' '}
+          <a href="https://reportaproblem.apple.com" target="_blank" rel="noopener noreferrer" style={{ color: '#A95C69', fontWeight: 700 }}>
+            reportaproblem.apple.com
+          </a>{' '}
+          по правилам App Store.
+        </p>
+      </div>
+
+      <div>
+        <h2 style={{ margin: '0 0 8px', fontSize: 18 }}>5. Как запросить возврат и сроки зачисления</h2>
+        <p style={{ margin: 0 }}>
+          Направьте обращение на{' '}
+          <a href="mailto:support@dress-ai.ru" style={{ color: '#A95C69', fontWeight: 700 }}>support@dress-ai.ru</a>{' '}
+          с указанием email аккаунта, даты платежа и причины обращения. Заявка рассматривается до 3 рабочих дней;
+          возврат на ту же банковскую карту / счёт СБП занимает до 10 рабочих дней в зависимости от банка-эмитента.
+        </p>
+      </div>
+    </LegalLayout>
+  )
+}
+
+export function CookiePolicyPage() {
+  return (
+    <LegalLayout
+      title="Политика использования Cookie"
+      subtitle="Какие технические файлы cookie и локальное хранилище использует DressAI"
+    >
+      <div>
+        <h2 style={{ margin: '0 0 8px', fontSize: 18 }}>1. Какие cookie мы используем</h2>
+        <p style={{ margin: '0 0 10px' }}>
+          DressAI использует <strong>исключительно строго необходимые технические cookie</strong> и локальное
+          хранилище браузера для работы авторизации, безопасности и сохранения настроек интерфейса.
+          <strong> Рекламные cookie, трекинговые пиксели и сторонние рекламные сети не используются.</strong>
+        </p>
+        <ul style={{ margin: 0, paddingLeft: 20 }}>
+          <li><code>sessionid</code> (HttpOnly, SameSite=Lax, срок — 24 часа) — поддержание безопасной сессии авторизованного пользователя.</li>
+          <li><code>csrftoken</code> (SameSite=Lax) — защита форм и API-запросов от CSRF-атак.</li>
+          <li><code>localStorage: dressai_cookie_consent_v1</code> — запоминает факт вашего ознакомления с баннером cookie.</li>
+          <li><code>localStorage: theme, wardrobe_cache_*, wishlist</code> — тема оформления (светлая/тёмная), кэш гардероба и выбранный город.</li>
+        </ul>
+      </div>
+
+      <div>
+        <h2 style={{ margin: '0 0 8px', fontSize: 18 }}>2. Управление и отключение cookie</h2>
+        <p style={{ margin: 0 }}>
+          Вы можете в любой момент удалить или заблокировать cookie в настройках вашего браузера (Chrome, Safari,
+          Firefox, Edge). Обратите внимание: при полной блокировке технических cookie <code>sessionid</code> и{' '}
+          <code>csrftoken</code> вход в личный кабинет и сохранение вещей в гардеробе будут недоступны.
+        </p>
+      </div>
+
+      <div>
+        <h2 style={{ margin: '0 0 8px', fontSize: 18 }}>3. Контакты</h2>
+        <p style={{ margin: 0 }}>
+          По любым вопросам, связанным с cookie и приватностью, пишите на{' '}
+          <a href="mailto:support@dress-ai.ru" style={{ color: '#A95C69', fontWeight: 700 }}>support@dress-ai.ru</a>.
+          Подробнее об обработке персональных данных читайте в{' '}
+          <Link to="/privacy" style={{ color: '#A95C69', fontWeight: 700 }}>Политике обработки ПДн</Link>.
+        </p>
+      </div>
+    </LegalLayout>
+  )
+}

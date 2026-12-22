@@ -6,6 +6,7 @@ import Grid from '../../../components/ui/Grid'
 import { EditorialEmptyState } from '../../../components/ui/Skeleton'
 import { normalizeMediaUrl } from '../../../utils/mediaUrl'
 import type { WardrobeItem } from '../../../types/wardrobe'
+import { useEscapeKey } from '../../../hooks/useEscapeKey'
 
 interface FavoritesOutfitsModalProps {
   open: boolean
@@ -26,6 +27,7 @@ export default function FavoritesOutfitsModal({
   onClose,
   onRemoveFavorite
 }: FavoritesOutfitsModalProps) {
+  useEscapeKey(open, onClose)
   const wardrobeMap = useMemo(() => {
     const map = new Map<string, WardrobeItem>()
     for (const w of wardrobeItems) {

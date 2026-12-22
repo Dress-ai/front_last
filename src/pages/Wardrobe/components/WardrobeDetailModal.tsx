@@ -6,6 +6,7 @@ import InfoField from './InfoField'
 import type { WardrobeItem, Category } from '../../../types/wardrobe'
 import { SEASON_OPTIONS, STYLE_OPTIONS } from '../../../constants/wardrobe'
 import { WARDROBE_ENDPOINTS, apiRequest } from '../../../config/api'
+import { useEscapeKey } from '../../../hooks/useEscapeKey'
 
 interface WardrobeDetailModalProps {
   item: WardrobeItem
@@ -68,6 +69,7 @@ export default function WardrobeDetailModal({
   onUpdateField,
   onItemUpdated
 }: WardrobeDetailModalProps) {
+  useEscapeKey(true, onClose)
   const [activeSide, setActiveSide] = useState<'front' | 'back'>('front')
   const [uploadingBack, setUploadingBack] = useState(false)
   const [backError, setBackError] = useState<string | null>(null)
@@ -229,6 +231,9 @@ export default function WardrobeDetailModal({
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Карточка вещи: ${item.name}`}
       style={{
         position: 'fixed',
         inset: 0,

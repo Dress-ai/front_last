@@ -5,6 +5,7 @@ import { ThemeProvider, useTheme } from './theme/ThemeContext'
 import { AuthProvider } from './context/AuthContext'
 import Home from './pages/Home/Home'
 import Footer from './components/layout/Footer'
+import CookieBanner from './components/layout/CookieBanner'
 import OnboardingModal from './components/OnboardingModal'
 import NotificationsBell from './components/layout/NotificationsBell'
 import SubscriptionHeaderPill from './components/layout/SubscriptionHeaderPill'
@@ -23,6 +24,8 @@ const TermsPage = lazy(() => import('./pages/Legal/LegalPages').then((m) => ({ d
 const PrivacyPage = lazy(() => import('./pages/Legal/LegalPages').then((m) => ({ default: m.PrivacyPage })))
 const RecommendationsPage = lazy(() => import('./pages/Legal/LegalPages').then((m) => ({ default: m.RecommendationsPage })))
 const ContactsPage = lazy(() => import('./pages/Legal/LegalPages').then((m) => ({ default: m.ContactsPage })))
+const RefundPolicyPage = lazy(() => import('./pages/Legal/LegalPages').then((m) => ({ default: m.RefundPolicyPage })))
+const CookiePolicyPage = lazy(() => import('./pages/Legal/LegalPages').then((m) => ({ default: m.CookiePolicyPage })))
 
 function RouteFallback() {
   return (
@@ -198,6 +201,8 @@ function AppRoutes() {
         <Route path="/oauth/google/callback" element={<OAuthCallback />} />
         <Route path="/terms" element={<TermsPage />} />
         <Route path="/privacy" element={<PrivacyPage />} />
+        <Route path="/refund" element={<RefundPolicyPage />} />
+        <Route path="/cookies" element={<CookiePolicyPage />} />
         <Route path="/recommendations" element={<RecommendationsPage />} />
         <Route path="/contacts" element={<ContactsPage />} />
       </Routes>
@@ -210,11 +215,15 @@ function App() {
     <ThemeProvider>
       <AuthProvider>
         <BrowserRouter>
+          <a href="#main-content" className="skip-to-content">
+            Перейти к основному содержанию
+          </a>
           <Header />
-          <main className="container" style={{ paddingTop: 24 }}>
+          <main id="main-content" tabIndex={-1} className="container" style={{ paddingTop: 24, outline: 'none' }}>
             <AppRoutes />
           </main>
           <OnboardingModal />
+          <CookieBanner />
           <Footer />
         </BrowserRouter>
       </AuthProvider>

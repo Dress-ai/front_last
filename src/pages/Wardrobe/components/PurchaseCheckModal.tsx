@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import Button from '../../../components/ui/Button'
 import { AI_ENDPOINTS, API_URL, WARDROBE_ENDPOINTS, apiRequest } from '../../../config/api'
 import { useWishlist } from '../../../hooks/useWishlist'
+import { useEscapeKey } from '../../../hooks/useEscapeKey'
 import { normalizeMediaUrl } from '../../../utils/mediaUrl'
 
 interface PurchaseCheckModalProps {
@@ -62,6 +63,7 @@ export default function PurchaseCheckModal({
   onClose,
   onWishlistAdded,
 }: PurchaseCheckModalProps) {
+  useEscapeKey(open, onClose)
   const { toggleWishlist, isInWishlist } = useWishlist()
   const [inputMode, setInputMode] = useState<'wb' | 'screenshot'>('wb')
 
