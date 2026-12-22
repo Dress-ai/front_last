@@ -363,7 +363,7 @@ export function useOutfitGeneration({ userId, isAuthenticated }: UseOutfitGenera
                 const allNewItems: any[] = []
                 for (const s of scored) {
                   for (const it of s.cand.outfit || []) {
-                    const id = String(it?.item_id || it?.id || '')
+                    const id = String((it as any)?.item_id || it?.id || '')
                     if (id && id !== excludedId && !anchorSet.has(id)) {
                       allNewItems.push(it)
                     }
@@ -375,7 +375,7 @@ export function useOutfitGeneration({ userId, isAuthenticated }: UseOutfitGenera
 
                 if (pickedNewItem) {
                   const patchedItems = origOutfit.map((it) =>
-                    String(it?.item_id || it?.id || '') === excludedId ? pickedNewItem : it
+                    String((it as any)?.item_id || it?.id || '') === excludedId ? pickedNewItem : it
                   )
                   finalOutfit = {
                     ...bestCand,

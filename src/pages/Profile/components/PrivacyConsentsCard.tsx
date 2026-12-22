@@ -273,7 +273,8 @@ export default function PrivacyConsentsCard({ isDark, onLogoutLocal }: PrivacyCo
             try {
               const res = await apiRequest(AUTH_ENDPOINTS.logoutAll, { method: 'POST' })
               if (res.ok) {
-                await onAccountDeleted()
+                await onLogoutLocal()
+                navigate('/login', { replace: true })
               }
             } catch {
               // ignore
