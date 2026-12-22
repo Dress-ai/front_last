@@ -89,7 +89,7 @@ export default function PrivacyConsentsCard({ isDark, onLogoutLocal }: PrivacyCo
         await onLogoutLocal()
         navigate('/', { replace: true })
       } else {
-        setStatusMessage('Не удалось удалить аккаунт. Попробуйте позже или напишите на support@dress-ai.ru.')
+        setStatusMessage('Не удалось удалить аккаунт. Попробуйте позже или напишите на support@dressai.ru.')
       }
     } finally {
       setDeleting(false)

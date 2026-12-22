@@ -192,7 +192,7 @@ export async function exportOutfitStory916(options: {
   footer.style.borderTop = `1px solid ${isDark ? 'rgba(255,255,255,0.1)' : 'rgba(200, 122, 134,0.15)'}`
   footer.style.fontSize = '12px'
   footer.style.opacity = '0.65'
-  footer.innerHTML = `<span>Собрано AI-стилистом</span><span style="font-weight:700;">dress-ai.ru</span>`
+  footer.innerHTML = `<span>Собрано AI-стилистом</span><span style="font-weight:700;">dressai.ru</span>`
   bottom.appendChild(footer)
 
   container.appendChild(bottom)

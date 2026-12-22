@@ -106,13 +106,13 @@ export function TermsPage() {
   return (
     <LegalLayout
       title="Условия использования сервиса DressAI"
-      subtitle="Правила пользования веб-сервисом dress-ai.ru и мобильным приложением DressAI"
+      subtitle="Правила пользования веб-сервисом dressai.ru и мобильным приложением DressAI"
     >
       <div>
         <h2 style={{ margin: '0 0 8px', fontSize: 18 }}>1. Общие положения и владелец сервиса</h2>
         <p style={{ margin: 0 }}>
           Настоящие Условия использования регулируют порядок предоставления доступа к цифровому
-          сервису <strong>DressAI</strong> (<code>https://dress-ai.ru</code>). Владелец сервиса:{' '}
+          сервису <strong>DressAI</strong> (<code>https://dressai.ru</code>). Владелец сервиса:{' '}
           <code>[ЗАПОЛНИТЬ ДО ПУБЛИКАЦИИ: наименование ООО или ФИО ИП, ИНН, ОГРН/ОГРНИП, адрес]</code>.
           Регистрируясь в сервисе, пользователь заключает пользовательское соглашение на условиях настоящего документа.
         </p>
@@ -170,7 +170,7 @@ export function PrivacyPage() {
         <h2 style={{ margin: '0 0 8px', fontSize: 18 }}>1. Оператор персональных данных</h2>
         <p style={{ margin: 0 }}>
           Оператор: <code>[ЗАПОЛНИТЬ ДО ПУБЛИКАЦИИ: наименование юрлица / ФИО ИП, ИНН, ОГРН/ОГРНИП, юридический адрес]</code>.<br />
-          Контакт для обращений субъектов ПДн: <strong>support@dress-ai.ru</strong> (и адрес, указанный на странице{' '}
+          Контакт для обращений субъектов ПДн: <strong>support@dressai.ru</strong> (и адрес, указанный на странице{' '}
           <Link to="/contacts" style={{ color: '#C87A86' }}>«Контакты»</Link>).<br />
           Страна размещения основных баз данных: <code>[ЗАПОЛНИТЬ ДО ПУБЛИКАЦИИ И ПОДТВЕРДИТЬ ЛОКАЛИЗАЦИЮ В РФ]</code>.
         </p>
@@ -204,7 +204,7 @@ export function PrivacyPage() {
         <ul style={{ margin: 0, paddingLeft: 20 }}>
           <li>Данные учётной записи и гардероба хранятся до удаления аккаунта пользователем или отзыва согласия (если нет иных законных оснований хранения). Сессионные cookie действуют 24 часа; коды подтверждения — 1 час.</li>
           <li>Применяются меры защиты: шифрование передачи по HTTPS/TLS, хэширование паролей, контроль доступа к приватным фото вещей строго по владельцу, защита от CSRF/XSS и ограничение частоты запросов.</li>
-          <li>Вы вправе запросить доступ к данным, их исправление, отозвать согласие или удалить аккаунт в разделе <strong>«Профиль → Конфиденциальность и согласия»</strong> либо по email <strong>support@dress-ai.ru</strong> (срок ответа — до 10 рабочих дней по ст. 20 152-ФЗ).</li>
+          <li>Вы вправе запросить доступ к данным, их исправление, отозвать согласие или удалить аккаунт в разделе <strong>«Профиль → Конфиденциальность и согласия»</strong> либо по email <strong>support@dressai.ru</strong> (срок ответа — до 10 рабочих дней по ст. 20 152-ФЗ).</li>
         </ul>
       </div>
     </LegalLayout>
@@ -220,7 +220,7 @@ export function RecommendationsPage() {
       <div>
         <h2 style={{ margin: '0 0 8px', fontSize: 18 }}>1. Применение рекомендательных технологий</h2>
         <p style={{ margin: 0 }}>
-          На сайте <strong>dress-ai.ru</strong> и в приложении DressAI применяются рекомендательные
+          На сайте <strong>dressai.ru</strong> и в приложении DressAI применяются рекомендательные
           технологии для формирования персональных образов из вещей пользователя, оценки сочетаний
           одежды, планирования капсульного багажа и подбора рекомендованных товаров на внешних
           маркетплейсах.
@@ -251,7 +251,7 @@ export function RecommendationsPage() {
         <p style={{ margin: 0 }}>
           Владелец ресурса: <code>[ЗАПОЛНИТЬ ДО ПУБЛИКАЦИИ: наименование ООО / ФИО ИП, ИНН, ОГРН/ОГРНИП, адрес]</code>.<br />
           Электронная почта для юридически значимых сообщений и обращений по рекомендательным технологиям:{' '}
-          <strong>support@dress-ai.ru</strong>.
+          <strong>support@dressai.ru</strong>.
         </p>
       </div>
     </LegalLayout>
@@ -270,9 +270,9 @@ export function ContactsPage() {
           <li><strong>Наименование / ФИО:</strong> <code>[ЗАПОЛНИТЬ ДО ПУБЛИКАЦИИ]</code></li>
           <li><strong>ИНН / ОГРН (ОГРНИП):</strong> <code>[ЗАПОЛНИТЬ ДО ПУБЛИКАЦИИ]</code></li>
           <li><strong>Почтовый адрес для обращений:</strong> <code>[ЗАПОЛНИТЬ ДО ПУБЛИКАЦИИ]</code></li>
-          <li><strong>Веб-сайт:</strong> https://dress-ai.ru</li>
+          <li><strong>Веб-сайт:</strong> https://dressai.ru</li>
           <li><strong>Электронная почта поддержки и обращений по ПДн:</strong>{' '}
-            <a href="mailto:support@dress-ai.ru" style={{ color: '#C87A86', fontWeight: 700 }}>support@dress-ai.ru</a>
+            <a href="mailto:support@dressai.ru" style={{ color: '#C87A86', fontWeight: 700 }}>support@dressai.ru</a>
           </li>
         </ul>
       </div>
@@ -282,7 +282,7 @@ export function ContactsPage() {
         <p style={{ margin: 0 }}>
           Вы можете направить запрос на получение сведений об обрабатываемых данных, их исправление,
           отзыв согласия, удаление аккаунта либо жалобу на нарушение прав на изображение (ст. 152.1 ГК РФ)
-          или интеллектуальную собственность на адрес <strong>support@dress-ai.ru</strong>.
+          или интеллектуальную собственность на адрес <strong>support@dressai.ru</strong>.
           Запросы субъектов персональных данных рассматриваются в срок до 10 рабочих дней (ст. 20 152-ФЗ).
         </p>
       </div>
@@ -351,7 +351,7 @@ export function RefundPolicyPage() {
         <h2 style={{ margin: '0 0 8px', fontSize: 18 }}>5. Как запросить возврат и сроки зачисления</h2>
         <p style={{ margin: 0 }}>
           Направьте обращение на{' '}
-          <a href="mailto:support@dress-ai.ru" style={{ color: '#A95C69', fontWeight: 700 }}>support@dress-ai.ru</a>{' '}
+          <a href="mailto:support@dressai.ru" style={{ color: '#A95C69', fontWeight: 700 }}>support@dressai.ru</a>{' '}
           с указанием email аккаунта, даты платежа и причины обращения. Заявка рассматривается до 3 рабочих дней;
           возврат на ту же банковскую карту / счёт СБП занимает до 10 рабочих дней в зависимости от банка-эмитента.
         </p>
@@ -394,7 +394,7 @@ export function CookiePolicyPage() {
         <h2 style={{ margin: '0 0 8px', fontSize: 18 }}>3. Контакты</h2>
         <p style={{ margin: 0 }}>
           По любым вопросам, связанным с cookie и приватностью, пишите на{' '}
-          <a href="mailto:support@dress-ai.ru" style={{ color: '#A95C69', fontWeight: 700 }}>support@dress-ai.ru</a>.
+          <a href="mailto:support@dressai.ru" style={{ color: '#A95C69', fontWeight: 700 }}>support@dressai.ru</a>.
           Подробнее об обработке персональных данных читайте в{' '}
           <Link to="/privacy" style={{ color: '#A95C69', fontWeight: 700 }}>Политике обработки ПДн</Link>.
         </p>
