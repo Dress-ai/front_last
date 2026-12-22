@@ -1,10 +1,8 @@
 import { useState, useEffect, useCallback } from 'react'
-import { USER_ENDPOINTS, OUTFIT_ENDPOINTS, WARDROBE_ENDPOINTS, apiRequest } from '../../../config/api'
+import { USER_ENDPOINTS, OUTFIT_ENDPOINTS, WARDROBE_ENDPOINTS, AI_ENDPOINTS, apiRequest } from '../../../config/api'
 import { normalizeMediaUrl } from '../../../utils/mediaUrl'
 import { fetchWithQueryCache } from '../../../utils/queryCache'
 import {
-  getUserLocation,
-  getWeatherData,
   getWeatherRecommendations,
   type WeatherData,
   type WeatherRecommendation
@@ -36,7 +34,6 @@ export function useCalendarEvents({ userId, isAuthenticated }: UseCalendarEvents
   const [weatherData, setWeatherData] = useState<WeatherData | null>(null)
   const [weatherRecommendations, setWeatherRecommendations] = useState<WeatherRecommendation | null>(null)
   const [loadingWeather, setLoadingWeather] = useState(false)
-  const [userLocation, setUserLocation] = useState<{ lat: number; lon: number } | null>(null)
   const [loadingEvents, setLoadingEvents] = useState(false)
 
   const loadEvents = useCallback(async () => {
@@ -272,18 +269,36 @@ export function useCalendarEvents({ userId, isAuthenticated }: UseCalendarEvents
     setWeatherData(null)
     setWeatherRecommendations(null)
     try {
-      let location = userLocation
-      if (!location) {
-        try {
-          location = await getUserLocation()
-          setUserLocation(location)
-        } catch (error) {
-          console.error('Error getting location:', error)
-          location = { lat: 55.7558, lon: 37.6173 }
-        }
+      const savedCity = (localStorage.getItem('dressai_weather_city') || 'Москва').trim() || 'Москва'
+      const res = await apiRequest(AI_ENDPOINTS.weather(savedCity), { method: 'GET' })
+      if (!res.ok) {
+        throw new Error(`Weather API error ${res.status}`)
+      }
+      const data = await res.json()
+
+      const wmoCode = Number(data.weather_code ?? 3)
+      const mapWmoIcon = (code: number): string => {
+        if (code === 0) return '01d'
+        if (code === 1) return '02d'
+        if (code === 2) return '03d'
+        if (code === 3) return '04d'
+        if (code === 45 || code === 48) return '50d'
+        if ((code >= 51 && code <= 57) || (code >= 80 && code <= 82)) return '09d'
+        if (code >= 61 && code <= 67) return '10d'
+        if ((code >= 71 && code <= 77) || code === 85 || code === 86) return '13d'
+        if (code >= 95) return '11d'
+        return '04d'
       }
 
-      const weather = await getWeatherData(location.lat, location.lon, date)
+      const weather: WeatherData = {
+        temperature: Math.round(Number(data.temperature_c ?? 0)),
+        feelsLike: Math.round(Number(data.feels_like_c ?? data.temperature_c ?? 0)),
+        description: String(data.condition || 'Облачно'),
+        icon: mapWmoIcon(wmoCode),
+        humidity: 60,
+        windSpeed: Number(data.wind_ms ?? 0),
+        city: String(data.city || savedCity)
+      }
       setWeatherData(weather)
 
       const recommendations = getWeatherRecommendations(weather)
