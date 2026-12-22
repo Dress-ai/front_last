@@ -10,6 +10,7 @@ import Snackbar from '../../components/ui/Snackbar'
 import { useState, useEffect } from 'react'
 import { OAUTH_BACKEND_URL, API_URL } from '../../config/api'
 import VerificationInput from '../../components/ui/VerificationInput'
+import { JUST_REGISTERED_KEY } from '../../components/OnboardingModal'
 
 // Объявление типов для Telegram Widget
 declare global {
@@ -97,6 +98,7 @@ export default function Register() {
         if (response.ok) {
           const data = await response.json()
           console.log('Telegram Registration/Login Success:', data)
+          sessionStorage.setItem(JUST_REGISTERED_KEY, '1')
           setRegistrationSuccess(true)
           setSnackbar({ open: true, message: 'Вы успешно вошли через Telegram', type: 'success' })
           // Принудительная перезагрузка для подхватывания сессии
@@ -206,6 +208,7 @@ export default function Register() {
 
     try {
       await verifyEmail(emailForVerification, verificationCode)
+      sessionStorage.setItem(JUST_REGISTERED_KEY, '1')
       setRegistrationSuccess(true)
       setSnackbar({ open: true, message: 'Email подтвержден! Вы успешно вошли.', type: 'success' })
       // Редирект произойдет автоматически через useEffect

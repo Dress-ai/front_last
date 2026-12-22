@@ -4,6 +4,8 @@ import SectionHeader from '../../components/ui/SectionHeader'
 import Card from '../../components/ui/Card'
 import Snackbar from '../../components/ui/Snackbar'
 import LinkedAccounts from '../../components/profile/LinkedAccounts'
+import { triggerOnboardingCourse } from '../../components/OnboardingModal'
+import { BookOpen } from 'lucide-react'
 import { useTheme } from '../../theme/ThemeContext'
 import { useAuth } from '../../context/AuthContext'
 import { useWishlist } from '../../hooks/useWishlist'
@@ -176,6 +178,62 @@ export default function Profile() {
 
       {/* Subscription & VTON Credits Banner */}
       <SubscriptionBannerCard />
+
+      {/* Interactive Onboarding Course Replay Banner */}
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: 12,
+          padding: '14px 20px',
+          borderRadius: 18,
+          background: isDark ? 'var(--color-surface)' : '#FFFFFF',
+          border: '1px solid rgba(200, 122, 134, 0.22)',
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <div
+            style={{
+              width: 38,
+              height: 38,
+              borderRadius: 12,
+              background: 'rgba(200, 122, 134, 0.14)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0,
+            }}
+          >
+            <BookOpen size={18} color="#C87A86" />
+          </div>
+          <div>
+            <div style={{ fontWeight: 700, fontSize: 14.5 }}>
+              Ознакомительный курс DressAI
+            </div>
+            <div style={{ fontSize: 12.5, opacity: 0.72 }}>
+              Интерактивный гид: добавьте первые вещи и протестируйте AI-стилиста за 2 минуты
+            </div>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => triggerOnboardingCourse()}
+          style={{
+            padding: '9px 16px',
+            borderRadius: 12,
+            border: '1.5px solid rgba(200, 122, 134, 0.4)',
+            background: isDark ? 'rgba(200, 122, 134, 0.16)' : '#FAF6F7',
+            color: isDark ? '#F5F0F2' : '#1D1A1C',
+            fontWeight: 700,
+            fontSize: 13.5,
+            cursor: 'pointer',
+          }}
+        >
+          Пройти обучение
+        </button>
+      </div>
 
       {/* 2-Column Responsive Bento Grid */}
       <div
