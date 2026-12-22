@@ -446,9 +446,9 @@ export default function Register() {
         <form
           onSubmit={onRegisterSubmit}
           noValidate
-          style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20, padding: '0 16px 16px' }}
+          style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16, padding: '0 16px 16px' }}
         >
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
             <label htmlFor="name" style={{ fontWeight: 700, fontSize: 15, color: isDark ? 'var(--color-text-on-surface)' : 'var(--color-text)' }}>Имя</label>
             <input
               id="name"
@@ -456,7 +456,9 @@ export default function Register() {
               placeholder="Ваше имя"
               required
               style={{
-                padding: '14px 16px',
+                width: '100%',
+                boxSizing: 'border-box',
+                padding: '13px 14px',
                 borderRadius: 14,
                 border: '2px solid var(--color-border)',
                 fontSize: 15,
@@ -467,7 +469,7 @@ export default function Register() {
               onBlur={(e) => { e.currentTarget.style.borderColor = 'var(--color-border)'; e.currentTarget.style.boxShadow = 'none' }}
             />
           </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
             <label htmlFor="email" style={{ fontWeight: 700, fontSize: 15, color: isDark ? 'var(--color-text-on-surface)' : 'var(--color-text)' }}>Email</label>
             <input
               id="email"
@@ -476,7 +478,9 @@ export default function Register() {
               placeholder="you@example.com"
               required
               style={{
-                padding: '14px 16px',
+                width: '100%',
+                boxSizing: 'border-box',
+                padding: '13px 14px',
                 borderRadius: 14,
                 border: '2px solid var(--color-border)',
                 fontSize: 15,
@@ -487,7 +491,7 @@ export default function Register() {
               onBlur={(e) => { e.currentTarget.style.borderColor = 'var(--color-border)'; e.currentTarget.style.boxShadow = 'none' }}
             />
           </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
             <label htmlFor="password" style={{ fontWeight: 700, fontSize: 15, color: isDark ? 'var(--color-text-on-surface)' : 'var(--color-text)' }}>Пароль</label>
             <input
               id="password"
@@ -496,7 +500,9 @@ export default function Register() {
               placeholder="••••••••"
               required
               style={{
-                padding: '14px 16px',
+                width: '100%',
+                boxSizing: 'border-box',
+                padding: '13px 14px',
                 borderRadius: 14,
                 border: '2px solid var(--color-border)',
                 fontSize: 15,
@@ -507,7 +513,7 @@ export default function Register() {
               onBlur={(e) => { e.currentTarget.style.borderColor = 'var(--color-border)'; e.currentTarget.style.boxShadow = 'none' }}
             />
           </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
             <label htmlFor="confirm" style={{ fontWeight: 700, fontSize: 15, color: isDark ? 'var(--color-text-on-surface)' : 'var(--color-text)' }}>Повторите пароль</label>
             <input
               id="confirm"
@@ -516,7 +522,9 @@ export default function Register() {
               placeholder="••••••••"
               required
               style={{
-                padding: '14px 16px',
+                width: '100%',
+                boxSizing: 'border-box',
+                padding: '13px 14px',
                 borderRadius: 14,
                 border: '2px solid var(--color-border)',
                 fontSize: 15,
@@ -618,7 +626,7 @@ export default function Register() {
               </div>
             )}
           </div>
-          <div style={{ gridColumn: '1 / -1', display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: 8, borderTop: '1px solid var(--color-border)' }}>
+          <div style={{ gridColumn: '1 / -1', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, paddingTop: 10, borderTop: '1px solid var(--color-border)' }}>
             <Button variant="ghost" onClick={() => navigate('/login')} disabled={loading}>
               Войти
             </Button>
