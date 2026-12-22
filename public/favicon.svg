@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="16" fill="#C87A86"/>
+  <rect x="2" y="2" width="60" height="60" rx="14" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.5"/>
+  <!-- Editorial D monogram -->
+  <path d="M18 16H31.5C41.8 16 48 22.6 48 32C48 41.4 41.8 48 31.5 48H18V16ZM24.2 21.6V42.4H31.2C37.9 42.4 41.6 38.4 41.6 32C41.6 25.6 37.9 21.6 31.2 21.6H24.2Z" fill="#FFFFFF"/>
+  <!-- Minimal AI sparkle -->
+  <path d="M51 11L52.3 14.7L56 16L52.3 17.3L51 21L49.7 17.3L46 16L49.7 14.7L51 11Z" fill="#FAF6F7"/>
+</svg>
