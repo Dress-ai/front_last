@@ -147,16 +147,32 @@ export function useProfile({ user, isAuthenticated, refreshUser, logout }: UsePr
         updatedData.avatar = ''
       }
 
-      const patchPayload = {
+      const patchPayload: Record<string, any> = {
         bio: updatedData.region,
         religion: updatedData.religion,
-        gender: updatedData.gender || '',
         custom_badge: (updatedData.customBadge || '').trim(),
         size_preferences: {
           clothing: updatedData.clothingSize,
           shoe: updatedData.shoeSize,
           height: updatedData.height
         }
+      }
+      if (updatedData.gender) {
+        patchPayload.gender = updatedData.gender
+      }
+
+      const extractApiError = async (res: Response, fallback: string) => {
+        try {
+          const data = await res.json()
+          if (typeof data?.detail === 'string') return data.detail
+          if (typeof data?.error === 'string') return data.error
+          const firstVal = Object.values(data || {})[0]
+          if (Array.isArray(firstVal) && typeof firstVal[0] === 'string') return firstVal[0]
+          if (typeof firstVal === 'string') return firstVal
+        } catch {
+          // ignore
+        }
+        return fallback
       }
 
       if (avatarFile) {
@@ -167,14 +183,16 @@ export function useProfile({ user, isAuthenticated, refreshUser, logout }: UsePr
         formData.append('size_preferences', JSON.stringify(patchPayload.size_preferences))
         formData.append('bio', patchPayload.bio)
         formData.append('religion', patchPayload.religion)
-        formData.append('gender', patchPayload.gender)
+        if (patchPayload.gender) {
+          formData.append('gender', patchPayload.gender)
+        }
 
         const res = await apiRequest(USER_ENDPOINTS.profileDetail(userProfile.id), {
           method: 'PATCH',
           body: formData
         })
 
-        if (!res.ok) throw new Error('Не удалось сохранить профиль')
+        if (!res.ok) throw new Error(await extractApiError(res, 'Не удалось сохранить профиль'))
 
         const updated = await res.json()
         if (updated.avatar) {
@@ -190,7 +208,7 @@ export function useProfile({ user, isAuthenticated, refreshUser, logout }: UsePr
           body: JSON.stringify(patchPayload),
           headers: { 'Content-Type': 'application/json' }
         })
-        if (!res.ok) throw new Error('Не удалось сохранить профиль')
+        if (!res.ok) throw new Error(await extractApiError(res, 'Не удалось сохранить профиль'))
       }
 
       setProfileData(updatedData)
