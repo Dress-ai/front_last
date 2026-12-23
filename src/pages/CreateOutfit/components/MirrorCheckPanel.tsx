@@ -420,7 +420,7 @@ export default function MirrorCheckPanel({ isDark, wardrobeItems = [], onOpenCon
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: preview ? 'minmax(200px, 260px) 1fr' : '1fr',
+              gridTemplateColumns: preview ? 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))' : '1fr',
               gap: 20,
               alignItems: 'start',
             }}

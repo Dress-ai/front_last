@@ -543,7 +543,7 @@ export default function OutfitConstructorPanel({
       className="constructor-workspace"
       style={{
         display: 'grid',
-        gridTemplateColumns: 'minmax(0, 1.05fr) minmax(340px, 0.95fr)',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))',
         gap: 20,
         alignItems: 'start',
       }}
