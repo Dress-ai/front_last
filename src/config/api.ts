@@ -50,6 +50,8 @@ export const WARDROBE_ENDPOINTS = {
   analytics: `${API_URL}/api/wardrobe/wardrobe-items/analytics/`,
   previewWb: `${API_URL}/api/wardrobe/wardrobe-items/preview_wb/`,
   importWb: `${API_URL}/api/wardrobe/wardrobe-items/import_wb/`,
+  extractFromPhoto: `${API_URL}/api/wardrobe/wardrobe-items/extract_from_photo/`,
+  confirmExtracted: `${API_URL}/api/wardrobe/wardrobe-items/confirm_extracted/`,
   wishlist: `${API_URL}/api/wardrobe/wishlist/`,
   wishlistToggle: `${API_URL}/api/wardrobe/wishlist/toggle/`,
   wishlistSync: `${API_URL}/api/wardrobe/wishlist/sync/`,
@@ -108,6 +110,8 @@ export const AI_ENDPOINTS = {
   checkPurchase: `${API_URL}/api/ai/check-purchase/`,
   battleOutfits: `${API_URL}/api/ai/battle-outfits/`,
   recreateLook: `${API_URL}/api/ai/recreate-look/`,
+  extractOutfitItems: `${API_URL}/api/ai/extract-outfit-items/`,
+  studioCleanupItem: `${API_URL}/api/ai/studio-cleanup-item/`,
 }
 
 // Marketplace Service endpoints (WB / Ozon / Poizon AI Shopping)
@@ -226,9 +230,9 @@ export const apiRequest = async (
       // Токен обновлен
     }
 
-    // Notify AuthContext when an authenticated private endpoint rejects an expired session
+    // Notify AuthContext only on 401 Unauthorized (never on 403 which may be CSRF/permission)
     if (
-      (response.status === 401 || response.status === 403) &&
+      response.status === 401 &&
       typeof window !== 'undefined' &&
       (resolvedUrl.includes('/api/wardrobe/') ||
         resolvedUrl.includes('/api/outfits/') ||

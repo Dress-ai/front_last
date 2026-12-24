@@ -29,7 +29,7 @@ interface AuthContextType {
   user: User | null
   isAuthenticated: boolean
   isLoading: boolean
-  login: (emailOrUsername: string, password: string) => Promise<void>
+  login: (emailOrUsername: string, password: string, rememberMe?: boolean) => Promise<void>
   register: (
     email: string,
     username: string,
@@ -53,9 +53,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // Загрузка данных пользователя
   useEffect(() => {
-    const onSessionExpired = () => {
-      if (!justLoggedIn && user) {
-        setUser(null)
+    let verifying = false
+    const onSessionExpired = async () => {
+      if (justLoggedIn || !user || verifying) return
+      verifying = true
+      try {
+        // Double-check actual session state before logging out so transient 401/network blips never kick the user
+        const checkResp = await apiRequest(AUTH_ENDPOINTS.userCheck, { method: 'GET' })
+        if (checkResp.ok) {
+          const checkData = await checkResp.json().catch(() => null)
+          if (checkData?.id) return
+        }
+        if (checkResp.status === 401 || checkResp.status === 403) {
+          setUser(null)
+        }
+      } catch {
+        // Keep current user on transient network error
+      } finally {
+        verifying = false
       }
     }
     window.addEventListener('dressai:session-expired', onSessionExpired)
@@ -198,7 +213,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   // Логин
-  const login = async (emailOrUsername: string, password: string) => {
+  const login = async (emailOrUsername: string, password: string, rememberMe: boolean = true) => {
     setIsLoading(true)
     try {
       const response = await apiRequest(AUTH_ENDPOINTS.login, {
@@ -206,7 +221,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         body: JSON.stringify({
           email: emailOrUsername,
           email_or_username: emailOrUsername,
-          password
+          password,
+          remember_me: rememberMe,
         }),
       })
 

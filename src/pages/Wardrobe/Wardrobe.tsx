@@ -11,7 +11,8 @@ import { useWishlist } from '../../hooks/useWishlist'
 import { useTheme } from '../../theme/ThemeContext'
 import { useAuth } from '../../context/AuthContext'
 import { useWardrobe } from './hooks/useWardrobe'
-import AddWardrobeItemCard from './components/AddWardrobeItemCard'
+import AddWardrobeItemCard, { type ExtractedOutfitPayload } from './components/AddWardrobeItemCard'
+import ExtractOutfitItemsModal from './components/ExtractOutfitItemsModal'
 import CategoryTabs from './components/CategoryTabs'
 import WardrobeItemCard from './components/WardrobeItemCard'
 import WardrobeDetailModal from './components/WardrobeDetailModal'
@@ -27,6 +28,7 @@ export default function Wardrobe() {
   const [showShoppingAdvisor, setShowShoppingAdvisor] = useState(false)
   const [showAnalytics, setShowAnalytics] = useState(false)
   const [showPurchaseCheck, setShowPurchaseCheck] = useState(false)
+  const [extractedOutfit, setExtractedOutfit] = useState<ExtractedOutfitPayload | null>(null)
   const [selectedCategoryFilter, setSelectedCategoryFilter] = useState<string>('all')
   const { wishlist } = useWishlist()
   const uploadCardRef = useRef<HTMLDivElement>(null)
@@ -36,11 +38,14 @@ export default function Wardrobe() {
     allItems,
     categories,
     files,
+    setFiles,
     loading,
     activeTab,
     setActiveTab,
     loadingMore,
     hasMore,
+    loadItems,
+    loadAllItemsForCounters,
     loadMoreItems,
     selectedItem,
     setSelectedItem,
@@ -367,6 +372,7 @@ export default function Wardrobe() {
             addBulkItems()
           }}
           onFilesSelected={onFilesSelected}
+          onClearFiles={() => setFiles([])}
           onDrop={onDrop}
           onWbImported={() => {
             setSnackbar({
@@ -376,8 +382,44 @@ export default function Wardrobe() {
             })
             setTimeout(() => window.location.reload(), 3000)
           }}
+          onSingleItemSaved={(item) => {
+            setSnackbar({
+              open: true,
+              message: `Вещь «${item?.name || 'Новая вещь'}» добавлена в гардероб!`,
+              type: 'success',
+            })
+            loadItems(true)
+            loadAllItemsForCounters()
+          }}
+          onOutfitExtracted={(payload) => {
+            setExtractedOutfit(payload)
+          }}
         />
       </div>
+
+      <ExtractOutfitItemsModal
+        open={Boolean(extractedOutfit)}
+        isDark={isDark}
+        userId={user?.id}
+        poseView={extractedOutfit?.poseView || 'front'}
+        outfitTitle={extractedOutfit?.outfitTitle || 'Образ с фото'}
+        originalPreview={extractedOutfit?.originalPreview || ''}
+        initialItems={extractedOutfit?.items || []}
+        categories={categories}
+        onClose={() => setExtractedOutfit(null)}
+        onConfirmed={(createdCount, savedOutfit) => {
+          setExtractedOutfit(null)
+          setSnackbar({
+            open: true,
+            message: savedOutfit
+              ? `Добавлено вещей: ${createdCount} · образ также сохранён в Избранное!`
+              : `Добавлено вещей в гардероб: ${createdCount}!`,
+            type: 'success',
+          })
+          loadItems(true)
+          loadAllItemsForCounters()
+        }}
+      />
 
       {loading && items.length === 0 ? (
         <div

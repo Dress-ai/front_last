@@ -611,6 +611,8 @@ export function useWardrobe({ userId, isAuthenticated }: UseWardrobeProps) {
     nextPage,
     loadingMore,
     hasMore,
+    loadItems,
+    loadAllItemsForCounters,
     loadMoreItems,
     selectedItem,
     setSelectedItem,

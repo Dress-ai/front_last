@@ -1,7 +1,17 @@
 import { useState, type FormEvent } from 'react'
+import { Loader2 } from 'lucide-react'
 import Card from '../../../components/ui/Card'
 import Button from '../../../components/ui/Button'
 import { WARDROBE_ENDPOINTS, apiRequest } from '../../../config/api'
+import { compressImages } from '../../../utils/imageCompression'
+import type { ExtractedDraftItem } from './ExtractOutfitItemsModal'
+
+export interface ExtractedOutfitPayload {
+  poseView: 'front' | 'back' | 'side'
+  outfitTitle: string
+  originalPreview: string
+  items: ExtractedDraftItem[]
+}
 
 interface AddWardrobeItemCardProps {
   files: File[]
@@ -10,8 +20,11 @@ interface AddWardrobeItemCardProps {
   itemType?: 'clothing' | 'accessory'
   onSubmit: (e: FormEvent) => void
   onFilesSelected: (files: FileList | null) => void
+  onClearFiles?: () => void
   onDrop: (e: React.DragEvent) => void
   onWbImported?: (item: any) => void
+  onSingleItemSaved?: (item: any) => void
+  onOutfitExtracted?: (payload: ExtractedOutfitPayload) => void
 }
 
 export default function AddWardrobeItemCard({
@@ -21,10 +34,15 @@ export default function AddWardrobeItemCard({
   itemType = 'clothing',
   onSubmit,
   onFilesSelected,
+  onClearFiles,
   onDrop,
   onWbImported,
+  onSingleItemSaved,
+  onOutfitExtracted,
 }: AddWardrobeItemCardProps) {
   const [uploadTab, setUploadTab] = useState<'photo' | 'wb'>('photo')
+  const [smartLoading, setSmartLoading] = useState(false)
+  const [smartError, setSmartError] = useState<string | null>(null)
   const [wbInput, setWbInput] = useState('')
   const [wbLoading, setWbLoading] = useState(false)
   const [wbPreviewLoading, setWbPreviewLoading] = useState(false)
@@ -60,6 +78,54 @@ export default function AddWardrobeItemCard({
       setWbError(err?.message || 'Не удалось загрузить фото карточки Wildberries')
     } finally {
       setWbPreviewLoading(false)
+    }
+  }
+
+  const handleSmartPhotoSubmit = async (e: FormEvent) => {
+    e.preventDefault()
+    if (loading || smartLoading || files.length === 0) return
+
+    // Multi-file upload (2..10 photos) uses fast parallel bulk upload
+    if (files.length > 1) {
+      setSmartError(null)
+      onSubmit(e)
+      return
+    }
+
+    // Single photo -> smart AI detection (standalone garment auto-saves, person/outfit opens review modal)
+    const file = files[0]
+    setSmartLoading(true)
+    setSmartError(null)
+    try {
+      const [compressed] = await compressImages([file], { maxDimension: 1400, quality: 0.85 })
+      const formData = new FormData()
+      formData.append('image', compressed || file)
+      formData.append('auto_save_single', 'true')
+      const res = await apiRequest(WARDROBE_ENDPOINTS.extractFromPhoto, {
+        method: 'POST',
+        body: formData,
+      })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        throw new Error(data.error || `Не удалось обработать фото (${res.status})`)
+      }
+
+      onClearFiles?.()
+
+      if (data.mode === 'saved_single' && data.item) {
+        onSingleItemSaved?.(data.item)
+      } else {
+        onOutfitExtracted?.({
+          poseView: data.pose_view === 'back' ? 'back' : data.pose_view === 'side' ? 'side' : 'front',
+          outfitTitle: data.outfit_title || 'Образ с фото',
+          originalPreview: data.original_preview || '',
+          items: data.items || [],
+        })
+      }
+    } catch (err: any) {
+      setSmartError(err?.message || 'Ошибка анализа фотографии')
+    } finally {
+      setSmartLoading(false)
     }
   }
 
@@ -142,7 +208,7 @@ export default function AddWardrobeItemCard({
               transition: 'all 0.16s ease',
             }}
           >
-            📷 Фото / Скриншот
+            📷 Фото / Образ
           </button>
           <button
             type="button"
@@ -299,7 +365,7 @@ export default function AddWardrobeItemCard({
           </div>
         </div>
       ) : (
-      <form onSubmit={onSubmit} style={{ padding: '0 16px 12px' }}>
+      <form onSubmit={handleSmartPhotoSubmit} style={{ padding: '0 16px 12px' }}>
         <div
           style={{
             display: 'grid',
@@ -366,7 +432,23 @@ export default function AddWardrobeItemCard({
                 gap: 6
               }}
             >
-              {files.length > 0 ? (
+              {smartLoading ? (
+                <>
+                  <Loader2 size={24} color="#C87A86" className="spin" />
+                  <div
+                    style={{
+                      color: isDark ? 'var(--color-text-on-surface)' : 'var(--color-text)',
+                      fontSize: 12.5,
+                      fontWeight: 600
+                    }}
+                  >
+                    AI анализирует фото и вырезает вещи...
+                  </div>
+                  <div style={{ fontSize: 11, opacity: 0.7 }}>
+                    Если на фото образ из нескольких вещей — откроется меню проверки
+                  </div>
+                </>
+              ) : files.length > 0 ? (
                 <>
                   <div style={{ fontSize: 24 }}>✅</div>
                   <div
@@ -407,17 +489,22 @@ export default function AddWardrobeItemCard({
                       opacity: 0.7
                     }}
                   >
-                    Выберите до 10 фото или скриншотов из магазинов (фон и кнопки вырежутся сами)
+                    Загрузите 1–10 фото вещей, скриншотов из магазинов или фото в полный рост — AI сам поймёт, одна это вещь или целый образ
                   </div>
                 </>
               )}
             </div>
+            {smartError && (
+              <div style={{ fontSize: 12, fontWeight: 600, color: isDark ? '#fca5a5' : '#b91c1c', marginTop: 4 }}>
+                ⚠️ {smartError}
+              </div>
+            )}
           </div>
           <div style={{ display: 'flex', alignItems: 'center', paddingBottom: 4 }}>
             <Button
               type="submit"
               size="lg"
-              disabled={loading || files.length === 0}
+              disabled={loading || smartLoading || files.length === 0}
               style={{
                 minWidth: '120px',
                 height: '40px',
@@ -425,7 +512,7 @@ export default function AddWardrobeItemCard({
                 fontWeight: 600
               }}
             >
-              {loading ? 'Добавление...' : 'Добавить'}
+              {loading || smartLoading ? 'Анализ...' : 'Добавить'}
             </Button>
           </div>
         </div>
